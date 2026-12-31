@@ -58,12 +58,11 @@ import {
   buildGoogleCalendarUrl,
 } from './calendarSync';
 import {
-  buildClaudeMcpSnippet,
-  buildGeminiManifest,
-  buildOpenApiSpec,
+  applyConnectorChanges,
   computeCycleSummary,
   handleMcpJsonRpc,
   sanitizeConnectorSnapshot,
+  todayInTimeZone,
 } from './connector';
 
 test('date helpers round-trip cleanly across UTC days', () => {
@@ -691,62 +690,40 @@ test('runTool handles wellness, hydration, atur_aplikasi, atur_profil, and confi
   assert.equal(resReset.pendingAction?.status, 'pending');
 });
 
-test('connector engine builds valid OpenAPI, Gemini manifest, Claude MCP config, and dispatches JSON-RPC', async () => {
-  const baseUrl = 'https://tide.example.com';
-  const openApi = buildOpenApiSpec(baseUrl);
-  assert.equal(openApi.openapi, '3.1.0');
-  assert.equal(openApi.servers[0].url, baseUrl);
-  assert.ok(openApi.paths['/api/connector/actions/get_cycle_summary']);
-  assert.ok(openApi.paths['/api/connector/actions/log_daily_entry']);
-
-  const gemini = buildGeminiManifest(baseUrl);
-  assert.equal(gemini.openApiUrl, `${baseUrl}/api/connector/openapi.json`);
-  assert.ok(gemini.functionDeclarations.length >= 6);
-
-  const claudeCfg = buildClaudeMcpSnippet(baseUrl);
-  assert.equal(claudeCfg.mcpServers.tide.url, `${baseUrl}/api/mcp`);
-
+test('connector engine sanitizes data, applies AI changes, and dispatches JSON-RPC', async () => {
   const snap = sanitizeConnectorSnapshot({
     today: '2026-05-20',
-    settings: { name: 'Nadia', cycle: 28, period: 5, pin: '1234' },
-    periods: [{ start: '2026-05-01', end: '2026-05-05' }],
+    settings: {name: 'Nadia', cycle: 28, period: 5, pin: '1234'},
+    periods: [{start: '2026-05-01', end: '2026-05-05'}],
     logs: {
-      '2026-05-20': { mood: 'senang', waterMl: 1200, invalidField: 'drop' },
-      'bad-date': { mood: 'sedih' },
+      '2026-05-20': {mood: 'senang', waterMl: 1200, painLevel: 3, invalidField: 'drop'},
+      'bad-date': {mood: 'sedih'},
     },
   });
   assert.equal((snap.settings as any).pin, undefined);
   assert.equal(snap.logs['bad-date'], undefined);
-  assert.equal(snap.logs['2026-05-20'].mood, 'senang');
+  assert.equal(snap.logs['2026-05-20'].pain, 3);
   const sum = computeCycleSummary(snap);
   assert.equal(sum.predictedNextPeriod, '2026-05-29');
 
-  const initRes = await handleMcpJsonRpc(
-    { jsonrpc: '2.0', id: 1, method: 'initialize' },
-    async () => ({ data: {} }),
+  const applied = applyConnectorChanges(
+    {periods: [{start: '2026-05-29', end: null}], logs: {'2026-05-29': {symptoms: ['Kram'], sticker: 'hati'}}},
+    [
+      {id: 'a', kind: 'log', date: '2026-05-29', payload: {pain: 4, symptoms: ['Lelah']}, createdAt: ''},
+      {id: 'b', kind: 'end_period', date: '2026-06-02', payload: {}, createdAt: ''},
+    ],
   );
-  assert.equal(initRes.status, 200);
-  assert.equal((initRes.body?.result as any)?.serverInfo?.name, 'tide-connector');
+  assert.deepEqual(applied.logs['2026-05-29'], {symptoms: ['Kram', 'Lelah'], sticker: 'hati', painLevel: 4});
+  assert.equal(applied.periods[0].end, '2026-06-02');
+  assert.equal(todayInTimeZone('Asia/Jakarta', new Date('2026-05-20T20:00:00Z')), '2026-05-21');
 
-  const listRes = await handleMcpJsonRpc(
-    { jsonrpc: '2.0', id: 2, method: 'tools/list' },
-    async () => ({ data: {} }),
-  );
-  assert.ok(((listRes.body?.result as any)?.tools || []).length >= 6);
-
-  const callRes = await handleMcpJsonRpc(
-    { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_cycle_summary', arguments: {} } },
-    async () => ({ data: sum }),
-  );
-  assert.equal((callRes.body?.result as any)?.isError, false);
-  const text = (callRes.body?.result as any)?.content?.[0]?.text;
-  assert.equal(JSON.parse(text).predictedNextPeriod, '2026-05-29');
-
-  const badMethod = await handleMcpJsonRpc(
-    { jsonrpc: '2.0', id: 4, method: 'unknown/op' },
-    async () => ({ data: {} }),
-  );
-  assert.equal((badMethod.body?.error as any)?.code, -32601);
+  const call = (payload: unknown) => handleMcpJsonRpc(payload, async () => ({data: sum}));
+  const init = await call({jsonrpc: '2.0', id: 1, method: 'initialize', params: {protocolVersion: '2025-06-18'}});
+  assert.equal((init.body?.result as any)?.protocolVersion, '2025-06-18');
+  const list = await call({jsonrpc: '2.0', id: 2, method: 'tools/list'});
+  assert.equal((list.body?.result as any)?.tools.length, 6);
+  assert.equal((await call({jsonrpc: '2.0', method: 'notifications/cancelled'})).status, 202);
+  assert.equal(((await call({jsonrpc: '2.0', id: 4, method: 'unknown/op'})).body?.error as any)?.code, -32601);
 });
 
 test('cleanAssistantOutput strips reasoning tags, raw tool JSON, and internal identifiers', () => {

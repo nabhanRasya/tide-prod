@@ -22,7 +22,9 @@ import {
   checkFirestoreConnection,
   DEFAULT_PROFILE,
   ensureUserProfile,
+  ackConnectorChanges,
   loadCloudCycleState,
+  loadConnectorInbox,
   onAuthStateChanged,
   saveCloudCycleState,
   saveUserProfile,
@@ -49,6 +51,7 @@ import { shareText } from './src/share';
 import { SignIn } from './src/signin';
 import { LiveSticker, STICKERS } from './src/stickers';
 import { mergeOnLogin } from './src/sync';
+import { applyConnectorChanges } from './src/connector';
 import { clampWaterMl } from './src/hydration';
 import { applyPalette, BText, Button, C, Glyph, Sketch, Tabs } from './src/theme';
 import { runTool } from './src/tools';
@@ -117,6 +120,7 @@ export default function App() {
   const syncTimer = useRef(null);
   const lastSyncedSigRef = useRef(null);
   const skipNextCloudWrite = useRef(true);
+  const [cloudReadyUid, setCloudReadyUid] = useState('');
   const dataRef = useRef(data);
   dataRef.current = data;
   const profileRef = useRef(profile);
@@ -232,6 +236,7 @@ export default function App() {
           }
         }
         setSyncState('saved');
+        setCloudReadyUid(nextUser.uid);
       } catch {
         setSyncState('error');
       }
@@ -335,6 +340,39 @@ export default function App() {
     setUndo(null);
     keep({ ...value, updatedAt: Date.now() });
   }, [keep]);
+
+  // Terapkan catatan dari Konektor AI saat dibuka, kembali aktif, dan tiap menit.
+  useEffect(() => {
+    const uid = user?.uid;
+    if (!uid || cloudReadyUid !== uid) return undefined;
+    let busy = false;
+    const pull = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        const { changes } = await loadConnectorInbox(uid);
+        const current = dataRef.current;
+        if (!changes.length || !current) return;
+        const base = current.example ? { ...current, periods: [], logs: {}, example: false } : current;
+        save(applyConnectorChanges(base, changes));
+        await ackConnectorChanges(uid, changes.map((c) => c.id));
+        setNotice(`${changes.length} catatan dari Konektor AI ditambahkan.`);
+      } catch {
+        // Dicoba lagi pada putaran berikutnya.
+      } finally {
+        busy = false;
+      }
+    };
+    pull();
+    const timer = setInterval(pull, 60000);
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') pull();
+    });
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [user, cloudReadyUid, save]);
 
   const apply = useCallback((fn, date) => {
     const current = dataRef.current;
@@ -1079,6 +1117,7 @@ export default function App() {
                   }}
                   onPin={onPinChange}
                   onRestore={save}
+                  uid={user?.uid || ''}
                   onReset={() => {
                     save(EMPTY);
                     setChat([]);

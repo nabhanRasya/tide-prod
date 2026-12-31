@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, SafeAreaView, ScrollView, View } from 'react-native';
 import { fetchConnectorInfo } from './ai';
+import { revokeConnector } from './firebase';
 import { API_URL } from './config';
 import { makeBackup, readBackup } from './backup';
 import { buildCycleCalendarEvents, buildCycleIcs, buildGoogleCalendarUrl } from './calendarSync';
@@ -47,7 +48,7 @@ export function ResetButton({ onReset, label = 'Hapus semua data' }) {
   );
 }
 
-export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, onName, onShareApp, onOpenInfo }) {
+export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, onName, onShareApp, onOpenInfo, uid }) {
   const s = data.settings;
   const auto = stats(data.periods, { ...s, manual: false });
   const [pin, setPinText] = useState('');
@@ -62,6 +63,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
   const [connectorPlatforms, setConnectorPlatforms] = useState([]);
   const [openGuide, setOpenGuide] = useState(null);
   const [copiedId, setCopiedId] = useState('');
+  const [revokeMsg, setRevokeMsg] = useState('');
   const todayIso = useMemo(() => todayStr(), []);
   const cycleSummary = useMemo(() => summary(data.periods, todayIso, s), [data.periods, todayIso, s]);
   const waterSettings = useMemo(() => normalizeWaterSettings(s), [s]);
@@ -108,16 +110,26 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
   const mobileConnectors =
     connectorPlatforms.length > 0
       ? connectorPlatforms
-      : [
-          { id: 'claude', name: 'Claude', protocol: 'Konektor langsung', url: `${API_URL}/api/mcp` },
-          { id: 'chatgpt', name: 'ChatGPT', protocol: 'Aksi otomatis', url: `${API_URL}/api/connector/openapi.json` },
-          { id: 'gemini', name: 'Gemini', protocol: 'Ekstensi & fungsi', url: `${API_URL}/api/connector/gemini.json` },
-        ];
+      : ['Claude', 'ChatGPT', 'Gemini'].map((name) => ({
+          id: name.toLowerCase(),
+          name,
+          protocol: 'Server MCP',
+          url: `${API_URL}/api/mcp`,
+        }));
 
   const guideByPlatform = {
-    claude: 'Tempel tautan di atas ke menu konektor di aplikasi Claude.',
-    chatgpt: 'Tempel tautan di atas saat menambah aksi di aplikasi ChatGPT.',
-    gemini: 'Tempel tautan di atas ke ekstensi atau asisten kustom di Gemini.',
+    claude: 'Di Claude, tambah konektor kustom di pengaturan Konektor, tempel tautan, lalu masuk dan tekan Izinkan.',
+    chatgpt: 'Di ChatGPT web, buka Plugins, tambah server MCP kustom, tempel tautan, pilih OAuth, lalu tekan Izinkan.',
+    gemini: 'Konektor kustom Gemini belum tersedia merata dan belum kami uji.',
+  };
+
+  const disconnectAi = async () => {
+    try {
+      await revokeConnector(uid);
+      setRevokeMsg('Semua akses AI sudah diputus.');
+    } catch {
+      setRevokeMsg('Gagal memutus akses. Coba lagi.');
+    }
   };
 
   return (
@@ -546,7 +558,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
         {connectorOpen && (
           <View style={{ gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line }}>
             <BText size={13.5} color={C.soft}>
-              Hubungkan Tide ke Claude, ChatGPT, atau Gemini lewat tautan di bawah.
+              Salin tautan di bawah ke aplikasi AI, lalu masuk dan setujui di halaman Tide.
             </BText>
             {mobileConnectors.map((item) => {
               const expanded = openGuide === item.id;
@@ -593,6 +605,8 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                 </View>
               );
             })}
+            {!!uid && <Button label="Putuskan semua akses AI" size="sm" onPress={disconnectAi} />}
+            {!!revokeMsg && <BText size={12} color={C.soft}>{revokeMsg}</BText>}
           </View>
         )}
       </Sketch>

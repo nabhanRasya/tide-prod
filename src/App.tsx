@@ -4,6 +4,8 @@ import {BG_EFFECTS, unlocked, unlockedBgEffects} from './lib/achievements';
 import {EMPTY} from './lib/backup';
 import {addStart, BULAN, exampleData, setEnd, summary, todayStr} from './lib/cycle';
 import {loadCloud, type Cloud} from './lib/cloud';
+import {applyConnectorChanges} from './lib/connector';
+import {loadWithRetry} from './lib/lazyRetry';
 import type {User, UserProfile} from './lib/firebase';
 import {
   clampWaterMl,
@@ -317,6 +319,8 @@ function TideApp() {
   const pendingLocalDataRef = useRef<any>(null);
   const lastSyncedSigRef = useRef<string | null>(null);
   const skipNextCloudWrite = useRef(true);
+  // Terisi setelah data cloud selesai digabung; perubahan dari AI baru boleh diterapkan.
+  const [cloudReadyUid, setCloudReadyUid] = useState('');
   const cloudRef = useRef<Cloud | null>(null);
 
   const dataRef = useRef<any>(data);
@@ -483,6 +487,7 @@ function TideApp() {
           }
         }
         setSyncState('saved');
+        setCloudReadyUid(nextUser.uid);
       } catch (err) {
         console.error('Failed to sync signed-in user:', err);
         setSyncState('error');
@@ -671,6 +676,38 @@ function TideApp() {
     },
     [keep],
   );
+
+  // Terapkan catatan yang dibuat lewat Konektor AI (saat dibuka, kembali aktif, dan tiap menit).
+  useEffect(() => {
+    const uid = user?.uid;
+    if (!uid || cloudReadyUid !== uid) return;
+    let busy = false;
+    const pull = async () => {
+      if (busy || document.visibilityState !== 'visible') return;
+      busy = true;
+      try {
+        const api = await loadWithRetry(() => import('./lib/connectorCloud'), {retries: 1, reload: () => false});
+        const {changes} = await api.loadConnectorInbox(uid);
+        const current = dataRef.current;
+        if (!changes.length || !current) return;
+        const base = current.example ? {...current, periods: [], logs: {}, example: false} : current;
+        save(applyConnectorChanges(base, changes));
+        await api.ackConnectorChanges(uid, changes.map((c) => c.id));
+        setNotice(`${changes.length} catatan dari Konektor AI ditambahkan.`);
+      } catch (err) {
+        console.error('Gagal mengambil catatan dari Konektor AI:', err);
+      } finally {
+        busy = false;
+      }
+    };
+    void pull();
+    const timer = window.setInterval(() => void pull(), 60_000);
+    document.addEventListener('visibilitychange', pull);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', pull);
+    };
+  }, [user, cloudReadyUid, save]);
 
   const apply = useCallback(
     (fn: any, date: string) => {
@@ -1828,37 +1865,7 @@ function TideApp() {
                         onName={handleName}
                         onShareApp={() => void handleShareApp()}
                         onOpenInfo={setInfoPage}
-                        onApplyConnectorChanges={(changes) => {
-                          if (!Array.isArray(changes) || changes.length === 0) return 0;
-                          const next = {
-                            ...data,
-                            example: false,
-                            periods: Array.isArray(data.periods) ? [...data.periods] : [],
-                            logs: {...(data.logs || {})},
-                          };
-                          let count = 0;
-                          for (const ch of changes) {
-                            if (ch?.kind === 'log' && ch.date && ch.payload) {
-                              next.logs[ch.date] = {...(next.logs[ch.date] || {}), ...ch.payload};
-                              count++;
-                            } else if (ch?.kind === 'start_period' && ch.date) {
-                              if (!next.periods.some((p: any) => p.start === ch.date)) {
-                                next.periods.push({start: ch.date, end: null});
-                                next.periods.sort((a: any, b: any) => a.start.localeCompare(b.start));
-                              }
-                              count++;
-                            } else if (ch?.kind === 'end_period' && ch.date) {
-                              const openIdx = [...next.periods].reverse().findIndex((p: any) => !p.end);
-                              if (openIdx >= 0) {
-                                const realIdx = next.periods.length - 1 - openIdx;
-                                next.periods[realIdx] = {...next.periods[realIdx], end: ch.date};
-                              }
-                              count++;
-                            }
-                          }
-                          if (count > 0) save(next);
-                          return count;
-                        }}
+                        uid={user?.uid || ''}
                       />
                     )}
                   </>

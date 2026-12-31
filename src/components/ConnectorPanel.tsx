@@ -1,5 +1,4 @@
 import React, {useEffect, useState} from 'react';
-import {todayStr} from '../lib/cycle';
 import {shareText} from '../lib/web';
 import {BText, Button, C} from './theme';
 
@@ -8,198 +7,91 @@ type ConnectorPlatform = {
   name: string;
   protocol: string;
   url: string;
-  configUrl?: string;
   ready: boolean;
-};
-
-type ConnectorChange = {
-  id: string;
-  kind: 'log' | 'start_period' | 'end_period' | 'settings';
-  date?: string;
-  payload: Record<string, unknown>;
-  createdAt: string;
 };
 
 const PLATFORM_GUIDES: Record<ConnectorPlatform['id'], string[]> = {
   claude: [
-    'Buka menu konektor di aplikasi Claude.',
-    'Tempel tautan di atas dan masukkan kode akses Tide jika ingin membaca data pribadimu.',
+    'Di Claude, buka pengaturan Konektor lalu pilih tambah konektor kustom.',
+    'Tempel tautan di atas dan tekan hubungkan.',
+    'Masuk dengan akun Tide, lalu tekan Izinkan.',
   ],
   chatgpt: [
-    'Buka ChatGPT, pilih buat asisten lalu impor dari tautan.',
-    'Tempel tautan di atas dan masukkan kode akses Tide untuk akses pribadi.',
+    'Di ChatGPT versi web, buka Plugins, tekan +, pilih tambah server MCP kustom.',
+    'Tempel tautan di atas, pilih autentikasi OAuth, lalu pasang pluginnya.',
+    'Masuk dengan akun Tide, lalu tekan Izinkan.',
   ],
   gemini: [
-    'Buka menu ekstensi atau asisten kustom di Gemini.',
-    'Masukkan tautan di atas dan gunakan kode akses Tide untuk akses pribadi.',
+    'Fitur konektor kustom Gemini belum tersedia merata dan belum kami uji.',
+    'Jika menunya ada, tambahkan tautan di atas. Gemini bisa meminta Client ID dari pengelola Tide.',
   ],
 };
 
-function buildSafeSnapshot(data: any) {
-  const s = data?.settings || {};
-  return {
-    today: todayStr(),
-    settings: {
-      name: s.name || '',
-      cycleLength: s.cycle || 28,
-      periodLength: s.period || 5,
-      manual: Boolean(s.manual),
-      colorMode: s.colorMode === 'dark' ? 'dark' : 'light',
-      remindDays: Number(s.remindDays) || 0,
-      waterRemind: Boolean(s.waterRemind),
-      waterIntervalHours: Number(s.waterIntervalHours) || 2,
-    },
-    periods: Array.isArray(data?.periods)
-      ? data.periods.slice(-24).map((p: any) => ({start: p.start, end: p.end || null}))
-      : [],
-    logs: data?.logs && typeof data.logs === 'object' ? data.logs : {},
-  };
-}
-
-export function ConnectorPanel({
-  data,
-  onApplyChanges,
-}: {
-  data: any;
-  onApplyChanges?: (changes: ConnectorChange[]) => number;
-}) {
+export function ConnectorPanel({uid}: {uid: string}) {
   const [platforms, setPlatforms] = useState<ConnectorPlatform[]>([]);
-  const [claudeConfigUrl, setClaudeConfigUrl] = useState('');
+  const [links, setLinks] = useState<Record<string, number>>({});
   const [openGuide, setOpenGuide] = useState<ConnectorPlatform['id'] | null>(null);
   const [copiedKey, setCopiedKey] = useState<string>('');
-  const [token, setToken] = useState<string>('');
-  const [expiresAt, setExpiresAt] = useState<string>('');
   const [busy, setBusy] = useState<boolean>(false);
   const [statusMsg, setStatusMsg] = useState<string>('');
 
   useEffect(() => {
     let active = true;
     fetch('/api/connector/info')
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('info'))))
       .then((json) => {
-        if (!active || !json) return;
-        if (Array.isArray(json.platforms)) setPlatforms(json.platforms);
-        if (typeof json.endpoints?.claudeConfig === 'string') {
-          setClaudeConfigUrl(json.endpoints.claudeConfig);
-        }
+        if (active && Array.isArray(json.platforms)) setPlatforms(json.platforms);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setStatusMsg('Info konektor belum bisa dimuat. Periksa koneksi internet.');
+      });
     return () => {
       active = false;
     };
   }, []);
 
-  const fallbackOrigin = typeof window !== 'undefined' ? window.location.origin : '';
-  const list: ConnectorPlatform[] =
-    platforms.length > 0
-      ? platforms
-      : [
-          {id: 'claude', name: 'Claude', protocol: 'Konektor langsung', url: `${fallbackOrigin}/api/mcp`, ready: true},
-          {id: 'chatgpt', name: 'ChatGPT', protocol: 'Aksi otomatis', url: `${fallbackOrigin}/api/connector/openapi.json`, ready: true},
-          {id: 'gemini', name: 'Gemini', protocol: 'Ekstensi & fungsi', url: `${fallbackOrigin}/api/connector/gemini.json`, ready: true},
-        ];
+  useEffect(() => {
+    setLinks({});
+    if (!uid) return;
+    let active = true;
+    const refresh = () =>
+      import('../lib/connectorCloud')
+        .then((api) => api.loadConnectorInbox(uid))
+        .then((inbox) => {
+          if (active) setLinks(inbox.links);
+        })
+        .catch(() => {});
+    void refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refresh);
+    };
+  }, [uid]);
 
-  const markCopied = (key: string) => {
+  const copyValue = async (key: string, value: string) => {
+    await shareText(value);
     setCopiedKey(key);
     window.setTimeout(() => setCopiedKey((prev) => (prev === key ? '' : prev)), 1800);
   };
 
-  const copyValue = async (key: string, value: string) => {
-    await shareText(value);
-    markCopied(key);
-  };
-
-  const copyClaudeSnippet = async () => {
+  const disconnect = async () => {
+    setBusy(true);
+    setStatusMsg('');
     try {
-      const target = claudeConfigUrl || `${fallbackOrigin}/api/connector/claude-mcp.json`;
-      const res = await fetch(target);
-      const json = await res.json();
-      if (token && json?.mcpServers?.tide?.headers) {
-        json.mcpServers.tide.headers.Authorization = `Bearer ${token}`;
-      }
-      await copyValue('claude-json', JSON.stringify(json, null, 2));
+      const api = await import('../lib/connectorCloud');
+      await api.revokeConnector(uid);
+      setLinks({});
+      setStatusMsg('Semua akses AI ke akunmu sudah diputus.');
     } catch {
-      setStatusMsg('Gagal menyalin pengaturan Claude.');
-    }
-  };
-
-  const activateConnector = async () => {
-    setBusy(true);
-    setStatusMsg('');
-    try {
-      const res = await fetch('/api/connector/session', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({snapshot: buildSafeSnapshot(data)}),
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok || !json?.token) {
-        throw new Error(json?.error || 'Gagal mengaktifkan konektor pribadi.');
-      }
-      setToken(String(json.token));
-      setExpiresAt(String(json.expiresAt || ''));
-      setStatusMsg('Konektor aktif dan data siklus aman disinkronkan.');
-    } catch (err: any) {
-      setStatusMsg(err?.message || 'Gagal mengaktifkan konektor.');
+      setStatusMsg('Gagal memutus akses. Coba lagi.');
     } finally {
       setBusy(false);
     }
   };
 
-  const pullChanges = async () => {
-    if (!token) return;
-    setBusy(true);
-    setStatusMsg('');
-    try {
-      const res = await fetch('/api/connector/session/changes?ack=1', {
-        headers: {Authorization: `Bearer ${token}`},
-      });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(json?.error || 'Sesi konektor berakhir. Aktifkan ulang.');
-      }
-      const changes: ConnectorChange[] = Array.isArray(json?.changes) ? json.changes : [];
-      if (changes.length === 0) {
-        // Also refresh server snapshot so external AI sees latest local logs
-        await fetch('/api/connector/session/sync', {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({snapshot: buildSafeSnapshot(data)}),
-        }).catch(() => {});
-        setStatusMsg('Belum ada perubahan baru dari AI eksternal. Data Tide sudah disinkronkan.');
-      } else {
-        const applied = onApplyChanges ? onApplyChanges(changes) : 0;
-        setStatusMsg(`${applied || changes.length} pembaruan dari konektor berhasil diterapkan.`);
-      }
-    } catch (err: any) {
-      setStatusMsg(err?.message || 'Gagal menarik pembaruan.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const revokeConnector = async () => {
-    if (!token) return;
-    setBusy(true);
-    try {
-      await fetch('/api/connector/session', {
-        method: 'DELETE',
-        headers: {Authorization: `Bearer ${token}`},
-      });
-    } finally {
-      setToken('');
-      setExpiresAt('');
-      setBusy(false);
-      setStatusMsg('Kode akses konektor dicabut.');
-    }
-  };
-
-  const maskedToken = token
-    ? `${token.slice(0, 14)}••••••${token.slice(-4)}`
-    : '';
+  const list = platforms;
+  const connected = Object.keys(links).length > 0;
 
   return (
     <div className="mt-3">
@@ -224,8 +116,13 @@ export function ConnectorPanel({
                     {item.protocol}
                   </BText>
                 </div>
-                <BText size={11} weight={700} color={C.leaf} style={{flexShrink: 0}}>
-                  Siap
+                <BText
+                  size={11}
+                  weight={700}
+                  color={links[item.id] ? C.leaf : C.soft}
+                  style={{flexShrink: 0}}
+                >
+                  {!item.ready ? 'Belum disiapkan' : links[item.id] ? 'Tersambung' : 'Belum tersambung'}
                 </BText>
               </div>
 
@@ -250,15 +147,6 @@ export function ConnectorPanel({
                   color={copiedKey === item.id ? C.leaf : C.ink}
                   onPress={() => void copyValue(item.id, item.url)}
                 />
-                {item.id === 'claude' && (
-                  <Button
-                    label={copiedKey === 'claude-json' ? 'Tersalin!' : 'Salin pengaturan'}
-                    size="sm"
-                    fill={C.card}
-                    color={C.ink}
-                    onPress={() => void copyClaudeSnippet()}
-                  />
-                )}
                 <button
                   type="button"
                   onClick={() => setOpenGuide(isGuideOpen ? null : item.id)}
@@ -286,63 +174,25 @@ export function ConnectorPanel({
         })}
       </div>
 
-      {/* Optional one-click session token for private cycle read/write */}
       <div
         className="mt-3 flex flex-col gap-2 rounded-xl p-3 sm:flex-row sm:items-center sm:justify-between"
-        style={{
-          backgroundColor: token ? C.mint : C.paper,
-          border: `1px solid ${C.line}`,
-        }}
+        style={{backgroundColor: connected ? C.mint : C.paper, border: `1px solid ${C.line}`}}
       >
-        <div className="min-w-0 flex-1">
-          <BText size={13} weight={700} color={C.ink} style={{display: 'block'}}>
-            {token ? 'Kode akses aktif' : 'Akses data siklus pribadi (opsional)'}
-          </BText>
-          <BText size={12} color={C.soft} style={{display: 'block', marginTop: 1}}>
-            {token
-              ? `${maskedToken}${expiresAt ? ` · berlaku 24 jam` : ''}`
-              : 'Buat kode sementara sekali klik agar Claude, ChatGPT, atau Gemini dapat membaca & mencatat siklusmu dengan aman.'}
-          </BText>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {!token ? (
-            <Button
-              label={busy ? 'Membuat…' : 'Aktifkan konektor'}
-              size="sm"
-              fill={C.lilac}
-              color={C.violet}
-              disabled={busy}
-              onPress={() => void activateConnector()}
-            />
-          ) : (
-            <>
-              <Button
-                label={copiedKey === 'token' ? 'Tersalin!' : 'Salin kode'}
-                size="sm"
-                fill={C.card}
-                color={C.ink}
-                onPress={() => void copyValue('token', token)}
-              />
-              <Button
-                label="Tarik pembaruan"
-                size="sm"
-                fill={C.card}
-                color={C.leaf}
-                disabled={busy}
-                onPress={() => void pullChanges()}
-              />
-              <Button
-                label="Putuskan"
-                size="sm"
-                fill={C.blush}
-                color={C.berry}
-                disabled={busy}
-                onPress={() => void revokeConnector()}
-              />
-            </>
-          )}
-        </div>
+        <BText size={12} color={C.soft} style={{display: 'block', flex: 1}}>
+          {uid
+            ? 'AI hanya bisa mengakses catatanmu setelah kamu izinkan. Memutus akses berlaku untuk semua AI.'
+            : 'Masuk dengan akun Google atau Apple dulu agar catatanmu tersinkron dan bisa disambungkan.'}
+        </BText>
+        {!!uid && (
+          <Button
+            label={busy ? 'Memutus…' : 'Putuskan semua'}
+            size="sm"
+            fill={C.blush}
+            color={C.berry}
+            disabled={busy}
+            onPress={() => void disconnect()}
+          />
+        )}
       </div>
 
       {!!statusMsg && (

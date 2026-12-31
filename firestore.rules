@@ -162,6 +162,24 @@ service cloud.firestore {
           && stateId == 'state'
           && isOwner(userId);
       }
+
+      // Konektor AI: antrean perubahan dari AI + waktu pemutusan akses.
+      match /private/{docId} {
+        allow get: if docId == 'connector' && isOwner(userId);
+        allow list: if false;
+        allow create, update: if docId == 'connector'
+          && isVerified()
+          && isOwner(userId)
+          && incoming().keys().hasOnly(['revokedAt', 'changes', 'links'])
+          && incoming().get('changes', []) is list
+          && incoming().get('changes', []).size() <= 200
+          && incoming().get('links', {}) is map
+          && incoming().get('links', {}).size() <= 8
+          // Waktu pemutusan hanya boleh diisi dengan jam server.
+          && (incoming().get('revokedAt', null) == (resource == null ? null : resource.data.get('revokedAt', null))
+              || incoming().revokedAt == request.time);
+        allow delete: if docId == 'connector' && isOwner(userId);
+      }
     }
 
     function isValidPublicProfileFields(data, userId) {

@@ -180,7 +180,7 @@ export function Settings({
   onName,
   onShareApp,
   onOpenInfo,
-  onApplyConnectorChanges,
+  uid,
 }: {
   data: any;
   hasPin: boolean;
@@ -191,7 +191,7 @@ export function Settings({
   onName: (n: string) => void;
   onShareApp?: () => void;
   onOpenInfo?: (page: InfoPageId) => void;
-  onApplyConnectorChanges?: (changes: any[]) => number;
+  uid?: string;
 }) {
   const s = data.settings;
   const auto = stats(data.periods, {...s, manual: false});
@@ -817,9 +817,9 @@ export function Settings({
           {connectorOpen && (
             <div className="mt-3 border-t pt-3" style={{borderColor: C.line}}>
               <BText size={13.5} color={C.soft} style={{display: 'block'}}>
-                Hubungkan Tide ke Claude, ChatGPT, atau Gemini lewat tautan di bawah.
+                Salin tautan di bawah ke aplikasi AI, lalu masuk dan setujui di halaman Tide.
               </BText>
-              <ConnectorPanel data={data} onApplyChanges={onApplyConnectorChanges} />
+              <ConnectorPanel uid={uid || ''} />
             </div>
           )}
         </Sketch>

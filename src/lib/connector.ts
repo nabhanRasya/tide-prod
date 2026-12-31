@@ -40,31 +40,60 @@ export type ConnectorSettings = {
   name: string;
   cycleLength: number;
   periodLength: number;
-  manual: boolean;
-  colorMode: 'light' | 'dark';
-  remindDays: number;
-  waterRemind: boolean;
-  waterIntervalHours: number;
 };
 
 export type ConnectorSnapshot = {
   today: string;
-  updatedAt: string;
   settings: ConnectorSettings;
   periods: ConnectorPeriod[];
   logs: Record<string, ConnectorDailyLog>;
-  pendingChanges: Array<{
-    id: string;
-    kind: 'log' | 'start_period' | 'end_period' | 'settings';
-    date?: string;
-    payload: Record<string, unknown>;
-    createdAt: string;
-  }>;
 };
+
+/** Perubahan dari AI yang menunggu diterapkan oleh aplikasi Tide. */
+export type ConnectorChange = {
+  id: string;
+  kind: 'log' | 'start_period' | 'end_period';
+  date: string;
+  payload: ConnectorDailyLog | Record<string, never>;
+  createdAt: string;
+};
+
+/** Menerapkan antrean perubahan ke data berbentuk data aplikasi (periods + logs). */
+export function applyConnectorChanges<T extends {periods?: any[]; logs?: Record<string, any>}>(
+  data: T,
+  changes: ConnectorChange[],
+): T & {periods: any[]; logs: Record<string, any>} {
+  const periods = Array.isArray(data.periods) ? data.periods.map((p) => ({...p})) : [];
+  const logs: Record<string, any> = {...(data.logs || {})};
+  for (const ch of changes) {
+    if (!ch || !CONNECTOR_DATE_RE.test(ch.date)) continue;
+    if (ch.kind === 'log') {
+      const clean = sanitizeDailyLog(ch.payload);
+      if (!clean) continue;
+      const {pain, symptoms, ...rest} = clean;
+      const prev = logs[ch.date] || {};
+      logs[ch.date] = {
+        ...prev,
+        ...rest,
+        // Aplikasi menyimpan nyeri sebagai painLevel.
+        ...(pain !== undefined ? {painLevel: pain} : {}),
+        ...(symptoms ? {symptoms: Array.from(new Set([...(prev.symptoms || []), ...symptoms]))} : {}),
+      };
+    } else if (ch.kind === 'start_period') {
+      if (!periods.some((p) => p.start === ch.date)) periods.push({start: ch.date, end: null});
+      periods.sort((a, b) => a.start.localeCompare(b.start));
+    } else if (ch.kind === 'end_period') {
+      const open = [...periods].reverse().find((p) => !p.end && p.start <= ch.date);
+      if (open) open.end = ch.date;
+    }
+  }
+  return {...data, periods, logs};
+}
 
 export type ConnectorToolDef = {
   name: string;
   description: string;
+  annotations?: {readOnlyHint?: boolean; destructiveHint?: boolean; openWorldHint?: boolean};
   inputSchema: {
     type: 'object';
     properties: Record<string, unknown>;
@@ -76,6 +105,7 @@ export type ConnectorToolDef = {
 export const CONNECTOR_TOOLS: ConnectorToolDef[] = [
   {
     name: 'get_cycle_summary',
+    annotations: {readOnlyHint: true},
     description:
       'Get the user cycle summary including latest period dates, predicted next period estimate, cycle length settings, and today log snapshot.',
     inputSchema: {
@@ -87,6 +117,7 @@ export const CONNECTOR_TOOLS: ConnectorToolDef[] = [
   },
   {
     name: 'list_recent_logs',
+    annotations: {readOnlyHint: true},
     description:
       'List recent daily logs (mood, menstrual flow, symptoms, sleep hours, energy, pain level, hydration ml, and notes).',
     inputSchema: {
@@ -105,6 +136,7 @@ export const CONNECTOR_TOOLS: ConnectorToolDef[] = [
   },
   {
     name: 'log_daily_entry',
+    annotations: {readOnlyHint: false, destructiveHint: false},
     description:
       'Save a daily check-in entry in Tide (mood, flow, symptoms, sleep, energy, pain, water ml, or note).',
     inputSchema: {
@@ -129,6 +161,7 @@ export const CONNECTOR_TOOLS: ConnectorToolDef[] = [
   },
   {
     name: 'start_period',
+    annotations: {readOnlyHint: false, destructiveHint: false},
     description: 'Mark the start date of a menstrual period in Tide.',
     inputSchema: {
       type: 'object',
@@ -141,6 +174,7 @@ export const CONNECTOR_TOOLS: ConnectorToolDef[] = [
   },
   {
     name: 'end_period',
+    annotations: {readOnlyHint: false, destructiveHint: false},
     description: 'Mark the end date of the active menstrual period in Tide.',
     inputSchema: {
       type: 'object',
@@ -153,6 +187,7 @@ export const CONNECTOR_TOOLS: ConnectorToolDef[] = [
   },
   {
     name: 'search_health_web',
+    annotations: {readOnlyHint: true, openWorldHint: true},
     description:
       'Search trusted public health and wellness web sources via Tide server search and return concise summaries with source URLs.',
     inputSchema: {
@@ -165,19 +200,6 @@ export const CONNECTOR_TOOLS: ConnectorToolDef[] = [
     },
   },
 ];
-
-export function sanitizeBaseUrl(raw: string): string {
-  const fallback = 'http://localhost:3000';
-  if (!raw || typeof raw !== 'string') return fallback;
-  try {
-    const parsed = new URL(raw.trim());
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return fallback;
-    if (parsed.username || parsed.password) return fallback;
-    return parsed.origin;
-  } catch {
-    return fallback;
-  }
-}
 
 export function cleanConnectorText(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return '';
@@ -214,7 +236,8 @@ export function sanitizeDailyLog(raw: unknown): ConnectorDailyLog | null {
   if (Number.isInteger(energy) && energy >= 1 && energy <= 5) {
     out.energy = energy;
   }
-  const pain = Number(r.pain);
+  const rawPain = r.pain ?? r.painLevel;
+  const pain = rawPain === null || rawPain === undefined ? NaN : Number(rawPain);
   if (Number.isInteger(pain) && pain >= 0 && pain <= 5) {
     out.pain = pain;
   }
@@ -226,6 +249,19 @@ export function sanitizeDailyLog(raw: unknown): ConnectorDailyLog | null {
   if (note) out.note = note;
 
   return Object.keys(out).length > 0 ? out : null;
+}
+
+export function todayInTimeZone(timeZone: string, now = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
 }
 
 export function sanitizeConnectorSnapshot(raw: unknown): ConnectorSnapshot {
@@ -242,26 +278,17 @@ export function sanitizeConnectorSnapshot(raw: unknown): ConnectorSnapshot {
     name: cleanConnectorText(rawSettings.name, 40) || 'Pengguna Tide',
     cycleLength: Number.isFinite(cycleRaw) ? Math.min(45, Math.max(20, Math.round(cycleRaw))) : 28,
     periodLength: Number.isFinite(periodRaw) ? Math.min(10, Math.max(2, Math.round(periodRaw))) : 5,
-    manual: Boolean(rawSettings.manual),
-    colorMode: rawSettings.colorMode === 'dark' ? 'dark' : 'light',
-    remindDays: Number.isFinite(Number(rawSettings.remindDays))
-      ? Math.min(7, Math.max(0, Math.round(Number(rawSettings.remindDays))))
-      : 0,
-    waterRemind: Boolean(rawSettings.waterRemind),
-    waterIntervalHours: Number.isFinite(Number(rawSettings.waterIntervalHours))
-      ? Math.min(4, Math.max(1, Math.round(Number(rawSettings.waterIntervalHours))))
-      : 2,
   };
 
   const periods: ConnectorPeriod[] = Array.isArray(r.periods)
     ? r.periods
-        .slice(-24)
         .filter((p: any) => p && typeof p.start === 'string' && CONNECTOR_DATE_RE.test(p.start))
         .map((p: any) => ({
           start: p.start,
           end: typeof p.end === 'string' && CONNECTOR_DATE_RE.test(p.end) ? p.end : null,
         }))
         .sort((a, b) => a.start.localeCompare(b.start))
+        .slice(-24)
     : [];
 
   const logs: Record<string, ConnectorDailyLog> = {};
@@ -274,14 +301,7 @@ export function sanitizeConnectorSnapshot(raw: unknown): ConnectorSnapshot {
     }
   }
 
-  return {
-    today,
-    updatedAt: new Date().toISOString(),
-    settings,
-    periods,
-    logs,
-    pendingChanges: [],
-  };
+  return {today, settings, periods, logs};
 }
 
 export function computeCycleSummary(snapshot: ConnectorSnapshot) {
@@ -301,168 +321,14 @@ export function computeCycleSummary(snapshot: ConnectorSnapshot) {
     predictedNextPeriod,
     totalLoggedDays: Object.keys(snapshot.logs).length,
     todayLog: snapshot.logs[snapshot.today] || null,
-    updatedAt: snapshot.updatedAt,
-    pendingChangesCount: snapshot.pendingChanges.length,
   };
 }
 
 export function buildMcpTools() {
-  return CONNECTOR_TOOLS.map((t) => ({
-    name: t.name,
-    description: t.description,
-    inputSchema: t.inputSchema,
-  }));
+  return CONNECTOR_TOOLS.map((t) => ({...t}));
 }
 
-export function buildOpenApiSpec(rawBaseUrl: string) {
-  const baseUrl = sanitizeBaseUrl(rawBaseUrl);
-  return {
-    openapi: '3.1.0',
-    info: {
-      title: 'Tide Cycle & Wellness Connector',
-      description:
-        'Connect ChatGPT Actions or Gemini Extensions to Tide to check cycle summaries, inspect recent daily logs, record check-ins, and search trusted health info.',
-      version: '1.0.0',
-    },
-    servers: [{url: baseUrl}],
-    components: {
-      securitySchemes: {
-        bearerAuth: {
-          type: 'http',
-          scheme: 'bearer',
-          description: 'Paste the personal connector token generated in Tide Settings.',
-        },
-      },
-    },
-    security: [{bearerAuth: []}],
-    paths: {
-      '/api/connector/actions/get_cycle_summary': {
-        get: {
-          operationId: 'getCycleSummary',
-          summary: 'Get cycle summary and next period prediction',
-          responses: {
-            '200': {description: 'Cycle summary JSON'},
-            '401': {description: 'Missing or invalid connector token'},
-          },
-        },
-      },
-      '/api/connector/actions/list_recent_logs': {
-        get: {
-          operationId: 'listRecentLogs',
-          summary: 'List recent daily logs',
-          parameters: [
-            {
-              name: 'limit',
-              in: 'query',
-              schema: {type: 'integer', minimum: 1, maximum: 30, default: 14},
-            },
-          ],
-          responses: {'200': {description: 'Recent daily logs'}},
-        },
-      },
-      '/api/connector/actions/log_daily_entry': {
-        post: {
-          operationId: 'logDailyEntry',
-          summary: 'Save a daily check-in entry',
-          requestBody: {
-            required: true,
-            content: {
-              'application/json': {
-                schema: CONNECTOR_TOOLS.find((t) => t.name === 'log_daily_entry')!.inputSchema,
-              },
-            },
-          },
-          responses: {'200': {description: 'Saved entry confirmation'}},
-        },
-      },
-      '/api/connector/actions/start_period': {
-        post: {
-          operationId: 'startPeriod',
-          summary: 'Mark period start date',
-          requestBody: {
-            required: true,
-            content: {
-              'application/json': {
-                schema: CONNECTOR_TOOLS.find((t) => t.name === 'start_period')!.inputSchema,
-              },
-            },
-          },
-          responses: {'200': {description: 'Period started'}},
-        },
-      },
-      '/api/connector/actions/end_period': {
-        post: {
-          operationId: 'endPeriod',
-          summary: 'Mark period end date',
-          requestBody: {
-            required: true,
-            content: {
-              'application/json': {
-                schema: CONNECTOR_TOOLS.find((t) => t.name === 'end_period')!.inputSchema,
-              },
-            },
-          },
-          responses: {'200': {description: 'Period ended'}},
-        },
-      },
-      '/api/connector/actions/search_health_web': {
-        post: {
-          operationId: 'searchHealthWeb',
-          summary: 'Search public menstrual health info with sources',
-          requestBody: {
-            required: true,
-            content: {
-              'application/json': {
-                schema: CONNECTOR_TOOLS.find((t) => t.name === 'search_health_web')!.inputSchema,
-              },
-            },
-          },
-          responses: {'200': {description: 'Search results and source URLs'}},
-        },
-      },
-    },
-  };
-}
-
-export function buildGeminiManifest(rawBaseUrl: string) {
-  const baseUrl = sanitizeBaseUrl(rawBaseUrl);
-  return {
-    name: 'Tide Connector',
-    platform: 'gemini',
-    description:
-      'Use Tide directly inside Gemini Extensions or Gems with OpenAPI or function calling.',
-    openApiUrl: `${baseUrl}/api/connector/openapi.json`,
-    mcpUrl: `${baseUrl}/api/mcp`,
-    functionDeclarations: CONNECTOR_TOOLS.map((t) => ({
-      name: t.name,
-      description: t.description,
-      parameters: {
-        type: 'object',
-        properties: t.inputSchema.properties,
-        required: t.inputSchema.required,
-      },
-    })),
-    setupSteps: [
-      'Open Gemini (Gems / Extensions / AI Studio) and import the OpenAPI URL or function declarations.',
-      'Add the Bearer token from Tide Settings -> Konektor AI so Gemini can read and update your cycle privately.',
-    ],
-  };
-}
-
-export function buildClaudeMcpSnippet(rawBaseUrl: string) {
-  const baseUrl = sanitizeBaseUrl(rawBaseUrl);
-  return {
-    mcpServers: {
-      tide: {
-        type: 'http',
-        url: `${baseUrl}/api/mcp`,
-        headers: {
-          Authorization: 'Bearer <TOKEN_KONEKTOR_TIDE>',
-        },
-      },
-    },
-  };
-}
+export const MCP_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 export type McpCallHandler = (
   name: string,
@@ -490,7 +356,8 @@ export async function handleMcpJsonRpc(
     };
   }
 
-  if (method === 'notifications/initialized') {
+  // Semua notifikasi (tanpa id) cukup diterima, tidak dibalas.
+  if (method.startsWith('notifications/')) {
     return {status: 202, body: null};
   }
 
@@ -501,7 +368,9 @@ export async function handleMcpJsonRpc(
         jsonrpc: '2.0',
         id,
         result: {
-          protocolVersion: '2024-11-05',
+          protocolVersion: MCP_PROTOCOL_VERSIONS.includes(req.params?.protocolVersion)
+            ? req.params.protocolVersion
+            : MCP_PROTOCOL_VERSIONS[0],
           capabilities: {tools: {listChanged: false}},
           serverInfo: {name: 'tide-connector', version: '1.0.0'},
         },

@@ -7,6 +7,7 @@ import {
   getDoc,
   getDocFromServer,
   getFirestore,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -527,6 +528,37 @@ export async function saveCloudCycleState(uid, data) {
     updatedAt: fsTimestamp(),
   });
   knownCloudStateUids.add(uid);
+}
+
+// ---- Konektor AI: users/{uid}/private/connector ----
+const inboxSegments = (uid) => ['users', uid, 'private', 'connector'];
+
+export async function loadConnectorInbox(uid) {
+  const snap = await fsGetDoc(inboxSegments(uid));
+  const d = (snapExists(snap) && snap.data()) || {};
+  const revoked = d.revokedAt?.toMillis?.() || 0;
+  return {
+    changes: Array.isArray(d.changes) ? d.changes : [],
+    links: Object.fromEntries(Object.entries(d.links || {}).filter(([, at]) => at > revoked)),
+  };
+}
+
+export async function ackConnectorChanges(uid, ids) {
+  const done = new Set(ids);
+  const native = nativeDocRef(inboxSegments(uid));
+  const ref = native || doc(db, ...inboxSegments(uid));
+  const work = async (tx) => {
+    const snap = await tx.get(ref);
+    const changes = (snapExists(snap) && snap.data().changes) || [];
+    tx.update(ref, { changes: changes.filter((c) => !done.has(c.id)) });
+  };
+  await (native ? getNativeFirestore().runTransaction(work) : runTransaction(db, work));
+}
+
+export async function revokeConnector(uid) {
+  const fields = { revokedAt: fsTimestamp(), links: {} };
+  const snap = await fsGetDoc(inboxSegments(uid));
+  await (snapExists(snap) ? fsUpdateDoc : fsSetDoc)(inboxSegments(uid), fields);
 }
 
 export { PROFILE_PHOTO_DATA_RE };

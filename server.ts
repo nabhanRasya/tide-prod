@@ -5,20 +5,8 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
-import {
-  buildClaudeMcpSnippet,
-  buildGeminiManifest,
-  buildOpenApiSpec,
-  cleanConnectorText,
-  computeCycleSummary,
-  CONNECTOR_DATE_RE,
-  CONNECTOR_TOOLS,
-  handleMcpJsonRpc,
-  sanitizeBaseUrl,
-  sanitizeConnectorSnapshot,
-  sanitizeDailyLog,
-  type ConnectorSnapshot,
-} from './src/lib/connector';
+import firebaseConfig from './firebase-applet-config.json' with {type: 'json'};
+import {configuredBaseUrl, createConnector} from './src/server/connectorRoutes';
 import {
   buildGroqModelCandidates,
   cleanAssistantOutput,
@@ -698,12 +686,35 @@ async function startServer() {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Tide-Connector-Token');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
       if (req.method === 'OPTIONS') {
         res.status(204).end();
         return;
       }
     }
+    next();
+  });
+
+  // Konektor AI (OAuth + MCP). Dipasang sebelum parser JSON global karena punya parser sendiri.
+  const connector = createConnector({
+    secret: process.env.CONNECTOR_SECRET?.trim() || '',
+    appUrl: process.env.APP_URL || '',
+    firebase: firebaseConfig,
+    extraRedirectHosts: (process.env.CONNECTOR_REDIRECT_HOSTS || '')
+      .split(',')
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean),
+    search: async (query) => {
+      const r = await runTinyFishSearch(query);
+      return {ok: r.ok, query, summary: r.textForModel, sources: r.sources};
+    },
+  });
+  app.use(connector.router);
+  // Halaman izin tidak boleh dibingkai situs lain (clickjacking).
+  app.use('/sambungkan', (_req, res, next) => {
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
+    res.setHeader('Referrer-Policy', 'no-referrer');
     next();
   });
   app.use(express.json({limit: '1mb'}));
@@ -723,344 +734,6 @@ async function startServer() {
     });
   });
 
-  // In-memory scoped connector sessions (tokens are stored only as SHA-256 hashes with 24h TTL)
-  const CONNECTOR_TTL_MS = 24 * 60 * 60 * 1000;
-  const CONNECTOR_MAX_SESSIONS = 200;
-  type ConnectorSession = {
-    digest: Buffer;
-    createdAt: number;
-    expiresAt: number;
-    snapshot: ConnectorSnapshot;
-  };
-  const connectorSessions = new Map<string, ConnectorSession>();
-  const connectorRateLimit = createRateLimiter(60_000, 60);
-
-  const hashToken = (rawToken: string) =>
-    crypto.createHash('sha256').update(rawToken).digest();
-
-  const pruneConnectorSessions = () => {
-    const now = Date.now();
-    for (const [k, v] of connectorSessions.entries()) {
-      if (v.expiresAt <= now) connectorSessions.delete(k);
-    }
-    while (connectorSessions.size >= CONNECTOR_MAX_SESSIONS) {
-      const oldestKey = connectorSessions.keys().next().value;
-      if (!oldestKey) break;
-      connectorSessions.delete(oldestKey);
-    }
-  };
-
-  const extractBearerToken = (req: express.Request): string => {
-    const auth = req.headers.authorization;
-    if (typeof auth === 'string' && /^Bearer\s+/i.test(auth)) {
-      return auth.replace(/^Bearer\s+/i, '').trim().slice(0, 200);
-    }
-    const headerTok = req.headers['x-tide-connector-token'];
-    if (typeof headerTok === 'string' && headerTok.trim()) {
-      return headerTok.trim().slice(0, 200);
-    }
-    return '';
-  };
-
-  const findConnectorSession = (req: express.Request): {key: string; session: ConnectorSession} | null => {
-    const token = extractBearerToken(req);
-    if (!token || !token.startsWith('tide_conn_')) return null;
-    const digest = hashToken(token);
-    const key = digest.toString('hex');
-    const session = connectorSessions.get(key);
-    if (!session || session.expiresAt <= Date.now()) {
-      if (session) connectorSessions.delete(key);
-      return null;
-    }
-    if (!crypto.timingSafeEqual(session.digest, digest)) return null;
-    return {key, session};
-  };
-
-  const resolveRequestBaseUrl = (req: express.Request): string => {
-    const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
-    const proto = rawProto === 'https' ? 'https' : 'http';
-    const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`)
-      .split(',')[0]
-      .trim();
-    const safeHost = /^[a-zA-Z0-9.:-]+$/.test(rawHost) ? rawHost : `localhost:${PORT}`;
-    return sanitizeBaseUrl(`${proto}://${safeHost}`);
-  };
-
-  const executeConnectorTool = async (
-    session: ConnectorSession | null,
-    name: string,
-    args: Record<string, unknown>,
-  ): Promise<{status: number; isError?: boolean; data: unknown}> => {
-    if (name === 'search_health_web') {
-      const query = cleanConnectorText(args.query, 200);
-      if (!query) {
-        return {status: 400, isError: true, data: {error: 'Kata kunci pencarian kosong.'}};
-      }
-      const searchRes = await runTinyFishSearch(query);
-      return {
-        status: 200,
-        data: {
-          ok: searchRes.ok,
-          query,
-          summary: searchRes.textForModel,
-          sources: searchRes.sources,
-        },
-      };
-    }
-
-    if (!session) {
-      return {
-        status: 401,
-        isError: true,
-        data: {
-          error:
-            'Token konektor Tide belum diberikan atau kedaluwarsa. Aktifkan konektor di Pengaturan Tide lalu kirim Authorization: Bearer <token>.',
-        },
-      };
-    }
-
-    const snap = session.snapshot;
-
-    if (name === 'get_cycle_summary') {
-      return {status: 200, data: computeCycleSummary(snap)};
-    }
-
-    if (name === 'list_recent_logs') {
-      const limitRaw = Number(args.limit);
-      const limit = Number.isFinite(limitRaw) ? Math.min(30, Math.max(1, Math.round(limitRaw))) : 14;
-      const items = Object.entries(snap.logs)
-        .sort(([a], [b]) => b.localeCompare(a))
-        .slice(0, limit)
-        .map(([date, entry]) => ({date, ...entry}));
-      return {status: 200, data: {today: snap.today, count: items.length, logs: items}};
-    }
-
-    if (name === 'log_daily_entry') {
-      const date = typeof args.date === 'string' && CONNECTOR_DATE_RE.test(args.date) ? args.date : '';
-      if (!date) {
-        return {status: 400, isError: true, data: {error: 'Format tanggal wajib YYYY-MM-DD.'}};
-      }
-      const entry = sanitizeDailyLog(args);
-      if (!entry) {
-        return {status: 400, isError: true, data: {error: 'Minimal isi satu data harian yang valid.'}};
-      }
-      snap.logs[date] = {...(snap.logs[date] || {}), ...entry};
-      snap.updatedAt = new Date().toISOString();
-      snap.pendingChanges.push({
-        id: crypto.randomBytes(6).toString('hex'),
-        kind: 'log',
-        date,
-        payload: entry as Record<string, unknown>,
-        createdAt: snap.updatedAt,
-      });
-      return {status: 200, data: {ok: true, saved: true, date, entry: snap.logs[date]}};
-    }
-
-    if (name === 'start_period') {
-      const date = typeof args.date === 'string' && CONNECTOR_DATE_RE.test(args.date) ? args.date : '';
-      if (!date) {
-        return {status: 400, isError: true, data: {error: 'Format tanggal wajib YYYY-MM-DD.'}};
-      }
-      if (!snap.periods.some((p) => p.start === date)) {
-        snap.periods.push({start: date, end: null});
-        snap.periods.sort((a, b) => a.start.localeCompare(b.start));
-      }
-      snap.updatedAt = new Date().toISOString();
-      snap.pendingChanges.push({
-        id: crypto.randomBytes(6).toString('hex'),
-        kind: 'start_period',
-        date,
-        payload: {date},
-        createdAt: snap.updatedAt,
-      });
-      return {status: 200, data: {ok: true, startedAt: date, periods: snap.periods.slice(-5)}};
-    }
-
-    if (name === 'end_period') {
-      const date = typeof args.date === 'string' && CONNECTOR_DATE_RE.test(args.date) ? args.date : '';
-      if (!date) {
-        return {status: 400, isError: true, data: {error: 'Format tanggal wajib YYYY-MM-DD.'}};
-      }
-      const openIdx = [...snap.periods].reverse().findIndex((p) => p.end === null);
-      if (openIdx >= 0) {
-        const realIdx = snap.periods.length - 1 - openIdx;
-        snap.periods[realIdx].end = date;
-      }
-      snap.updatedAt = new Date().toISOString();
-      snap.pendingChanges.push({
-        id: crypto.randomBytes(6).toString('hex'),
-        kind: 'end_period',
-        date,
-        payload: {date},
-        createdAt: snap.updatedAt,
-      });
-      return {status: 200, data: {ok: true, endedAt: date, periods: snap.periods.slice(-5)}};
-    }
-
-    return {status: 404, isError: true, data: {error: `Tool tidak dikenali: ${name}`}};
-  };
-
-  app.get('/api/connector/info', connectorRateLimit, (req, res) => {
-    const baseUrl = resolveRequestBaseUrl(req);
-    res.json({
-      name: 'Tide Connector',
-      version: '1.0.0',
-      ready: true,
-      noUserApiKeyRequired: true,
-      endpoints: {
-        mcp: `${baseUrl}/api/mcp`,
-        openApi: `${baseUrl}/api/connector/openapi.json`,
-        geminiManifest: `${baseUrl}/api/connector/gemini.json`,
-        claudeConfig: `${baseUrl}/api/connector/claude-mcp.json`,
-      },
-      platforms: [
-        {
-          id: 'claude',
-          name: 'Claude',
-          protocol: 'Konektor langsung',
-          url: `${baseUrl}/api/mcp`,
-          configUrl: `${baseUrl}/api/connector/claude-mcp.json`,
-          ready: true,
-        },
-        {
-          id: 'chatgpt',
-          name: 'ChatGPT',
-          protocol: 'Aksi otomatis',
-          url: `${baseUrl}/api/connector/openapi.json`,
-          ready: true,
-        },
-        {
-          id: 'gemini',
-          name: 'Gemini',
-          protocol: 'Ekstensi & fungsi',
-          url: `${baseUrl}/api/connector/gemini.json`,
-          ready: true,
-        },
-      ],
-      tools: CONNECTOR_TOOLS.map((t) => ({name: t.name, description: t.description})),
-    });
-  });
-
-  app.get('/api/connector/openapi.json', connectorRateLimit, (req, res) => {
-    res.json(buildOpenApiSpec(resolveRequestBaseUrl(req)));
-  });
-
-  app.get('/api/connector/gemini.json', connectorRateLimit, (req, res) => {
-    res.json(buildGeminiManifest(resolveRequestBaseUrl(req)));
-  });
-
-  app.get('/api/connector/claude-mcp.json', connectorRateLimit, (req, res) => {
-    res.json(buildClaudeMcpSnippet(resolveRequestBaseUrl(req)));
-  });
-
-  app.post('/api/connector/session', connectorRateLimit, (req, res) => {
-    pruneConnectorSessions();
-    const rawToken = `tide_conn_${crypto.randomBytes(24).toString('base64url')}`;
-    const digest = hashToken(rawToken);
-    const key = digest.toString('hex');
-    const now = Date.now();
-    const snapshot = sanitizeConnectorSnapshot(req.body?.snapshot ?? req.body);
-    connectorSessions.set(key, {
-      digest,
-      createdAt: now,
-      expiresAt: now + CONNECTOR_TTL_MS,
-      snapshot,
-    });
-    res.status(201).json({
-      token: rawToken,
-      expiresAt: new Date(now + CONNECTOR_TTL_MS).toISOString(),
-      summary: computeCycleSummary(snapshot),
-    });
-  });
-
-  app.put('/api/connector/session/sync', connectorRateLimit, (req, res) => {
-    const found = findConnectorSession(req);
-    if (!found) {
-      res.status(401).json({error: 'Sesi konektor tidak valid atau sudah kedaluwarsa.'});
-      return;
-    }
-    const pending = found.session.snapshot.pendingChanges.slice();
-    const nextSnap = sanitizeConnectorSnapshot(req.body?.snapshot ?? req.body);
-    nextSnap.pendingChanges = pending;
-    found.session.snapshot = nextSnap;
-    res.json({
-      ok: true,
-      summary: computeCycleSummary(nextSnap),
-      pendingChanges: pending,
-    });
-  });
-
-  app.get('/api/connector/session/changes', connectorRateLimit, (req, res) => {
-    const found = findConnectorSession(req);
-    if (!found) {
-      res.status(401).json({error: 'Sesi konektor tidak valid atau sudah kedaluwarsa.'});
-      return;
-    }
-    const changes = found.session.snapshot.pendingChanges.slice();
-    if (String(req.query?.ack) === '1') {
-      found.session.snapshot.pendingChanges = [];
-    }
-    res.json({
-      ok: true,
-      changes,
-      summary: computeCycleSummary(found.session.snapshot),
-    });
-  });
-
-  app.delete('/api/connector/session', connectorRateLimit, (req, res) => {
-    const found = findConnectorSession(req);
-    if (found) {
-      connectorSessions.delete(found.key);
-    }
-    res.json({ok: true, revoked: Boolean(found)});
-  });
-
-  app.get('/api/connector/actions/:toolName', connectorRateLimit, async (req, res) => {
-    const toolName = String(req.params.toolName || '');
-    const found = findConnectorSession(req);
-    const result = await executeConnectorTool(found?.session || null, toolName, {
-      limit: req.query?.limit,
-    });
-    res.status(result.status).json(result.data);
-  });
-
-  app.post('/api/connector/actions/:toolName', connectorRateLimit, async (req, res) => {
-    const toolName = String(req.params.toolName || '');
-    const found = findConnectorSession(req);
-    const args =
-      req.body && typeof req.body === 'object' && !Array.isArray(req.body)
-        ? (req.body as Record<string, unknown>)
-        : {};
-    const result = await executeConnectorTool(found?.session || null, toolName, args);
-    res.status(result.status).json(result.data);
-  });
-
-  app.get('/api/mcp', connectorRateLimit, (req, res) => {
-    const baseUrl = resolveRequestBaseUrl(req);
-    res.json({
-      name: 'tide-connector',
-      protocol: 'mcp',
-      protocolVersion: '2024-11-05',
-      transport: 'http',
-      endpoint: `${baseUrl}/api/mcp`,
-      toolsCount: CONNECTOR_TOOLS.length,
-    });
-  });
-
-  app.post('/api/mcp', connectorRateLimit, async (req, res) => {
-    const found = findConnectorSession(req);
-    const outcome = await handleMcpJsonRpc(req.body, async (toolName, args) => {
-      const exec = await executeConnectorTool(found?.session || null, toolName, args);
-      return {isError: exec.isError, data: exec.data};
-    });
-    if (outcome.body === null) {
-      res.status(outcome.status).end();
-      return;
-    }
-    res.status(outcome.status).json(outcome.body);
-  });
-
-  // Chat endpoint powered exclusively by Groq for Luna
   app.post('/api/chat', aiRateLimit, async (req, res) => {
     const groqCfg = getGroqConfig();
     if (!groqCfg) {
@@ -1473,7 +1146,7 @@ async function startServer() {
   );
 
   const resolveSeoOrigin = (req: express.Request): string => {
-    const fromEnv = sanitizeBaseUrl(process.env.APP_URL || '');
+    const fromEnv = configuredBaseUrl(process.env.APP_URL);
     if (fromEnv) return fromEnv;
     const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
       .split(',')[0]
@@ -1483,7 +1156,7 @@ async function startServer() {
     const host = String(req.headers['x-forwarded-host'] || req.get('host') || '')
       .split(',')[0]
       .trim();
-    return sanitizeBaseUrl(host ? `${safeProto}://${host}` : '');
+    return configuredBaseUrl(host ? `${safeProto}://${host}` : '');
   };
 
   app.get('/robots.txt', (req, res) => {
