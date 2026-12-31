@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Allow: /privasi.html
+Allow: /ketentuan.html
+Disallow: /api/

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE8F1" />
+      <stop offset="100%" stop-color="#FFF4E8" />
+    </linearGradient>
+    <radialGradient id="lunaPink" cx="82" cy="58" r="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0.08" stop-color="#F76FC0" />
+      <stop offset="0.62" stop-color="#FF8EC8" />
+      <stop offset="1" stop-color="#FFB8CF" />
+    </radialGradient>
+  </defs>
+  <rect width="200" height="200" rx="44" fill="url(#bg)" />
+  <g transform="translate(100 100) scale(0.9) translate(-100 -100)">
+    <path
+      d="M100 50 C108 14 170 22 162 68 C194 76 194 132 160 138 C166 180 112 188 100 154 C88 188 34 180 40 138 C6 132 6 76 38 68 C30 22 92 14 100 50 Z"
+      fill="url(#lunaPink)"
+    />
+    <g transform="translate(82 96) rotate(-14)">
+      <rect x="-8.5" y="-17" width="15" height="34" rx="7.5" fill="#FFFFFF" />
+    </g>
+    <g transform="translate(118 96) rotate(-14)">
+      <rect x="-8.5" y="-17" width="15" height="34" rx="7.5" fill="#FFFFFF" />
+    </g>
+  </g>
+</svg>

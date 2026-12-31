@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ketentuan Penggunaan — Tide</title>
+    <meta
+      name="description"
+      content="Baca ketentuan penggunaan layanan, hak pengguna, dan batasan informasi kesehatan non-medis di aplikasi pencatat siklus Tide."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Tide" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content="Ketentuan Penggunaan — Tide" />
+    <meta
+      property="og:description"
+      content="Baca ketentuan penggunaan layanan, hak pengguna, dan batasan informasi kesehatan non-medis di aplikasi pencatat siklus Tide."
+    />
+    <meta property="og:image" content="/og-tide.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ketentuan Penggunaan — Tide" />
+    <meta
+      name="twitter:description"
+      content="Baca ketentuan penggunaan layanan, hak pengguna, dan batasan informasi kesehatan non-medis di aplikasi pencatat siklus Tide."
+    />
+    <meta name="twitter:image" content="/og-tide.jpg" />
+    <meta name="theme-color" content="#3b2787" />
+    <link rel="icon" type="image/webp" href="/tide-mark.webp" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="font" href="/fonts/urbanist-latin-wght-normal.woff2" type="font/woff2" crossorigin />
+    <link rel="preload" as="font" href="/fonts/manrope-latin-wght-normal.woff2" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Tide", "item": "/" },
+          { "@type": "ListItem", "position": 2, "name": "Ketentuan Penggunaan", "item": "/ketentuan.html" }
+        ]
+      }
+    </script>
+    <style>
+      @font-face {
+        font-family: 'Urbanist Variable';
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        src: url(/fonts/urbanist-latin-wght-normal.woff2) format('woff2-variations');
+        unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1DE-1DF, U+22A-22B, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+323, U+1E2E-1E2F, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
+        font-family: 'Manrope Variable';
+        font-style: normal;
+        font-display: swap;
+        font-weight: 200 800;
+        src: url(/fonts/manrope-latin-wght-normal.woff2) format('woff2-variations');
+        unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+      }
+      :root {
+        --ink: #1c182b;
+        --soft: #5f5a6f;
+        --brand: #3b2787;
+        --accent: #6247c9;
+        --line: #ebe6f8;
+        --mist: #fbf5fd;
+        --card: #ffffff;
+        --shadow: 0 24px 48px -32px rgba(42, 28, 102, 0.24);
+        --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+        --font-display: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background: linear-gradient(180deg, #f3edff 0%, var(--mist) 22rem, #ffffff 100%);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: var(--brand);
+      }
+      :focus-visible {
+        outline: 3px solid #e0248f;
+        outline-offset: 3px;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 52rem;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+      header {
+        padding: 0.9rem 0.75rem 0;
+      }
+      .nav-bar {
+        max-width: 64rem;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.625rem 1rem;
+        border-radius: 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: 0 10px 24px -8px rgba(98, 71, 201, 0.16);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--font-display);
+        font-size: 1.375rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--ink);
+        text-decoration: none;
+      }
+      .brand img {
+        width: 2.125rem;
+        height: 2.125rem;
+        object-fit: contain;
+        filter: drop-shadow(0 3px 8px rgba(40, 20, 80, 0.16));
+      }
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.125rem;
+        padding: 0.1875rem;
+        border-radius: 999px;
+        background: #f3efff;
+        border: 1px solid #e1d8fb;
+      }
+      .lang-switch button {
+        border: 0;
+        background: transparent;
+        color: var(--soft);
+        font-family: var(--font-sans);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        padding: 0.25rem 0.55rem;
+        border-radius: 999px;
+        cursor: pointer;
+        line-height: 1.2;
+      }
+      .lang-switch button[aria-pressed="true"] {
+        background: var(--brand);
+        color: #ffffff;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 0.45rem 0.95rem;
+        border-radius: 999px;
+        background: #f1ecff;
+        color: var(--brand);
+        white-space: nowrap;
+        transition: background 0.18s;
+      }
+      .back:hover {
+        background: #e4dcff;
+      }
+      main {
+        flex: 1;
+        padding: 2.75rem 0 4rem;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid rgba(224, 36, 143, 0.15);
+        background: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--brand);
+        box-shadow: 0 4px 12px -6px rgba(98, 71, 201, 0.18);
+      }
+      h1 {
+        margin: 0.9rem 0 0;
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 4.5vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.022em;
+      }
+      .meta {
+        margin: 0.65rem 0 2rem;
+        font-size: 0.9375rem;
+        color: var(--soft);
+      }
+      .cards {
+        display: grid;
+        gap: 1rem;
+      }
+      section.card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 1.5rem;
+        padding: 1.5rem 1.75rem;
+        box-shadow: var(--shadow);
+      }
+      h2 {
+        margin: 0 0 0.65rem;
+        font-family: var(--font-display);
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--brand);
+      }
+      p {
+        margin: 0 0 0.75rem;
+        color: var(--soft);
+        font-size: 0.9375rem;
+      }
+      p:last-child {
+        margin-bottom: 0;
+      }
+      footer {
+        padding: 1.5rem 0 2.5rem;
+        font-size: 0.875rem;
+        color: var(--soft);
+      }
+      .foot-card {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1.15rem 1.5rem;
+        border-radius: 1.25rem;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.9);
+      }
+      .foot-card a {
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .foot-card a:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      @media (max-width: 39.99rem) {
+        section.card {
+          padding: 1.25rem;
+          border-radius: 1.25rem;
+        }
+        .back {
+          padding: 0.4rem 0.75rem;
+          font-size: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="nav-bar">
+        <a href="/?view=landing" class="brand" id="nav-brand" aria-label="Tide — beranda">
+          <img src="/tide-mark.webp" alt="" width="34" height="34" decoding="async" />
+          <span>tide</span>
+        </a>
+        <div class="nav-actions">
+          <div class="lang-switch" role="group" aria-label="Bahasa">
+            <button type="button" data-set-lang="id" aria-pressed="true">ID</button>
+            <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <a href="/?view=landing" class="back" id="nav-back">Kembali ke beranda</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="wrap">
+        <span class="eyebrow" id="eyebrow">Legal · Tide</span>
+        <h1 id="page-title">Ketentuan Penggunaan</h1>
+        <p class="meta" id="page-meta">Aturan dasar penggunaan aplikasi dan situs Tide</p>
+
+        <div class="cards">
+          <section class="card">
+            <h2 id="s1-title">1. Bukan Alat Medis</h2>
+            <p id="s1-body">
+              Tide dibuat sebagai pendamping pencatatan siklus, suasana hati, dan kebiasaan harian.
+              Prediksi siklus, masa subur, dan obrolan dengan Luna bersifat informatif dan bukan
+              alat medis, bukan alat kontrasepsi, serta bukan pengganti pemeriksaan atau diagnosis
+              dokter.
+            </p>
+          </section>
+
+          <section class="card">
+            <h2 id="s2-title">2. Tanggung Jawab Pengguna</h2>
+            <p id="s2-body">
+              Kamu bertanggung jawab menjaga kerahasiaan perangkat, PIN, serta konten yang kamu
+              bagikan di ruang Komunitas agar tetap aman, sopan, dan menghormati pengguna lain.
+            </p>
+          </section>
+
+          <section class="card">
+            <h2 id="s3-title">3. Ketersediaan Layanan</h2>
+            <p id="s3-body">
+              Kami berupaya menjaga Tide tetap nyaman dan dapat diakses, namun fitur dan tampilan
+              dapat diperbarui dari waktu ke waktu untuk peningkatan kualitas.
+            </p>
+          </section>
+
+          <section class="card">
+            <h2 id="s4-title">4. Kontak</h2>
+            <p>
+              <span id="s4-prefix">Bila ada pertanyaan mengenai ketentuan ini, hubungi kami di</span>
+              <a href="mailto:halo@tideapp.id">halo@tideapp.id</a><span id="s4-suffix">.</span>
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="foot-card">
+          <span>© Tide</span>
+          <a href="/privasi.html" id="foot-cross">Kebijakan Privasi</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var COPY = {
+          id: {
+            docTitle: 'Ketentuan Penggunaan — Tide',
+            docDesc: 'Ketentuan penggunaan layanan dan batasan informasi kesehatan di aplikasi Tide.',
+            brandAria: 'Tide — beranda',
+            back: 'Kembali ke beranda',
+            eyebrow: 'Legal · Tide',
+            title: 'Ketentuan Penggunaan',
+            meta: 'Aturan dasar penggunaan aplikasi dan situs Tide',
+            s1t: '1. Bukan Alat Medis',
+            s1b: 'Tide dibuat sebagai pendamping pencatatan siklus, suasana hati, dan kebiasaan harian. Prediksi siklus, masa subur, dan obrolan dengan Luna bersifat informatif dan bukan alat medis, bukan alat kontrasepsi, serta bukan pengganti pemeriksaan atau diagnosis dokter.',
+            s2t: '2. Tanggung Jawab Pengguna',
+            s2b: 'Kamu bertanggung jawab menjaga kerahasiaan perangkat, PIN, serta konten yang kamu bagikan di ruang Komunitas agar tetap aman, sopan, dan menghormati pengguna lain.',
+            s3t: '3. Ketersediaan Layanan',
+            s3b: 'Kami berupaya menjaga Tide tetap nyaman dan dapat diakses, namun fitur dan tampilan dapat diperbarui dari waktu ke waktu untuk peningkatan kualitas.',
+            s4t: '4. Kontak',
+            s4p: 'Bila ada pertanyaan mengenai ketentuan ini, hubungi kami di ',
+            s4s: '.',
+            cross: 'Kebijakan Privasi',
+          },
+          en: {
+            docTitle: 'Terms of Use — Tide',
+            docDesc: 'Terms of use and health information disclaimers for the Tide app and website.',
+            brandAria: 'Tide — home',
+            back: 'Back to home',
+            eyebrow: 'Legal · Tide',
+            title: 'Terms of Use',
+            meta: 'Core terms for using the Tide app and website',
+            s1t: '1. Not a Medical Device',
+            s1b: 'Tide is built as a daily companion for tracking cycles, mood, and wellness habits. Cycle predictions, fertile window estimates, and conversations with Luna are purely informational and are not a medical device, not contraception, and not a substitute for professional medical advice or diagnosis.',
+            s2t: '2. User Responsibility',
+            s2b: 'You are responsible for safeguarding your device, passcode, and any content you share within the Community space so it remains safe, respectful, and considerate toward others.',
+            s3t: '3. Service Availability',
+            s3b: 'We work to keep Tide steady and accessible, though features, waitlist availability, and interface elements may evolve over time as we improve the experience.',
+            s4t: '4. Contact',
+            s4p: 'If you have any questions about these terms, reach out to us at ',
+            s4s: '.',
+            cross: 'Privacy Policy',
+          },
+        };
+
+        function readLang() {
+          var q = new URLSearchParams(window.location.search).get('lang');
+          if (q === 'en' || q === 'id') return q;
+          try {
+            var stored = window.localStorage.getItem('tide_locale');
+            if (stored === 'en' || stored === 'id') return stored;
+          } catch (e) {}
+          return 'id';
+        }
+
+        function applyLang(lang) {
+          var c = COPY[lang] || COPY.id;
+          document.documentElement.lang = lang;
+          document.title = c.docTitle;
+          var metaDesc = document.querySelector('meta[name="description"]');
+          if (metaDesc) metaDesc.setAttribute('content', c.docDesc);
+
+          try {
+            window.localStorage.setItem('tide_locale', lang);
+          } catch (e) {}
+
+          var map = {
+            'nav-back': c.back,
+            eyebrow: c.eyebrow,
+            'page-title': c.title,
+            'page-meta': c.meta,
+            's1-title': c.s1t,
+            's1-body': c.s1b,
+            's2-title': c.s2t,
+            's2-body': c.s2b,
+            's3-title': c.s3t,
+            's3-body': c.s3b,
+            's4-title': c.s4t,
+            's4-prefix': c.s4p,
+            's4-suffix': c.s4s,
+            'foot-cross': c.cross,
+          };
+
+          Object.keys(map).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = map[id];
+          });
+
+          var brand = document.getElementById('nav-brand');
+          if (brand) {
+            brand.setAttribute('aria-label', c.brandAria);
+            brand.setAttribute('href', '/?view=landing&lang=' + lang);
+          }
+          var back = document.getElementById('nav-back');
+          if (back) back.setAttribute('href', '/?view=landing&lang=' + lang);
+          var cross = document.getElementById('foot-cross');
+          if (cross) cross.setAttribute('href', '/privasi.html?lang=' + lang);
+
+          document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
+            var active = btn.getAttribute('data-set-lang') === lang;
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        document.querySelectorAll('[data-set-lang]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            applyLang(btn.getAttribute('data-set-lang') === 'en' ? 'en' : 'id');
+          });
+        });
+
+        applyLang(readLang());
+      })();
+    </script>
+  </body>
+</html>

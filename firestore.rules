@@ -1,0 +1,520 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidProfilePhoto(data) {
+      return !('photoURL' in data) || (
+        data.photoURL is string
+        && (
+          data.photoURL == ''
+          || (data.photoURL.size() <= 500 && data.photoURL.matches('^https?://.*'))
+          || (
+            data.photoURL.size() >= 20
+            && data.photoURL.size() <= 65000
+            && data.photoURL.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+          )
+        )
+      );
+    }
+
+    function isValidProfileFields(data, userId) {
+      return data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.bio is string
+        && data.bio.size() <= 160
+        && data.cycleGoal is string
+        && data.cycleGoal in ['pantau', 'hamil', 'sehat', 'hormon', 'seimbang', 'kesehatan', 'promil']
+        && data.themeMood is string
+        && data.themeMood in ['rose', 'lilac', 'sage', 'sun']
+        && (!('bgEffect' in data) || (data.bgEffect is string && data.bgEffect in ['classic', 'twinkle', 'aurora', 'blossom', 'lunar', 'prism']))
+        && data.provider is string
+        && data.provider in ['google.com', 'apple.com', 'other']
+        && isValidOptionalString(data, 'favoriteSticker', 32)
+        && isValidOptionalString(data, 'email', 120)
+        && isValidProfilePhoto(data)
+        && (!('birthYear' in data) || (data.birthYear is int && data.birthYear >= 1950 && data.birthYear <= 2020))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCycleStateFields(data, userId) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.periods is list
+        && data.periods.size() <= 60
+        && (data.periods.size() == 0 || data.periods[0] is map)
+        && data.logs is map
+        && data.logs.size() <= 400
+        && data.settings is map
+        && data.settings.size() <= 20
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'displayName', 'bio', 'cycleGoal', 'themeMood', 'provider', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'displayName', 'bio', 'birthYear', 'cycleGoal', 'favoriteSticker', 'themeMood', 'bgEffect', 'email', 'photoURL', 'provider', 'createdAt', 'updatedAt'])
+        && isValidProfileFields(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidProfileFields(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'bio',
+          'birthYear',
+          'cycleGoal',
+          'favoriteSticker',
+          'themeMood',
+          'bgEffect',
+          'email',
+          'photoURL',
+          'provider',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId);
+
+      match /data/{stateId} {
+        allow get: if isValidId(userId) && isValidId(stateId) && stateId == 'state' && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(stateId)
+          && stateId == 'state'
+          && isOwner(userId)
+          && incoming().keys().hasAll(['ownerId', 'periods', 'logs', 'settings', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'periods', 'logs', 'settings', 'updatedAt'])
+          && isValidCycleStateFields(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(stateId)
+          && stateId == 'state'
+          && isOwner(userId)
+          && isValidCycleStateFields(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['periods', 'logs', 'settings', 'updatedAt']);
+
+        allow delete: if isVerified()
+          && isValidId(userId)
+          && isValidId(stateId)
+          && stateId == 'state'
+          && isOwner(userId);
+      }
+    }
+
+    function isValidPublicProfileFields(data, userId) {
+      return data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 60
+        && data.bio is string
+        && data.bio.size() <= 160
+        && data.cycleGoal is string
+        && data.cycleGoal in ['pantau', 'hamil', 'sehat', 'hormon', 'seimbang', 'kesehatan', 'promil']
+        && data.themeMood is string
+        && data.themeMood in ['rose', 'lilac', 'sage', 'sun']
+        && (!('bgEffect' in data) || (data.bgEffect is string && data.bgEffect in ['classic', 'twinkle', 'aurora', 'blossom', 'lunar', 'prism']))
+        && isValidOptionalString(data, 'favoriteSticker', 32)
+        && isValidProfilePhoto(data)
+        && data.updatedAt is timestamp;
+    }
+
+    match /public_profiles/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if isSignedIn() && request.query.limit <= 30;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && incoming().keys().hasAll(['uid', 'displayName', 'bio', 'cycleGoal', 'themeMood', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'displayName', 'bio', 'cycleGoal', 'favoriteSticker', 'themeMood', 'bgEffect', 'photoURL', 'updatedAt'])
+        && isValidPublicProfileFields(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicProfileFields(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'bio',
+          'cycleGoal',
+          'favoriteSticker',
+          'themeMood',
+          'bgEffect',
+          'photoURL',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId);
+    }
+
+    function isValidFriendshipFields(data) {
+      return data.users is list
+        && data.users.size() == 2
+        && data.users[0] is string
+        && data.users[1] is string
+        && isValidId(data.users[0])
+        && isValidId(data.users[1])
+        && data.users[0] != data.users[1]
+        && data.requesterId is string
+        && data.recipientId is string
+        && isValidId(data.requesterId)
+        && isValidId(data.recipientId)
+        && data.requesterId != data.recipientId
+        && data.requesterId in data.users
+        && data.recipientId in data.users
+        && data.status is string
+        && data.status in ['pending', 'accepted']
+        && data.requesterName is string
+        && data.requesterName.size() >= 1
+        && data.requesterName.size() <= 60
+        && data.recipientName is string
+        && data.recipientName.size() >= 1
+        && data.recipientName.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /friendships/{pairId} {
+      allow get: if isSignedIn()
+        && isValidId(pairId)
+        && (resource == null || request.auth.uid in existing().users);
+      allow list: if isSignedIn()
+        && request.query.limit <= 60
+        && request.auth.uid in existing().users;
+
+      allow create: if isVerified()
+        && isValidId(pairId)
+        && incoming().keys().hasAll(['users', 'requesterId', 'recipientId', 'status', 'requesterName', 'recipientName', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['users', 'requesterId', 'recipientId', 'status', 'requesterName', 'recipientName', 'createdAt', 'updatedAt'])
+        && isValidFriendshipFields(incoming())
+        && incoming().requesterId == request.auth.uid
+        && incoming().status == 'pending'
+        && (pairId == incoming().requesterId + '_' + incoming().recipientId || pairId == incoming().recipientId + '_' + incoming().requesterId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(pairId)
+        && request.auth.uid in existing().users
+        && request.auth.uid == existing().recipientId
+        && existing().status == 'pending'
+        && incoming().status == 'accepted'
+        && isValidFriendshipFields(incoming())
+        && incoming().users == existing().users
+        && incoming().requesterId == existing().requesterId
+        && incoming().recipientId == existing().recipientId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'requesterName', 'recipientName', 'updatedAt']);
+
+      allow delete: if isVerified()
+        && isValidId(pairId)
+        && request.auth.uid in existing().users;
+    }
+
+    function isValidPostFields(data) {
+      return data.authorId is string
+        && isValidId(data.authorId)
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 60
+        && isValidOptionalString(data, 'authorPhoto', 500)
+        && isValidOptionalString(data, 'authorSticker', 32)
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 500
+        && data.topic is string
+        && data.topic in ['umum', 'siklus', 'mood', 'tips', 'cerita']
+        && (!('moodTag' in data) || (data.moodTag is string && data.moodTag in ['senang', 'biasa', 'sedih', 'kesal']))
+        && (!('imageData' in data) || (
+          data.imageData is string
+          && data.imageData.size() >= 20
+          && data.imageData.size() <= 350000
+          && data.imageData.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        ))
+        && data.anonymous is bool
+        && (!('likeCount' in data) || (data.likeCount is int && data.likeCount >= 0 && data.likeCount <= 1000000))
+        && (!('upCount' in data) || (data.upCount is int && data.upCount >= 0 && data.upCount <= 1000000))
+        && (!('downCount' in data) || (data.downCount is int && data.downCount >= 0 && data.downCount <= 1000000))
+        && (!('reportCount' in data) || (data.reportCount is int && data.reportCount >= 0 && data.reportCount <= 100000))
+        && data.replyCount is int
+        && data.replyCount >= 0
+        && data.replyCount <= 100000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReplyFields(data) {
+      return data.authorId is string
+        && isValidId(data.authorId)
+        && data.authorName is string
+        && data.authorName.size() >= 1
+        && data.authorName.size() <= 60
+        && isValidOptionalString(data, 'authorPhoto', 500)
+        && isValidOptionalString(data, 'authorSticker', 32)
+        && data.content is string
+        && data.content.size() >= 1
+        && data.content.size() <= 300
+        && data.anonymous is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVoteFields(data, userId) {
+      return data.userId is string
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidId(data.userId)
+        && data.value is int
+        && (data.value == 1 || data.value == -1)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReportFields(data, userId) {
+      return data.userId is string
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidId(data.userId)
+        && data.reason is string
+        && data.reason in ['spam', 'tidak_pantas', 'hoaks', 'pelecehan', 'lainnya']
+        && data.note is string
+        && data.note.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function hadVote(postId, val) {
+      return exists(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid))
+        && get(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid)).data.value == val;
+    }
+
+    function hasVoteAfter(postId, val) {
+      return existsAfter(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid)).data.value == val;
+    }
+
+    function isValidVotePostUpdate(postId) {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['upCount', 'downCount'])
+        && incoming().upCount is int
+        && incoming().downCount is int
+        && (
+          (
+            !exists(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid))
+            && hasVoteAfter(postId, 1)
+            && incoming().upCount == existing().get('upCount', 0) + 1
+            && incoming().downCount == existing().get('downCount', 0)
+          )
+          || (
+            !exists(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid))
+            && hasVoteAfter(postId, -1)
+            && incoming().upCount == existing().get('upCount', 0)
+            && incoming().downCount == existing().get('downCount', 0) + 1
+          )
+          || (
+            hadVote(postId, 1)
+            && !existsAfter(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid))
+            && incoming().upCount == existing().get('upCount', 0) - 1
+            && incoming().downCount == existing().get('downCount', 0)
+          )
+          || (
+            hadVote(postId, -1)
+            && !existsAfter(/databases/$(database)/documents/posts/$(postId)/votes/$(request.auth.uid))
+            && incoming().upCount == existing().get('upCount', 0)
+            && incoming().downCount == existing().get('downCount', 0) - 1
+          )
+          || (
+            hadVote(postId, -1)
+            && hasVoteAfter(postId, 1)
+            && incoming().upCount == existing().get('upCount', 0) + 1
+            && incoming().downCount == existing().get('downCount', 0) - 1
+          )
+          || (
+            hadVote(postId, 1)
+            && hasVoteAfter(postId, -1)
+            && incoming().upCount == existing().get('upCount', 0) - 1
+            && incoming().downCount == existing().get('downCount', 0) + 1
+          )
+        );
+    }
+
+    match /posts/{postId} {
+      allow get: if isValidId(postId);
+      allow list: if request.query.limit <= 60;
+
+      allow create: if isVerified()
+        && isValidId(postId)
+        && incoming().keys().hasAll(['authorId', 'authorName', 'content', 'topic', 'anonymous', 'upCount', 'downCount', 'reportCount', 'replyCount', 'createdAt'])
+        && incoming().keys().hasOnly(['authorId', 'authorName', 'authorPhoto', 'authorSticker', 'content', 'topic', 'imageData', 'anonymous', 'upCount', 'downCount', 'reportCount', 'replyCount', 'createdAt'])
+        && isValidPostFields(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().upCount == 0
+        && incoming().downCount == 0
+        && incoming().reportCount == 0
+        && incoming().replyCount == 0
+        && incoming().createdAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(postId)
+        && isValidPostFields(incoming())
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && (
+          isValidVotePostUpdate(postId)
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['reportCount'])
+            && incoming().reportCount is int
+            && !exists(/databases/$(database)/documents/posts/$(postId)/reports/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/posts/$(postId)/reports/$(request.auth.uid))
+            && incoming().reportCount == existing().get('reportCount', 0) + 1
+          )
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['replyCount'])
+            && (
+              incoming().replyCount == existing().replyCount + 1
+              || incoming().replyCount == existing().replyCount - 1
+            )
+          )
+        );
+
+      allow delete: if isVerified()
+        && isValidId(postId)
+        && existing().authorId == request.auth.uid;
+
+      match /replies/{replyId} {
+        allow get: if isValidId(postId) && isValidId(replyId);
+        allow list: if request.query.limit <= 60;
+
+        allow create: if isVerified()
+          && isValidId(postId)
+          && isValidId(replyId)
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && incoming().keys().hasAll(['authorId', 'authorName', 'content', 'anonymous', 'createdAt'])
+          && incoming().keys().hasOnly(['authorId', 'authorName', 'authorPhoto', 'authorSticker', 'content', 'anonymous', 'createdAt'])
+          && isValidReplyFields(incoming())
+          && incoming().authorId == request.auth.uid
+          && incoming().createdAt == request.time;
+
+        allow delete: if isVerified()
+          && isValidId(postId)
+          && isValidId(replyId)
+          && (
+            existing().authorId == request.auth.uid
+            || get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid
+          );
+      }
+
+      match /votes/{userId} {
+        allow get: if isValidId(postId) && isValidId(userId) && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isVerified()
+          && isValidId(postId)
+          && isValidId(userId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && incoming().keys().hasAll(['userId', 'value', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'value', 'updatedAt'])
+          && isValidVoteFields(incoming(), userId)
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerified()
+          && isValidId(postId)
+          && isValidId(userId)
+          && isOwner(userId)
+          && incoming().keys().hasAll(['userId', 'value', 'updatedAt'])
+          && incoming().keys().hasOnly(['userId', 'value', 'updatedAt'])
+          && isValidVoteFields(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time;
+
+        allow delete: if isVerified()
+          && isValidId(postId)
+          && isValidId(userId)
+          && isOwner(userId);
+      }
+
+      match /reports/{userId} {
+        allow get: if isValidId(postId) && isValidId(userId) && isOwner(userId);
+        allow list: if false;
+
+        allow create: if isVerified()
+          && isValidId(postId)
+          && isValidId(userId)
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && incoming().keys().hasAll(['userId', 'reason', 'note', 'createdAt'])
+          && incoming().keys().hasOnly(['userId', 'reason', 'note', 'createdAt'])
+          && isValidReportFields(incoming(), userId)
+          && incoming().createdAt == request.time;
+      }
+    }
+  }
+}

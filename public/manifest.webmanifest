@@ -1,0 +1,40 @@
+{
+  "id": "/",
+  "name": "Tide — Catatan Siklus & Suasana Hati",
+  "short_name": "Tide",
+  "description": "Tracker menstruasi lembut dengan prediksi siklus, hidrasi harian, jurnal mood, misi stiker, komunitas, dan teman curhat Luna.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF6F9",
+  "theme_color": "#FFE8F1",
+  "lang": "id",
+  "categories": ["health", "lifestyle", "wellness"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and preferences stored under the authenticated owner's document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Preferred nickname or display name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short personal affirmation or bio shown on profile and summary card.",
+          "maxLength": 160
+        },
+        "birthYear": {
+          "type": "integer",
+          "description": "Optional birth year between 1950 and 2020."
+        },
+        "cycleGoal": {
+          "type": "string",
+          "description": "Primary tracking goal.",
+          "enum": ["pantau", "hamil", "sehat", "hormon", "seimbang", "kesehatan", "promil"]
+        },
+        "favoriteSticker": {
+          "type": "string",
+          "description": "Optional sticker ID displayed on profile.",
+          "maxLength": 32
+        },
+        "themeMood": {
+          "type": "string",
+          "description": "Preferred pastel card theme for shareable summary.",
+          "enum": ["rose", "lilac", "sage", "sun"]
+        },
+        "bgEffect": {
+          "type": "string",
+          "description": "Special unlocked background effect displayed on the user profile banner.",
+          "enum": ["classic", "twinkle", "aurora", "blossom", "lunar", "prism"]
+        },
+        "email": {
+          "type": "string",
+          "description": "Private account email from auth provider.",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL from auth provider or compressed image data URL.",
+          "maxLength": 65000
+        },
+        "provider": {
+          "type": "string",
+          "description": "Auth provider identifier.",
+          "enum": ["google.com", "apple.com", "other"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "bio", "cycleGoal", "themeMood", "provider", "createdAt", "updatedAt"]
+    },
+    "UserCycleState": {
+      "title": "UserCycleState",
+      "description": "Owner-private synced cycle tracking records, daily logs, and preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "periods": {
+          "type": "array",
+          "description": "Bounded list of period records (up to 60 entries)."
+        },
+        "logs": {
+          "type": "object",
+          "description": "Map of YYYY-MM-DD date strings to daily mood/symptom/note entries."
+        },
+        "settings": {
+          "type": "object",
+          "description": "Cycle length, period length, reminder, and nickname settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when cycle state was last updated."
+        }
+      },
+      "required": ["ownerId", "periods", "logs", "settings", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Public Threads-style post shared in the Tide community feed.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the post author.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display nickname shown on the post (or anonymous label).",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "authorPhoto": {
+          "type": "string",
+          "description": "Optional avatar photo URL for non-anonymous posts.",
+          "maxLength": 500
+        },
+        "authorSticker": {
+          "type": "string",
+          "description": "Optional Tide sticker badge ID displayed beside author.",
+          "maxLength": 32
+        },
+        "content": {
+          "type": "string",
+          "description": "Post text body (up to 500 characters).",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "topic": {
+          "type": "string",
+          "description": "Community topic category.",
+          "enum": ["umum", "siklus", "mood", "tips", "cerita"]
+        },
+        "imageData": {
+          "type": "string",
+          "description": "Optional compressed JPEG/PNG/WebP data URL attached to the post.",
+          "maxLength": 350000
+        },
+        "anonymous": {
+          "type": "boolean",
+          "description": "Whether the post hides the author identity."
+        },
+        "upCount": {
+          "type": "integer",
+          "description": "Cached count of upvotes on this post."
+        },
+        "downCount": {
+          "type": "integer",
+          "description": "Cached count of downvotes on this post."
+        },
+        "reportCount": {
+          "type": "integer",
+          "description": "Cached count of user reports on this post."
+        },
+        "replyCount": {
+          "type": "integer",
+          "description": "Cached count of replies on this post."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the post was created."
+        }
+      },
+      "required": ["authorId", "authorName", "content", "topic", "anonymous", "upCount", "downCount", "reportCount", "replyCount", "createdAt"]
+    },
+    "CommunityReply": {
+      "title": "CommunityReply",
+      "description": "Reply attached to a community post.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reply author.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display nickname shown on the reply.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "authorPhoto": {
+          "type": "string",
+          "description": "Optional avatar photo URL for non-anonymous replies.",
+          "maxLength": 500
+        },
+        "authorSticker": {
+          "type": "string",
+          "description": "Optional Tide sticker badge ID displayed beside reply author.",
+          "maxLength": 32
+        },
+        "content": {
+          "type": "string",
+          "description": "Reply text body (up to 300 characters).",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "anonymous": {
+          "type": "boolean",
+          "description": "Whether the reply hides the author identity."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the reply was created."
+        }
+      },
+      "required": ["authorId", "authorName", "content", "anonymous", "createdAt"]
+    },
+    "CommunityVote": {
+      "title": "CommunityVote",
+      "description": "Per-user upvote (+1) or downvote (-1) record for a community post.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the voting user.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "value": {
+          "type": "integer",
+          "description": "Vote direction: 1 for upvote or -1 for downvote.",
+          "enum": [1, -1]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the vote was created or changed."
+        }
+      },
+      "required": ["userId", "value", "updatedAt"]
+    },
+    "CommunityReport": {
+      "title": "CommunityReport",
+      "description": "Per-user moderation report submitted against a community post.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reporting user.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "reason": {
+          "type": "string",
+          "description": "Predefined moderation report category.",
+          "enum": ["spam", "tidak_pantas", "hoaks", "pelecehan", "lainnya"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional brief explanation from the reporter.",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the report was submitted."
+        }
+      },
+      "required": ["userId", "reason", "note", "createdAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly readable non-sensitive profile card for viewing other users and sharing profile links.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Preferred nickname or display name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short personal affirmation or bio.",
+          "maxLength": 160
+        },
+        "cycleGoal": {
+          "type": "string",
+          "description": "Primary tracking goal.",
+          "enum": ["pantau", "hamil", "sehat", "hormon", "seimbang", "kesehatan", "promil"]
+        },
+        "favoriteSticker": {
+          "type": "string",
+          "description": "Optional sticker ID displayed on profile.",
+          "maxLength": 32
+        },
+        "themeMood": {
+          "type": "string",
+          "description": "Preferred pastel profile theme.",
+          "enum": ["rose", "lilac", "sage", "sun"]
+        },
+        "bgEffect": {
+          "type": "string",
+          "description": "Special unlocked background effect displayed on the profile banner.",
+          "enum": ["classic", "twinkle", "aurora", "blossom", "lunar", "prism"]
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional profile avatar URL or compressed image data URL.",
+          "maxLength": 65000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the public profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "bio", "cycleGoal", "themeMood", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Friend request or accepted friendship between two Tide users.",
+      "type": "object",
+      "properties": {
+        "users": {
+          "type": "array",
+          "description": "Exactly two sorted user UIDs in the friendship pair."
+        },
+        "requesterId": {
+          "type": "string",
+          "description": "UID of the user who initiated the friend request.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "recipientId": {
+          "type": "string",
+          "description": "UID of the user who received the friend request.",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "description": "Friendship status.",
+          "enum": ["pending", "accepted"]
+        },
+        "requesterName": {
+          "type": "string",
+          "description": "Display name snapshot of the requester.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "recipientName": {
+          "type": "string",
+          "description": "Display name snapshot of the recipient.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the request was sent."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the friendship was updated."
+        }
+      },
+      "required": ["users", "requesterId", "recipientId", "status", "requesterName", "recipientName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user profile document accessible exclusively by its owner."
+    },
+    "/users/{userId}/data/{stateId}": {
+      "schema": {
+        "$ref": "#/entities/UserCycleState"
+      },
+      "description": "Private synced menstrual cycle state document owned by the parent user."
+    },
+    "/public_profiles/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PublicProfile"
+      },
+      "description": "Non-sensitive public profile card readable across users for community profiles and sharing."
+    },
+    "/friendships/{pairId}": {
+      "schema": {
+        "$ref": "#/entities/Friendship"
+      },
+      "description": "Mutual friendships and friend requests keyed by sorted UID pair."
+    },
+    "/posts/{postId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityPost"
+      },
+      "description": "Community feed posts readable by users and writable by verified authors."
+    },
+    "/posts/{postId}/replies/{replyId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityReply"
+      },
+      "description": "Replies under a community post."
+    },
+    "/posts/{postId}/votes/{userId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityVote"
+      },
+      "description": "Individual user vote documents (+1/-1) under a community post."
+    },
+    "/posts/{postId}/reports/{userId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityReport"
+      },
+      "description": "Individual user report documents under a community post."
+    }
+  }
+}
