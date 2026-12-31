@@ -75,7 +75,7 @@ import konektor from './assets/konektor.webp';
 import kalender from './assets/kalender.webp';
 import komunitas from './assets/komunitas.webp';
 import riwayat from './assets/riwayat.webp';
-import rumputImg from './images/rumput.png';
+import rumputImg from './images/rumput.webp';
 
 export interface LandingProps {
   appUrl?: string;
@@ -200,7 +200,7 @@ function Cta({
   onOpenPlatform: (opts?: WaitlistOpenOptions) => void;
 }) {
   const handleClick = () => {
-    if (source !== 'hero_cta' && hasAppConnection) {
+    if (hasAppConnection) {
       onLaunchApp(source);
       return;
     }

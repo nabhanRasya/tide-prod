@@ -265,7 +265,7 @@ body:has(.tide-landing)::-webkit-scrollbar {
   height: clamp(16rem, 35vw, 32rem); /* Beri ruang lebih tinggi untuk bukit kiri */
   z-index: 15;
   pointer-events: none;
-  background: url(./images/rumput.png) center bottom / 100% auto no-repeat;
+  background: url(./images/rumput.webp) center bottom / 100% auto no-repeat;
 }
 
 /* Seksi & kartu */
