@@ -1,4 +1,6 @@
-import { toDay, fromDay, fmt, addStart, setEnd } from './cycle';
+import { toDay, fromDay, fmt, addStart, setEnd, type Period } from './cycle';
+import type { AppSettings } from './backup';
+import type { HealthLog } from './insights';
 import { unlocked, unlockedBgEffects } from './achievements';
 import { clampWaterMl } from './hydration';
 import {
@@ -18,16 +20,53 @@ const SYM = ['Kram', 'Sakit kepala', 'Kembung', 'Jerawat', 'Lelah', 'Nyeri payud
 const TABS = ['Beranda', 'Komunitas', 'Curhat', 'Kalender', 'Riwayat', 'Atur'];
 const GOALS = ['pantau', 'hamil', 'sehat', 'hormon', 'promil', 'seimbang', 'kesehatan'];
 
-const validDate = (s, today) =>
+export interface ToolData {
+  periods: Period[];
+  logs?: Record<string, HealthLog>;
+  settings?: Partial<AppSettings>;
+}
+
+export interface ToolCall {
+  id?: string;
+  function?: {name?: string; arguments?: unknown};
+}
+
+export interface ProfilePatch {
+  displayName?: string;
+  cycleGoal?: string;
+  bio?: string;
+  bgEffect?: string;
+  favoriteSticker?: string;
+}
+
+export interface PendingAction {
+  id: string;
+  type: 'hapus_haid' | 'reset_data';
+  label: string;
+  payload: {tanggal?: string; alasan?: string};
+  status: 'pending';
+}
+
+export interface ToolResult<T extends ToolData = ToolData> {
+  data: T & ToolData;
+  ok: boolean;
+  text: string;
+  profilePatch?: ProfilePatch;
+  navTab?: string;
+  pendingAction?: PendingAction;
+}
+
+const validDate = (s: any, today: string): boolean =>
   typeof s === 'string' &&
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   fromDay(toDay(s)) === s &&
   toDay(s) <= toDay(today);
 
 // Argumen dari AI dianggap belum tentu benar: semua diperiksa sebelum disimpan.
-export function runTool(data, call, today) {
-  const fail = (why) => ({ data, ok: false, text: `Gagal: ${why}` });
-  let a;
+export function runTool<T extends ToolData>(data: T, call: ToolCall | null | undefined, today: string): ToolResult<T> {
+  const fail = (why: string) => ({ data, ok: false, text: `Gagal: ${why}` });
+  // Bentuk argumen dari AI tidak bisa dipercaya, jadi sengaja `any` dan diperiksa satu per satu.
+  let a: any;
   try {
     a = typeof call?.function?.arguments === 'string'
       ? JSON.parse(call.function.arguments)
@@ -44,7 +83,7 @@ export function runTool(data, call, today) {
     const r = (name === 'mulai_haid' ? addStart : setEnd)(data.periods, a.tanggal, today, data.settings);
     if (r.error) return fail(r.error);
     return {
-      data: { ...data, periods: r.periods },
+      data: { ...data, periods: r.periods! },
       ok: true,
       text: `Haid ${name === 'mulai_haid' ? 'mulai' : 'selesai'} ${fmt(a.tanggal)}`,
     };
@@ -52,9 +91,9 @@ export function runTool(data, call, today) {
 
   if (name === 'catat_harian') {
     if (!validDate(a.tanggal, today)) return fail('tanggal tidak valid.');
-    const old = data.logs?.[a.tanggal] || {};
-    const log = { ...old };
-    const saved = [];
+    const old: HealthLog = data.logs?.[a.tanggal] || {};
+    const log: HealthLog = { ...old };
+    const saved: string[] = [];
 
     if (MOOD.includes(a.perasaan)) {
       log.mood = a.perasaan;
@@ -64,7 +103,7 @@ export function runTool(data, call, today) {
       log.flow = a.volume;
       saved.push(`darah ${a.volume.toLowerCase()}`);
     }
-    const sym = Array.isArray(a.keluhan) ? a.keluhan.filter((x) => SYM.includes(x)) : [];
+    const sym = Array.isArray(a.keluhan) ? a.keluhan.filter((x: string) => SYM.includes(x)) : [];
     if (sym.length) {
       log.symptoms = [...new Set([...(old.symptoms || []), ...sym])];
       saved.push(...sym);
@@ -155,10 +194,10 @@ export function runTool(data, call, today) {
   }
 
   if (name === 'atur_aplikasi') {
-    const nextSettings = { ...(data.settings || {}) };
-    const changed = [];
-    let profilePatch = null;
-    let navTab = null;
+    const nextSettings: Partial<AppSettings> = { ...(data.settings || {}) };
+    const changed: string[] = [];
+    let profilePatch: ProfilePatch | null = null;
+    let navTab: string | null = null;
 
     if (typeof a.nama === 'string' && a.nama.trim()) {
       const cleanName = a.nama.replace(/\s+/g, ' ').trim().slice(0, 30);
@@ -222,8 +261,8 @@ export function runTool(data, call, today) {
   }
 
   if (name === 'atur_profil') {
-    const patch = {};
-    const changed = [];
+    const patch: ProfilePatch = {};
+    const changed: string[] = [];
     if (typeof a.bio === 'string') {
       patch.bio = a.bio.replace(/\s+/g, ' ').trim().slice(0, 160);
       changed.push('bio');
@@ -258,33 +297,33 @@ export function runTool(data, call, today) {
     if (!validDate(a.tanggal, today)) return fail('tanggal haid tidak valid.');
     const exists = (data.periods || []).some((p) => p.start === a.tanggal);
     if (!exists) return fail(`tidak ditemukan catatan haid mulai ${fmt(a.tanggal)}.`);
-    const actionId = call.id || `hapus-${a.tanggal}-${Date.now()}`;
+    const actionId = call!.id || `hapus-${a.tanggal}-${Date.now()}`;
     return {
       data,
       ok: true,
       text: `Menunggu konfirmasi hapus haid mulai ${fmt(a.tanggal)}.`,
       pendingAction: {
         id: actionId,
-        type: 'hapus_haid',
+        type: 'hapus_haid' as const,
         label: `Hapus catatan haid mulai ${fmt(a.tanggal)} ${a.tanggal.slice(0, 4)}?`,
         payload: { tanggal: a.tanggal },
-        status: 'pending',
+        status: 'pending' as const,
       },
     };
   }
 
   if (name === 'reset_data') {
-    const actionId = call.id || `reset-${Date.now()}`;
+    const actionId = call!.id || `reset-${Date.now()}`;
     return {
       data,
       ok: true,
       text: 'Menunggu konfirmasi reset semua data.',
       pendingAction: {
         id: actionId,
-        type: 'reset_data',
+        type: 'reset_data' as const,
         label: 'Hapus seluruh data siklus & jurnal di perangkat ini?',
         payload: { alasan: typeof a.alasan === 'string' ? a.alasan.slice(0, 120) : '' },
-        status: 'pending',
+        status: 'pending' as const,
       },
     };
   }

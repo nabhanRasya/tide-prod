@@ -1,10 +1,28 @@
-import { toDay, fromDay, fmt, stats, hasLog } from './cycle';
+import { toDay, fromDay, fmt, stats, hasLog, type CycleSettings, type DayLog, type Period } from './cycle';
 import { computeWellnessAverages, hasWellnessLog } from './wellness';
 
+export interface HealthLog extends DayLog {
+  bbtTemp?: number | null;
+  cervicalMucus?: string | null;
+  meds?: string[] | null;
+  exercise?: string | null;
+  sleepHours?: number | null;
+  energy?: number | null;
+  painLevel?: number | null;
+  waterMl?: number | null;
+}
+
+export interface InsightData {
+  periods?: Period[];
+  logs?: Record<string, HealthLog | null | undefined>;
+  settings?: CycleSettings & {name?: string | null};
+  example?: boolean;
+}
+
 // Hanya melihat 6 catatan terakhir.
-export function warnings(periods) {
+export function warnings(periods?: Period[] | null): string[] {
   const p = stats(periods).list.slice(-7);
-  const out = [];
+  const out: string[] = [];
   p.forEach((x, i) => {
     if (i > 0) {
       const gap = toDay(x.start) - toDay(p[i - 1].start);
@@ -19,10 +37,10 @@ export function warnings(periods) {
   return out;
 }
 
-export function report(data, today, consultNote = '') {
+export function report(data: InsightData, today: string, consultNote = ''): string {
   const since = toDay(today) - 183;
   const s = stats(data.periods, data.settings);
-  const full = (d) => `${fmt(d)} ${d.slice(0, 4)}`;
+  const full = (d: string) => `${fmt(d)} ${d.slice(0, 4)}`;
   const lines = ['RINGKASAN HAID (6 bulan terakhir)', `Dibuat ${full(today)} dari catatan sendiri`];
   if (data.example) lines.push('PERHATIAN: ini data contoh.');
   lines.push('', `Panjang siklus: ${s.cycle} hari`, `Lama haid: ${s.period} hari`, '', 'Riwayat haid:');
@@ -30,24 +48,24 @@ export function report(data, today, consultNote = '') {
   recent.forEach((p) => lines.push(`- ${full(p.start)} s.d. ${p.end ? full(p.end) : 'belum ditandai selesai'}`));
   if (!recent.length) lines.push('- belum ada catatan');
   const days = Object.keys(data.logs || {}).filter((d) => {
-    const l = data.logs[d];
-    return toDay(d) >= since && l && (hasLog(l) || hasWellnessLog(l) || l.waterMl > 0);
+    const l = data.logs![d];
+    return toDay(d) >= since && l && (hasLog(l) || hasWellnessLog(l) || l.waterMl! > 0);
   }).sort();
   lines.push('', 'Catatan harian:');
   days.forEach((d) => {
-    const l = data.logs[d];
+    const l = data.logs![d]!;
     lines.push(`- ${full(d)}: ${[
       l.flow && `darah ${l.flow.toLowerCase()}`,
       l.mood && `perasaan ${l.mood}`,
       ...(l.symptoms || []),
-      l.bbtTemp > 0 && `suhu BBT ${l.bbtTemp}°C`,
+      l.bbtTemp! > 0 && `suhu BBT ${l.bbtTemp}°C`,
       l.cervicalMucus && `cairan ${l.cervicalMucus.toLowerCase()}`,
       Array.isArray(l.meds) && l.meds.length > 0 && `obat/suplemen: ${l.meds.join(', ')}`,
       l.exercise && `olahraga: ${l.exercise.toLowerCase()}`,
-      l.sleepHours > 0 && `tidur ${l.sleepHours} jam`,
-      l.energy >= 1 && `energi ${l.energy}/5`,
+      l.sleepHours! > 0 && `tidur ${l.sleepHours} jam`,
+      l.energy! >= 1 && `energi ${l.energy}/5`,
       typeof l.painLevel === 'number' && l.painLevel > 0 && `nyeri ${l.painLevel}/5`,
-      l.waterMl > 0 && `air ${l.waterMl} ml`,
+      l.waterMl! > 0 && `air ${l.waterMl} ml`,
       l.sticker && `stiker ${l.sticker}`,
       l.note,
     ].filter(Boolean).join(', ')}`);
@@ -60,10 +78,10 @@ export function report(data, today, consultNote = '') {
   return lines.join('\n');
 }
 
-export function structuredDoctorSummary(data, today) {
+export function structuredDoctorSummary(data: InsightData, today: string) {
   const since = toDay(today) - 183;
   const s = stats(data.periods || [], data.settings || {});
-  const full = (d) => `${fmt(d)} ${d.slice(0, 4)}`;
+  const full = (d: string) => `${fmt(d)} ${d.slice(0, 4)}`;
 
   const enrichedAll = s.list.map((p, idx) => {
     const prev = idx > 0 ? s.list[idx - 1] : null;
@@ -97,23 +115,23 @@ export function structuredDoctorSummary(data, today) {
 
   const validGaps = recentPeriods
     .map((p) => p.cycleGapDays)
-    .filter((g) => typeof g === 'number' && g >= 10 && g <= 90);
+    .filter((g): g is number => typeof g === 'number' && g >= 10 && g <= 90);
   const cycleRange =
     validGaps.length > 0
       ? { min: Math.min(...validGaps), max: Math.max(...validGaps) }
       : null;
 
-  const symptomCounts = {};
-  const medsCounts = {};
-  const exerciseCounts = {};
-  const cervicalCounts = {};
-  const moodCounts = {};
-  const flowCounts = {};
+  const symptomCounts: Record<string, number> = {};
+  const medsCounts: Record<string, number> = {};
+  const exerciseCounts: Record<string, number> = {};
+  const cervicalCounts: Record<string, number> = {};
+  const moodCounts: Record<string, number> = {};
+  const flowCounts: Record<string, number> = {};
   let loggedDays = 0;
 
   for (const [d, l] of Object.entries(data.logs || {})) {
     if (toDay(d) < since || !l) continue;
-    if (!(hasLog(l) || hasWellnessLog(l) || l.waterMl > 0)) continue;
+    if (!(hasLog(l) || hasWellnessLog(l) || l.waterMl! > 0)) continue;
     loggedDays += 1;
     (l.symptoms || []).forEach((sym) => {
       symptomCounts[sym] = (symptomCounts[sym] || 0) + 1;
@@ -137,7 +155,7 @@ export function structuredDoctorSummary(data, today) {
     }
   }
 
-  const sortPairs = (obj, limit = 5) =>
+  const sortPairs = (obj: Record<string, number>, limit = 5) =>
     Object.entries(obj)
       .sort((a, b) => b[1] - a[1])
       .slice(0, limit)
