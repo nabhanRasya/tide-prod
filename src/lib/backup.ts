@@ -1,4 +1,5 @@
-import { toDay, fromDay, todayStr } from './cycle';
+import { toDay, fromDay, todayStr, type CycleSettings, type Period } from './cycle';
+import type { HealthLog } from './insights';
 import { STICKER_IDS } from './stickerIds';
 import {
   normalizeBbtTemp,
@@ -13,7 +14,31 @@ import {
   normalizeThemePalette,
 } from './wellness';
 
-export const DEFAULTS = {
+export interface AppSettings extends Required<CycleSettings> {
+  remindDays: number;
+  waterRemind: boolean;
+  waterIntervalHours: number;
+  waterStartHour: number;
+  waterEndHour: number;
+  colorMode: string;
+  themePalette: string;
+  cycleGoal: string;
+  setupDone: boolean;
+  name?: string;
+  didPost?: boolean;
+  didShareApp?: boolean;
+  didShareCard?: boolean;
+  didAi?: boolean;
+}
+
+export interface AppData {
+  example: boolean;
+  periods: Period[];
+  logs: Record<string, HealthLog>;
+  settings: AppSettings;
+}
+
+export const DEFAULTS: AppSettings = {
   manual: false,
   cycle: 28,
   period: 5,
@@ -27,25 +52,26 @@ export const DEFAULTS = {
   cycleGoal: 'pantau',
   setupDone: false,
 };
-export const EMPTY = { example: false, periods: [], logs: {}, settings: DEFAULTS };
+export const EMPTY: AppData = { example: false, periods: [], logs: {}, settings: DEFAULTS };
 
-const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && fromDay(toDay(s)) === s;
-const clamp = (v, lo, hi, d) => (Number.isInteger(v) ? Math.min(hi, Math.max(lo, v)) : d);
-const oneOf = (v, list) => (list.includes(v) ? v : null);
+const isDate = (s: unknown): boolean => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && fromDay(toDay(s)) === s;
+const clamp = (v: any, lo: number, hi: number, d: number): number => (Number.isInteger(v) ? Math.min(hi, Math.max(lo, v)) : d);
+const oneOf = <T,>(v: any, list: readonly T[]): T | null => (list.includes(v) ? v : null);
 
-export const makeBackup = (data) => JSON.stringify({ app: 'tide', periods: data.periods, logs: data.logs, settings: data.settings });
+export const makeBackup = (data: {periods: Period[]; logs: Record<string, unknown>; settings: Partial<AppSettings>}): string => JSON.stringify({ app: 'tide', periods: data.periods, logs: data.logs, settings: data.settings });
 
 // Teks dari luar hanya diterima kalau bentuknya benar; kolom lain dibuang.
-export function readBackup(text) {
-  let raw;
+export function readBackup(text: string): AppData | null {
+  // Isi berkas dari luar belum bisa dipercaya tipenya; divalidasi di bawah.
+  let raw: any;
   try { raw = JSON.parse(text.trim()); } catch { return null; }
   if (!raw || (raw.app !== 'tide' && raw.app !== 'bulanku') || !Array.isArray(raw.periods)) return null;
   const today = toDay(todayStr());
-  const ok = raw.periods.every((p) => p && isDate(p.start) && toDay(p.start) <= today &&
+  const ok = raw.periods.every((p: any) => p && isDate(p.start) && toDay(p.start) <= today &&
     (p.end === null || (isDate(p.end) && toDay(p.end) >= toDay(p.start) && toDay(p.end) - toDay(p.start) <= 13)));
   if (!ok) return null;
-  const logs = {};
-  Object.entries(raw.logs || {}).forEach(([d, l]) => {
+  const logs: AppData['logs'] = {};
+  Object.entries<any>(raw.logs || {}).forEach(([d, l]) => {
     if (!isDate(d) || !l) return;
     const waterMl = Number.isInteger(l.waterMl) ? Math.min(8000, Math.max(0, l.waterMl)) : 0;
     const sleepHours = normalizeSleepHours(l.sleepHours);
@@ -58,7 +84,7 @@ export function readBackup(text) {
     logs[d] = {
       mood: oneOf(l.mood, ['senang', 'biasa', 'sedih', 'kesal']),
       flow: oneOf(l.flow, ['Flek', 'Sedikit', 'Sedang', 'Banyak']),
-      symptoms: Array.isArray(l.symptoms) ? l.symptoms.filter((x) => typeof x === 'string').slice(0, 10) : [],
+      symptoms: Array.isArray(l.symptoms) ? l.symptoms.filter((x: unknown) => typeof x === 'string').slice(0, 10) : [],
       sticker: oneOf(l.sticker, STICKER_IDS),
       note: typeof l.note === 'string' ? l.note.slice(0, 500) : '',
       ...(waterMl > 0 ? { waterMl } : {}),
@@ -74,7 +100,7 @@ export function readBackup(text) {
   const s = raw.settings || {};
   return {
     example: false,
-    periods: raw.periods.map((p) => ({ start: p.start, end: p.end })),
+    periods: raw.periods.map((p: any) => ({ start: p.start, end: p.end })),
     logs,
     settings: {
       manual: s.manual === true,
