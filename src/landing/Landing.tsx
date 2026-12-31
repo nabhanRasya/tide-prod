@@ -75,7 +75,7 @@ import konektor from './assets/konektor.webp';
 import kalender from './assets/kalender.webp';
 import komunitas from './assets/komunitas.webp';
 import riwayat from './assets/riwayat.webp';
-import rumputImg from './images/rumput.webp';
+import rumputImg from './images/rumput.png';
 
 export interface LandingProps {
   appUrl?: string;
