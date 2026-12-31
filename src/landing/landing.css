@@ -265,7 +265,7 @@ body:has(.tide-landing)::-webkit-scrollbar {
   height: clamp(9rem, 26vw, 23rem);
   z-index: 15;
   pointer-events: none;
-  background: url(./images/rumput.png) center top / cover no-repeat;
+  background: url(./images/rumput.png) center bottom / cover no-repeat;
 }
 
 /* Seksi & kartu */
