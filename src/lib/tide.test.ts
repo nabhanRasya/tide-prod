@@ -936,3 +936,13 @@ test('mergeOnLogin merges local guest entries into cloud state without duplicati
 
 
 
+
+test('pengingat haid yang diatur lewat AI tidak hilang saat cadangan dipulihkan', () => {
+  const restore = (remindDays: unknown) =>
+    readBackup(JSON.stringify({app: 'tide', periods: [], logs: {}, settings: {remindDays}}))!.settings.remindDays;
+  for (let d = 0; d <= 7; d++) assert.equal(restore(d), d);
+  assert.equal(restore(30), 7);
+  assert.equal(restore(-1), 0);
+  assert.equal(restore('2'), 0);
+  assert.equal(restore(undefined), 0);
+});

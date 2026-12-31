@@ -79,7 +79,7 @@ export function readBackup(text) {
       manual: s.manual === true,
       cycle: clamp(s.cycle, 21, 45, 28),
       period: clamp(s.period, 2, 10, 5),
-      remindDays: oneOf(s.remindDays, [0, 1, 3, 5]) || 0,
+      remindDays: clamp(s.remindDays, 0, 7, 0),
       waterRemind: s.waterRemind === true,
       waterIntervalHours: oneOf(s.waterIntervalHours, [1, 2, 3, 4]) || 2,
       waterStartHour: clamp(s.waterStartHour, 5, 12, 8),
