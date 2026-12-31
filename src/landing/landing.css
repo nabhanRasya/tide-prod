@@ -223,7 +223,7 @@ body:has(.tide-landing)::-webkit-scrollbar {
 .tide-landing #atas > div[aria-hidden="true"] img {
   height: 100%;
   object-position: center 0%;
-  transform: translateY(12%);
+  transform: translateY(0);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 18%);
 }
@@ -261,11 +261,11 @@ body:has(.tide-landing)::-webkit-scrollbar {
 /* Rumput di depan mock ponsel: di atas ponsel (z 10), di bawah maskot (z 20) */
 .hero-rumput {
   position: absolute;
-  inset: auto 0 -1px;
-  height: clamp(9rem, 26vw, 23rem);
+  inset: auto 0 -8rem; /* Jangan ditarik terlalu jauh ke -9rem */
+  height: clamp(16rem, 35vw, 32rem); /* Beri ruang lebih tinggi untuk bukit kiri */
   z-index: 15;
   pointer-events: none;
-  background: url(./images/rumput.png) center bottom / cover no-repeat;
+  background: url(./images/rumput.png) center bottom / 100% auto no-repeat;
 }
 
 /* Seksi & kartu */
