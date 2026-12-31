@@ -64,8 +64,8 @@
   --c-bone: #E8E4F6;
   --c-bone-shine: rgba(255, 255, 255, 0.75);
   --c-drop-shadow: rgba(42, 28, 102, 0.14);
-  --font-body: "Manrope Variable", "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-title: "Urbanist Variable", "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
   color-scheme: light;
 }
 

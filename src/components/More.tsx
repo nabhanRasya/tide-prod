@@ -991,43 +991,12 @@ export function SignIn({
                 tide
               </span>
               <BText title size={26} weight={800} className="bk-hand">
-                Masuk ke Tide
+                Mulai dengan Tide
               </BText>
               <BText size={14.5} color={C.soft}>
-                Kenali siklusmu, satu bulan demi satu bulan.
+                Cukup nama panggilan. Akun tidak wajib.
               </BText>
             </div>
-
-            {(onGoogleSignIn || onAppleSignIn) && (
-              <>
-                <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
-                  {onGoogleSignIn && (
-                    <ProviderButton
-                      provider="google"
-                      busy={busy !== null}
-                      label={busy === 'google' ? 'Menghubungkan…' : 'Masuk dengan Google'}
-                      onPress={() => void handleProvider('google')}
-                    />
-                  )}
-                  {onAppleSignIn && (
-                    <ProviderButton
-                      provider="apple"
-                      busy={busy !== null}
-                      label={busy === 'apple' ? 'Menghubungkan…' : 'Masuk dengan Apple'}
-                      onPress={() => void handleProvider('apple')}
-                    />
-                  )}
-                </div>
-
-                <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
-                  <div style={{flex: 1, height: 1, backgroundColor: C.line}} />
-                  <BText size={13} color={C.soft}>
-                    atau lanjut dengan nama
-                  </BText>
-                  <div style={{flex: 1, height: 1, backgroundColor: C.line}} />
-                </div>
-              </>
-            )}
 
             <form
               onSubmit={submit}
@@ -1058,6 +1027,37 @@ export function SignIn({
                 <span>Mulai</span>
               </ShimmerButton>
             </form>
+
+            {(onGoogleSignIn || onAppleSignIn) && (
+              <>
+                <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
+                  <div style={{flex: 1, height: 1, backgroundColor: C.line}} />
+                  <BText size={13} color={C.soft}>
+                    atau masuk dengan akun
+                  </BText>
+                  <div style={{flex: 1, height: 1, backgroundColor: C.line}} />
+                </div>
+
+                <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
+                  {onGoogleSignIn && (
+                    <ProviderButton
+                      provider="google"
+                      busy={busy !== null}
+                      label={busy === 'google' ? 'Menghubungkan…' : 'Masuk dengan Google'}
+                      onPress={() => void handleProvider('google')}
+                    />
+                  )}
+                  {onAppleSignIn && (
+                    <ProviderButton
+                      provider="apple"
+                      busy={busy !== null}
+                      label={busy === 'apple' ? 'Menghubungkan…' : 'Masuk dengan Apple'}
+                      onPress={() => void handleProvider('apple')}
+                    />
+                  )}
+                </div>
+              </>
+            )}
 
             {!!msg && (
               <div style={{display: 'flex', alignItems: 'flex-start', justifyContent: 'center', gap: 6}}>

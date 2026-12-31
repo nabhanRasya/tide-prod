@@ -405,7 +405,7 @@ body:has(.tide-landing)::-webkit-scrollbar {
 .kaki-kolom { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem 1rem; padding: 2rem 0; }
 @media (min-width: 48rem) { .kaki-kolom { grid-template-columns: repeat(4, 1fr); } }
 .kaki-judul { font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #3b2787; }
-.kaki-tautan { display: inline-block; transition: color .25s, translate .25s; }
+.kaki-tautan { display: inline-flex; align-items: center; min-height: 2rem; min-width: 2rem; transition: color .25s, translate .25s; }
 .kaki-tautan:hover { color: #3b2787; translate: 4px 0; }
 .kaki-toko { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: 1.125rem 0; border-top: 1px solid var(--color-border); }
 .tide-landing footer .kaki-toko .toko { margin-top: 0; margin-left: auto; gap: .5rem; }
@@ -415,7 +415,8 @@ body:has(.tide-landing)::-webkit-scrollbar {
 .tide-landing footer .kaki-toko .toko svg { width: .95rem; height: .95rem; }
 .kaki-bawah { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border); font-size: .75rem; color: #5f5a6f; }
 .kaki-bawah-aksi { display: flex; align-items: center; gap: .875rem; flex-wrap: wrap; }
-.kaki-naik { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; color: #3b2787; }
+.kaki-bawah .lang-switch button { min-height: 2rem; min-width: 2rem; }
+.kaki-naik { min-height: 2rem; display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; color: #3b2787; }
 .kaki-nama { overflow: hidden; text-align: center; font: 800 clamp(8rem, 30vw, 24rem)/.8 var(--font-display); letter-spacing: -.05em; height: .66em; margin-top: 1.5rem; user-select: none; }
 .kaki-nama span { display: block; color: transparent; background: linear-gradient(to bottom, rgb(255 255 255 / .92), rgb(255 255 255 / .08) 85%); -webkit-background-clip: text; background-clip: text; }
 

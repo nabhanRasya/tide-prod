@@ -1351,7 +1351,7 @@ function Closing({
               {t.footer.columns.map(([title, links]) => (
                 <div key={title}>
                   <p className="kaki-judul">{title}</p>
-                  <ul className="mt-4 grid gap-2.5 text-sm text-soft">
+                  <ul className="mt-3 grid gap-0.5 text-sm text-soft">
                     {links.map(([label, href]) => (
                       <li key={label}>
                         {href === '__waitlist__' ? (
