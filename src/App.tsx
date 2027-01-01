@@ -1,7 +1,6 @@
 import React, {Suspense, useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {HelpCircle, Info, Moon, RotateCcw, Share2, Sun, WifiOff, X} from 'lucide-react';
-import {unlocked} from './lib/achievements';
-import {clearHealth, healthContext, readHealth} from './lib/health';
+import {HelpCircle, Info, Moon, RotateCcw, Share2, Sun, WifiOff, X, Gift} from 'lucide-react';
+import {BG_EFFECTS, unlocked, unlockedBgEffects} from './lib/achievements';
 import {EMPTY} from './lib/backup';
 import {addStart, BULAN, exampleData, setEnd, summary, todayStr} from './lib/cycle';
 import {loadCloud, type Cloud} from './lib/cloud';
@@ -83,16 +82,16 @@ const LazyExtras = lazyRetry(() =>
   import('./components/More').then((m) => ({default: m.Extras})),
 );
 const LazySettings = lazyRetry(() =>
-  import('./components/Settings').then((m) => ({default: m.Settings})),
+  import('./components/More').then((m) => ({default: m.Settings})),
 );
 const LazyLock = lazyRetry(() =>
   import('./components/More').then((m) => ({default: m.Lock})),
 );
 const LazySignIn = lazyRetry(() =>
-  import('./components/Auth').then((m) => ({default: m.SignIn})),
+  import('./components/More').then((m) => ({default: m.SignIn})),
 );
 const LazyQuickSetup = lazyRetry(() =>
-  import('./components/Auth').then((m) => ({default: m.QuickSetup})),
+  import('./components/More').then((m) => ({default: m.QuickSetup})),
 );
 const LazyOnboarding = lazyRetry(() =>
   import('./components/Onboarding').then((m) => ({default: m.Onboarding})),
@@ -194,7 +193,7 @@ class AppErrorBoundary extends React.Component<
             <Button
               label="Muat ulang"
               fill={C.berry}
-              color={C.onBerry}
+              color="#FFFFFF"
               stroke={C.berryHover}
               onPress={() => window.location.reload()}
             />
@@ -297,10 +296,14 @@ function TideApp() {
   const [chatError, setChatError] = useState('');
   const [missionsOpen, setMissionsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileTab, setProfileTab] = useState<'profil' | 'aktivitas' | 'akun'>('profil');
+  const [openProfileBgPicker, setOpenProfileBgPicker] = useState(false);
   const [calendarFocusDate, setCalendarFocusDate] = useState<string | null>(null);
   const [historyTab, setHistoryTab] = useState<'siklus' | 'tren' | 'analisis'>('siklus');
   const [reward, setReward] = useState<string[]>([]);
+  const [bgReward, setBgReward] = useState<string | null>(null);
   const earned = useRef<string[] | null>(null);
+  const earnedBg = useRef<string[] | null>(null);
   const [hour, setHour] = useState(() => new Date().getHours());
   const [isOffline, setIsOffline] = useState(() =>
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
@@ -605,6 +608,11 @@ function TideApp() {
   }, [data?.settings?.waterRemind, data?.settings?.waterIntervalHours]);
 
   const gotIds = useMemo(() => (data ? (unlocked(data) as string[]) : []), [data]);
+  const gotBgIds = useMemo(
+    () => (data ? (unlockedBgEffects(data, gotIds.length) as string[]) : ['classic']),
+    [data, gotIds.length],
+  );
+
   useEffect(() => {
     if (!data) return;
     const fresh = earned.current ? gotIds.filter((id) => !earned.current!.includes(id)) : [];
@@ -613,10 +621,25 @@ function TideApp() {
   }, [data, gotIds]);
 
   useEffect(() => {
+    if (!data) return;
+    const freshBg = earnedBg.current
+      ? gotBgIds.filter((id) => !earnedBg.current!.includes(id))
+      : [];
+    earnedBg.current = [...new Set([...(earnedBg.current || []), ...gotBgIds])];
+    if (freshBg.length) setBgReward(freshBg[0]);
+  }, [data, gotBgIds]);
+
+  useEffect(() => {
     if (!reward.length) return;
     const timer = window.setTimeout(() => setReward([]), 4200);
     return () => window.clearTimeout(timer);
   }, [reward]);
+
+  useEffect(() => {
+    if (!bgReward) return;
+    const timer = window.setTimeout(() => setBgReward(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [bgReward]);
 
   useEffect(() => {
     if (!undo) return;
@@ -788,12 +811,12 @@ function TideApp() {
   }, []);
 
   const sendChat = useCallback(
-    async (content: string, image?: string) => {
+    async (content: string) => {
       if (busyRef.current) return;
       busyRef.current = true;
       setBusy(true);
       setChatError('');
-      let history = [...chatRef.current, {role: 'user', content, ...(image ? {image} : {})}];
+      let history = [...chatRef.current, {role: 'user', content}];
       chatRef.current = history;
       setChat(history);
 
@@ -811,32 +834,25 @@ function TideApp() {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({
-            ...(image && !recent.some((m) => m.role === 'tool') ? {image} : {}),
-            messages: recent.map(({image: _image, ...rest}: any) => rest),
+            messages: recent,
             today: activeToday,
             name: activeUserName,
-            context: [
-              healthContext(readHealth()),
-              currentData
-                ? buildProfileContext(currentData, activeToday, {
-                    bio: prof.bio,
-                    cycleGoal: prof.cycleGoal,
-                  })
-                : '',
-            ]
-              .filter(Boolean)
-              .join(' '),
+            context: currentData
+              ? buildProfileContext(currentData, activeToday, {
+                  bio: prof.bio,
+                  cycleGoal: prof.cycleGoal,
+                })
+              : '',
           }),
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(body?.error || 'Gagal menghubungi Binar. Coba lagi sebentar.');
+          throw new Error(body?.error || 'Gagal menghubungi Luna. Coba lagi sebentar.');
         }
         return {
           content: typeof body.content === 'string' ? body.content : '',
           tool_calls: Array.isArray(body.tool_calls) ? body.tool_calls : [],
           sources: Array.isArray(body.sources) ? body.sources : [],
-          image_note: typeof body.image_note === 'string' ? body.image_note : '',
           server_tool_results:
             body.server_tool_results && typeof body.server_tool_results === 'object'
               ? (body.server_tool_results as Record<string, string>)
@@ -855,12 +871,6 @@ function TideApp() {
       try {
         const sourceMap = new Map<string, any>();
         let reply = await askGroq(history);
-        if (image && reply.image_note) {
-          // Simpan keterangan foto agar pertanyaan lanjutan tetap nyambung.
-          history = history.map((m, i) =>
-            i === history.length - 1 ? {...m, imageNote: reply.image_note} : m,
-          );
-        }
         mergeSources(sourceMap, reply.sources);
         const calls = reply.tool_calls.slice(0, 6);
 
@@ -991,7 +1001,6 @@ function TideApp() {
         setNotice('Catatan haid dihapus.');
       } else if (action.type === 'reset_data') {
         save(EMPTY);
-        clearHealth();
         void setPin(null)
           .then(() => {
             setPinState(null);
@@ -1037,6 +1046,7 @@ function TideApp() {
     setTab(t);
     setMissionsOpen(false);
     setProfileOpen(false);
+    setOpenProfileBgPicker(false);
     setNotice('');
     setUndo(null);
   }, []);
@@ -1044,11 +1054,23 @@ function TideApp() {
   const openMissions = useCallback(() => {
     setMissionsOpen(true);
     setProfileOpen(false);
+    setOpenProfileBgPicker(false);
     setNotice('');
     setUndo(null);
   }, []);
 
   const openProfile = useCallback(() => {
+    setProfileTab('profil');
+    setOpenProfileBgPicker(false);
+    setProfileOpen(true);
+    setMissionsOpen(false);
+    setNotice('');
+    setUndo(null);
+  }, []);
+
+  const openProfileWithBg = useCallback(() => {
+    setProfileTab('profil');
+    setOpenProfileBgPicker(true);
     setProfileOpen(true);
     setMissionsOpen(false);
     setNotice('');
@@ -1107,7 +1129,6 @@ function TideApp() {
   );
   const handleReset = useCallback(() => {
     save(EMPTY);
-    clearHealth();
     chatRef.current = [];
     setChat([]);
     onPinChange(null);
@@ -1124,6 +1145,13 @@ function TideApp() {
     [save, handleSaveProfile],
   );
   const handleRestore = useCallback((d: any) => save(d), [save]);
+  const handleName = useCallback(
+    (n: string) => {
+      handleSettings({name: n});
+      void handleSaveProfile({displayName: n});
+    },
+    [handleSettings, handleSaveProfile],
+  );
   const handleCloseOverlay = useCallback(() => {
     setProfileOpen(false);
     setMissionsOpen(false);
@@ -1196,7 +1224,6 @@ function TideApp() {
           onOpen={() => setLocked(false)}
           onForget={() => {
             keep(EMPTY);
-            clearHealth();
             chatRef.current = [];
             setChat([]);
             onPinChange(null);
@@ -1233,7 +1260,7 @@ function TideApp() {
             role="status"
             aria-live="polite"
             aria-label="Memuat halaman Tide"
-            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white p-6 text-[#24221F]"
+            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white p-6 text-[#1c182b]"
           >
             <div className="flex items-center gap-2.5">
               <img
@@ -1486,7 +1513,7 @@ function TideApp() {
         {
           id: 'bagikan',
           label: 'Bagikan Tide',
-          hint: 'Kirim tautan ke teman',
+          hint: 'Ajak teman & buka efek latar',
           tint: C.muted,
           icon: <Share2 size={18} color={C.ink} />,
           dividerAfter: true,
@@ -1555,7 +1582,7 @@ function TideApp() {
             right: rightActions,
           },
           Curhat: {
-            title: 'Binar',
+            title: 'Luna',
             subtitle: busy ? 'sedang mengetik…' : 'Curhat · Jurnal · Kontrol Tide',
             right: (
               <>
@@ -1703,11 +1730,15 @@ function TideApp() {
                 >
                 {profileOpen ? (
                   <LazyProfileView
+                    tab={profileTab}
+                    onTab={setProfileTab}
                     data={data}
+                    today={today}
                     user={user}
                     profile={{...profile, displayName: activeName || profile.displayName}}
                     syncState={syncState}
                     gotIds={gotIds}
+                    initialEditBg={openProfileBgPicker}
                     onGoTab={openTab}
                     onShareApp={handleShareApp}
                     onOpenMissions={openMissions}
@@ -1721,6 +1752,11 @@ function TideApp() {
                   <LazyMissions
                     data={data}
                     onBack={handleCloseOverlay}
+                    themeMood={profile.themeMood || 'rose'}
+                    activeBg={profile.bgEffect || 'classic'}
+                    onUseBg={openProfileWithBg}
+                    onGoTab={openTab}
+                    onShareApp={handleShareApp}
                   />
                 ) : (
                   <>
@@ -1826,6 +1862,7 @@ function TideApp() {
                         onPin={onPinChange}
                         onRestore={handleRestore}
                         onReset={handleReset}
+                        onName={handleName}
                         onShareApp={() => void handleShareApp()}
                         onOpenInfo={setInfoPage}
                         uid={user?.uid || ''}
@@ -1878,6 +1915,55 @@ function TideApp() {
           </div>
         )}
 
+        {!reward.length && bgReward && (
+          <div className="fixed top-20 right-4 left-4 z-40 mx-auto max-w-sm md:right-5 md:left-auto lg:right-6">
+            <FadeIn key={bgReward} y={-12} scale={0.96}>
+              <button
+                type="button"
+                aria-live="polite"
+                onClick={() => {
+                  setBgReward(null);
+                  openProfileWithBg();
+                }}
+                className="bk-press w-full text-left"
+                style={{
+                  borderRadius: 18,
+                  padding: '10px 14px',
+                  backgroundColor: 'var(--c-card-glass)',
+                  backdropFilter: 'blur(14px)',
+                  WebkitBackdropFilter: 'blur(14px)',
+                  border: `1px solid ${C.line}`,
+                  boxShadow: '0 10px 28px -12px var(--c-drop-shadow)',
+                }}
+              >
+                <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+                  <span
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 12,
+                      backgroundColor: C.lilac,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Gift size={17} color={C.violet} />
+                  </span>
+                  <div style={{flex: 1, minWidth: 0}}>
+                    <BText size={13.5} weight={700} color={C.violet} style={{display: 'block'}}>
+                      Efek latar terbuka
+                    </BText>
+                    <BText size={12.5} color={C.soft} style={{display: 'block'}}>
+                      {BG_EFFECTS.find((b) => b.id === bgReward)?.name || 'Efek spesial'} · ketuk untuk pakai
+                    </BText>
+                  </div>
+                </div>
+              </button>
+            </FadeIn>
+          </div>
+        )}
       </main>
 
       {(!!notice || !!undo) && (

@@ -1,7 +1,7 @@
 import { toDay, fromDay, fmt, addStart, setEnd, type Period } from './cycle';
 import type { AppSettings } from './backup';
 import type { HealthLog } from './insights';
-import { unlocked } from './achievements';
+import { unlocked, unlockedBgEffects } from './achievements';
 import { clampWaterMl } from './hydration';
 import {
   normalizeBbtTemp,
@@ -35,6 +35,7 @@ export interface ProfilePatch {
   displayName?: string;
   cycleGoal?: string;
   bio?: string;
+  bgEffect?: string;
   favoriteSticker?: string;
 }
 
@@ -269,6 +270,13 @@ export function runTool<T extends ToolData>(data: T, call: ToolCall | null | und
     if (typeof a.tujuan_siklus === 'string' && GOALS.includes(a.tujuan_siklus)) {
       patch.cycleGoal = a.tujuan_siklus;
       changed.push(`tujuan ${a.tujuan_siklus}`);
+    }
+    if (typeof a.efek_latar === 'string' && a.efek_latar) {
+      const unlockedBgs = unlockedBgEffects(data);
+      if (unlockedBgs.includes(a.efek_latar)) {
+        patch.bgEffect = a.efek_latar;
+        changed.push(`latar ${a.efek_latar}`);
+      }
     }
     if (typeof a.stiker_favorit === 'string' && a.stiker_favorit) {
       if (unlocked(data).includes(a.stiker_favorit)) {

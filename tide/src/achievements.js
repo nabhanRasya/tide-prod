@@ -132,7 +132,7 @@ export const BG_EFFECTS = [
     id: 'lunar',
     name: 'Orbit Bulan',
     desc: 'Cincin orbit & cahaya bulan bercahaya',
-    how: 'Coba Curhat Binar, Cek Fakta AI, atau Analisis',
+    how: 'Coba Curhat Luna, Cek Fakta AI, atau Analisis',
     actionTab: 'Curhat',
   },
   {

@@ -142,7 +142,7 @@ export interface TranslationContent {
 export const TRANSLATIONS: Record<Locale, TranslationContent> = {
   id: {
     metaTitle: 'Tide — Tracker Siklus Haid, Mood & Hidrasi Harian',
-    metaDescription: 'Catat siklus haid, prediksi masa subur, suasana hati, tidur, dan hidrasi harian secara privat bersama Binar. Gratis dan langsung pakai tanpa akun.',
+    metaDescription: 'Catat siklus haid, prediksi masa subur, suasana hati, tidur, dan hidrasi harian secara privat bersama Luna. Gratis dan langsung pakai tanpa akun.',
     navAria: 'Utama',
     brandAria: 'Tide — beranda',
     menuAria: 'Menu',
@@ -161,7 +161,7 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
       cta: 'Mulai mencatat',
       note: 'Bisa langsung dipakai tanpa membuat akun.',
       phoneHomeAlt: 'Layar Beranda Tide',
-      phoneChatAlt: 'Layar Binar di Tide',
+      phoneChatAlt: 'Layar Luna di Tide',
     },
     meet: {
       tag: 'Kenalan dengan Tide',
@@ -186,7 +186,7 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
       screenshotPrefix: 'Cuplikan layar',
       items: [
         {title: 'Prediksi Siklus', text: 'Lihat haid, masa subur, dan ovulasi dari riwayat yang kamu catat.'},
-        {title: 'Teman Curhat Binar', text: 'Cerita atau bertanya kepada Binar kapan pun kamu perlu.'},
+        {title: 'Teman Curhat Luna', text: 'Cerita atau bertanya kepada Luna kapan pun kamu perlu.'},
         {title: 'Riwayat & Pola', text: 'Pantau panjang siklus, lama haid, dan keluhan tersering.'},
         {title: 'Sambungkan Asisten AI', text: 'Hubungkan Tide ke asisten AI yang mendukung konektor MCP.'},
         {title: 'Komunitas', text: 'Berbagi cerita dan tips, bisa juga secara anonim.'},
@@ -200,7 +200,7 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
       steps: [
         {title: 'Isi Namamu', text: 'Langsung mulai, tanpa harus membuat akun.'},
         {title: 'Tandai Haid Terakhir', text: 'Jadi dasar perkiraan siklusmu berikutnya.'},
-        {title: 'Ngobrol dengan Binar', text: 'Ceritakan harimu dan dapatkan teman bicara.'},
+        {title: 'Ngobrol dengan Luna', text: 'Ceritakan harimu dan dapatkan teman bicara.'},
         {title: 'Pantau Perkembangan', text: 'Catat rutin dan lihat polamu dari waktu ke waktu.'},
       ],
     },
@@ -233,8 +233,8 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
       contactLead: 'Masih ada pertanyaan?',
       contactLink: 'Hubungi kami',
       items: [
-        ['Apa itu Tide?', 'Tide adalah pencatat siklus dan suasana hati harian, dengan Binar sebagai teman curhat.'],
-        ['Apakah data pribadi saya aman?', 'Secara bawaan catatanmu disimpan di perangkat dan bisa dikunci dengan PIN. Sinkron akun bersifat opsional. Saat kamu mengirim pesan ke Binar, ringkasan konteks yang relevan diproses di server.'],
+        ['Apa itu Tide?', 'Tide adalah pencatat siklus dan suasana hati harian, dengan Luna sebagai teman curhat.'],
+        ['Apakah data pribadi saya aman?', 'Secara bawaan catatanmu disimpan di perangkat dan bisa dikunci dengan PIN. Sinkron akun bersifat opsional. Saat kamu mengirim pesan ke Luna, ringkasan konteks yang relevan diproses di server.'],
         ['Apakah Tide bisa menggantikan dokter?', 'Tidak. Tide bukan alat medis, bukan alat kontrasepsi, dan bukan pengganti pemeriksaan atau diagnosis dokter.'],
         ['Data apa yang dibagikan lewat konektor AI?', 'Hanya data yang kamu izinkan saat menghubungkan. Penyedia AI yang kamu pilih memprosesnya sesuai kebijakan mereka. Kamu bisa memutus sambungan lewat Pengaturan.'],
         ['Apakah harus membuat akun?', 'Tidak untuk mencatat. Akun Google atau Apple dipakai untuk sinkron antar perangkat dan diminta saat mengirim utas di Komunitas.'],
@@ -303,7 +303,7 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
   },
   en: {
     metaTitle: 'Tide — Period Cycle, Mood & Daily Hydration Tracker',
-    metaDescription: 'Track periods, fertile window, mood, sleep, and daily hydration privately with Binar. Free, gentle, and ready to use without creating an account.',
+    metaDescription: 'Track periods, fertile window, mood, sleep, and daily hydration privately with Luna. Free, gentle, and ready to use without creating an account.',
     navAria: 'Primary',
     brandAria: 'Tide — home',
     menuAria: 'Menu',
@@ -322,7 +322,7 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
       cta: 'Start tracking',
       note: 'Ready to use right away without creating an account.',
       phoneHomeAlt: 'Tide Home Screen',
-      phoneChatAlt: 'Tide Binar Chat Screen',
+      phoneChatAlt: 'Tide Luna Chat Screen',
     },
     meet: {
       tag: 'Meet Tide',
@@ -347,7 +347,7 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
       screenshotPrefix: 'Screenshot of',
       items: [
         {title: 'Cycle Predictions', text: 'See upcoming periods, fertile days, and ovulation from your logged history.'},
-        {title: 'Binar Chat Companion', text: 'Share your thoughts or ask Binar questions whenever you need someone to listen.'},
+        {title: 'Luna Chat Companion', text: 'Share your thoughts or ask Luna questions whenever you need someone to listen.'},
         {title: 'History & Patterns', text: 'Follow cycle lengths, period duration, and recurring symptoms at a glance.'},
         {title: 'Connect Your AI', text: 'Link Tide with AI assistants that support MCP connectors.'},
         {title: 'Community', text: 'Exchange stories and gentle tips — anonymously whenever you prefer.'},
@@ -361,7 +361,7 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
       steps: [
         {title: 'Add Your Name', text: 'Jump straight in without creating an account.'},
         {title: 'Mark Your Last Period', text: 'Sets the baseline for your upcoming cycle estimates.'},
-        {title: 'Talk with Binar', text: 'Share how your day feels with a calm companion.'},
+        {title: 'Talk with Luna', text: 'Share how your day feels with a calm companion.'},
         {title: 'Spot Your Patterns', text: 'Log consistently and watch your insights take shape.'},
       ],
     },
@@ -394,8 +394,8 @@ export const TRANSLATIONS: Record<Locale, TranslationContent> = {
       contactLead: 'Still have questions?',
       contactLink: 'Contact us',
       items: [
-        ['What is Tide?', 'Tide is a daily cycle and mood tracker paired with Binar, a calm conversational companion.'],
-        ['Is my personal data safe?', 'By default your notes stay on your device and can be locked with a PIN. Account sync is optional. When you message Binar, relevant context summaries are processed on our server to reply.'],
+        ['What is Tide?', 'Tide is a daily cycle and mood tracker paired with Luna, a calm conversational companion.'],
+        ['Is my personal data safe?', 'By default your notes stay on your device and can be locked with a PIN. Account sync is optional. When you message Luna, relevant context summaries are processed on our server to reply.'],
         ['Can Tide replace a doctor?', 'No. Tide is not a medical device, not contraception, and not a substitute for professional medical diagnosis or care.'],
         ['What data is shared via AI connectors?', 'Only the data you explicitly authorize when connecting. Your chosen AI provider processes it under their own policies, and you can disconnect anytime in Settings.'],
         ['Do I need an account?', 'Not for tracking. Google or Apple sign-in is only used for cross-device sync or posting threads in Community.'],

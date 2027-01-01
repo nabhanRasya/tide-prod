@@ -1,6 +1,6 @@
 {
   "name": "Remix Tide",
-  "description": "Tracker menstruasi bergaya buku catatan pastel dengan prediksi siklus, jurnal harian, misi stiker, dan teman curhat Binar.",
+  "description": "Tracker menstruasi bergaya buku catatan pastel dengan prediksi siklus, jurnal harian, misi stiker, dan teman curhat Luna.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

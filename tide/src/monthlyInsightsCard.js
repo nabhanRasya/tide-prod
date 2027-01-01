@@ -318,14 +318,14 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
         {!analytics.hasEnoughData ? (
           <View style={{ alignItems: 'center', gap: 10, paddingVertical: 8 }}>
             <BText size={15.5} color={C.soft} style={{ textAlign: 'center' }}>
-              Belum ada catatan haid atau jurnal harian untuk dianalisis. Catat di Beranda agar Binar bisa merangkum pola bulanan.
+              Belum ada catatan haid atau jurnal harian untuk dianalisis. Catat di Beranda agar Luna bisa merangkum pola bulanan.
             </BText>
             <Button label="Mulai catat di Beranda" size="sm" fill={C.muted} onPress={onGoLog} />
           </View>
         ) : loading ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
             <ActivityIndicator color={C.berry} />
-            <BText size={15} color={C.soft}>Binar sedang membaca pola siklus, suasana hati, dan keluhanmu…</BText>
+            <BText size={15} color={C.soft}>Luna sedang membaca pola siklus, suasana hati, dan keluhanmu…</BText>
           </View>
         ) : error ? (
           <View style={{ backgroundColor: C.sun, borderRadius: 16, padding: 12, gap: 10 }}>

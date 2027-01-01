@@ -1,6 +1,10 @@
 export const DEFAULT_GROQ_BASE_URL = 'https://api.groq.com/openai/v1';
-export const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
-export const FALLBACK_GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+export const DEFAULT_GROQ_MODEL = 'llama-3.3-70b-versatile';
+export const FALLBACK_GROQ_MODELS = [
+  'llama-3.3-70b-versatile',
+  'llama-3.1-8b-instant',
+  'openai/gpt-oss-20b',
+];
 
 function stripOuterQuotes(value?: string): string {
   const trimmed = (value ?? '').trim();

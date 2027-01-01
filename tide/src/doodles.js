@@ -8,12 +8,12 @@ const { sin, cos, min, PI } = Math;
 
 // Daftar tetap maskot: satu karakter = satu bentuk + satu warna + detail khas di tiap ruang.
 const LOOKS = {
-  empty: { name: 'Binar', colors: ['#F76FC0', '#FFB8CF'], shape: 'clover' }, // Binar: AI, logo, navbar
-  haid: { name: 'Binar', colors: ['#FF6B7A', '#FFB3A8'], shape: 'drop' },
-  folikular: { name: 'Binar', colors: ['#32C48F', '#A8EBC9'], shape: 'round' },
-  subur: { name: 'Binar', colors: ['#FFAE1F', '#FFDF7E'], shape: 'sun' },
-  luteal: { name: 'Binar', colors: ['#8A72FF', '#CFC4FF'], shape: 'squircle' },
-  telat: { name: 'Binar', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob' },
+  empty: { name: 'Luna', colors: ['#F76FC0', '#FFB8CF'], shape: 'clover' }, // Luna: AI, logo, navbar
+  haid: { name: 'Luna', colors: ['#FF6B7A', '#FFB3A8'], shape: 'drop' },
+  folikular: { name: 'Luna', colors: ['#32C48F', '#A8EBC9'], shape: 'round' },
+  subur: { name: 'Luna', colors: ['#FFAE1F', '#FFDF7E'], shape: 'sun' },
+  luteal: { name: 'Luna', colors: ['#8A72FF', '#CFC4FF'], shape: 'squircle' },
+  telat: { name: 'Luna', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob' },
   komunitas: { name: 'Sora', colors: ['#1EA896', '#9DE7D8'], shape: 'cloud' },
   misi: { name: 'Bintang', colors: ['#F58A2E', '#FFE08A'], shape: 'star' },
   analisis: { name: 'Nala', colors: ['#5F44C8', '#B8A6FF'], shape: 'owl' },
@@ -50,7 +50,7 @@ const SAYS = {
 
 let glowSeq = 0;
 
-// Gerak Binar mengikuti versi web: mengambang, berkedip, melompat saat diketuk, dan menoleh ke sentuhan.
+// Gerak Luna mengikuti versi web: mengambang, berkedip, melompat saat diketuk, dan menoleh ke sentuhan.
 function useLife(enabled, size, taps) {
   const host = useRef(null);
   const [v] = useState(() => ({

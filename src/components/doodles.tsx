@@ -7,15 +7,15 @@ const line = {strokeWidth: 3.2, strokeLinecap: 'round' as const, strokeLinejoin:
 // Gaya maskot utama: bentuk & karakter unik per fase siklus dan per halaman agar tiap ruang punya identitas visual sendiri.
 // Daftar tetap maskot: satu karakter = satu bentuk + satu warna + detail ekspresi khas.
 const LOOKS: Record<string, {name: string; colors: [string, string]; shape: keyof typeof SHAPES}> = {
-  empty: {name: 'Binar', colors: ['#F76FC0', '#FFB8CF'], shape: 'clover'}, // Binar: Curhat AI & ikon menu Curhat
-  haid: {name: 'Binar', colors: ['#FF6B7A', '#FFB3A8'], shape: 'drop'},
-  folikular: {name: 'Binar', colors: ['#32C48F', '#A8EBC9'], shape: 'round'},
-  subur: {name: 'Binar', colors: ['#FFAE1F', '#FFDF7E'], shape: 'sun'},
-  luteal: {name: 'Binar', colors: ['#BDBAB4', '#E4E2DF'], shape: 'squircle'},
-  telat: {name: 'Binar', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob'},
+  empty: {name: 'Luna', colors: ['#F76FC0', '#FFB8CF'], shape: 'clover'}, // Luna: Curhat AI & ikon menu Curhat
+  haid: {name: 'Luna', colors: ['#FF6B7A', '#FFB3A8'], shape: 'drop'},
+  folikular: {name: 'Luna', colors: ['#32C48F', '#A8EBC9'], shape: 'round'},
+  subur: {name: 'Luna', colors: ['#FFAE1F', '#FFDF7E'], shape: 'sun'},
+  luteal: {name: 'Luna', colors: ['#8A72FF', '#CFC4FF'], shape: 'squircle'},
+  telat: {name: 'Luna', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob'},
   komunitas: {name: 'Sora', colors: ['#1EA896', '#9DE7D8'], shape: 'cloud'},
   misi: {name: 'Bintang', colors: ['#F58A2E', '#FFE08A'], shape: 'star'},
-  analisis: {name: 'Nala', colors: ['#8E897E', '#D6D4CF'], shape: 'owl'},
+  analisis: {name: 'Nala', colors: ['#5F44C8', '#B8A6FF'], shape: 'owl'},
   kunci: {name: 'Raka', colors: ['#6674D6', '#C2CAF8'], shape: 'shield'},
 };
 
@@ -236,11 +236,11 @@ export const Logo = ({size = 44}: {size?: number}) => (
     <defs>
       <linearGradient id="tide-logo-bg" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0%" stopColor="#FFE8F2" />
-        <stop offset="100%" stopColor="#F7F7F6" />
+        <stop offset="100%" stopColor="#F3EEFF" />
       </linearGradient>
       <linearGradient id="tide-logo-accent" x1="0.15" y1="0.1" x2="0.85" y2="0.9">
         <stop offset="0%" stopColor="#EC5FA9" />
-        <stop offset="100%" stopColor="#908B80" />
+        <stop offset="100%" stopColor="#6247C9" />
       </linearGradient>
     </defs>
     <rect width={200} height={200} rx={52} fill="url(#tide-logo-bg)" />
@@ -342,7 +342,7 @@ export function CycleRing({
         {kinds.map((k, i) => {
           const [x, y] = spot(i);
           return (
-            <circle key={i} cx={x} cy={y} r={k ? r : r * 0.72} fill={(k && colors[k]) || '#DAD8D4'} />
+            <circle key={i} cx={x} cy={y} r={k ? r : r * 0.72} fill={(k && colors[k]) || '#D6CCE2'} />
           );
         })}
       </svg>
@@ -354,7 +354,7 @@ export function CycleRing({
         viewBox="0 0 290 290"
       >
         <circle className="bk-ping" cx={cx} cy={cy} r={13} fill="#FFFFFF" />
-        <circle cx={cx} cy={cy} r={10} fill={(now && colors[now]) || '#908B80'} stroke="#FFFFFF" strokeWidth={4} />
+        <circle cx={cx} cy={cy} r={10} fill={(now && colors[now]) || '#6247C9'} stroke="#FFFFFF" strokeWidth={4} />
       </svg>
     </div>
   );
@@ -362,7 +362,7 @@ export function CycleRing({
 
 export const TabIcon = ({name, on}: {name: string; on: boolean}) => {
   if (name === 'Curhat') {
-    // Tab Curhat memakai maskot pink utama Binar.
+    // Tab Curhat memakai maskot pink utama Luna.
     return (
       <span
         aria-hidden="true"

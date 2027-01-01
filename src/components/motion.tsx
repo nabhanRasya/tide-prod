@@ -78,7 +78,7 @@ export function Pop({
 
 export function GrowBar({
   fraction,
-  color = '#908B80',
+  color = '#6247C9',
   height = 10,
 }: {
   fraction: number;
@@ -95,7 +95,7 @@ export function GrowBar({
       style={{
         height,
         borderRadius: 999,
-        backgroundColor: '#F2F1F0',
+        backgroundColor: '#ECE8FA',
         overflow: 'hidden',
         width: '100%',
       }}
@@ -115,9 +115,9 @@ export function GrowBar({
   );
 }
 
-export function TypingDots({color = '#908B80'}: {color?: string}) {
+export function TypingDots({color = '#6247C9'}: {color?: string}) {
   return (
-    <div style={{display: 'flex', gap: 5, padding: '5px 2px'}} aria-label="Binar sedang mengetik">
+    <div style={{display: 'flex', gap: 5, padding: '5px 2px'}} aria-label="Luna sedang mengetik">
       {[0, 1, 2].map((i) => (
         <span
           key={i}

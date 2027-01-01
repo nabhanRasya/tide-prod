@@ -44,7 +44,7 @@ export function localTip(data, today, extraGoal) {
   return SYMPTOM[(log.symptoms || []).find((s) => SYMPTOM[s])] || MOOD[log.mood] || (ttc ? PHASE_TTC[phase] : PHASE[phase]);
 }
 
-// Ringkasan lengkap status aplikasi untuk AI Binar (tanpa kredensial sensitif).
+// Ringkasan lengkap status aplikasi untuk AI Luna (tanpa kredensial sensitif).
 export function profile(data, today, extra = {}) {
   if (!data) return '';
   const settings = data.settings || {};

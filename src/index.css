@@ -28,87 +28,85 @@
 :root,
 :root[data-theme="light"] {
   /* Tide "candy stationery": dotted paper, plum ink, berry and bright pastels */
-  --c-paper: #F6F5F2;
+  --c-paper: #F6F5F9;
   --c-card: #FFFFFF;
   --c-card-glass: rgba(255, 255, 255, 0.84);
   --c-nav-glass: rgba(255, 255, 255, 0.94);
-  --c-nav-fade: rgba(246, 245, 242, 0.94);
-  --c-surface-muted: #F1EFEB;
-  --c-ink: #1F1D1A;
-  --c-soft: #65615A;
-  --c-stroke: #57534C;
-  --c-dot: #E6E3DD;
-  --c-line: #E5E2DC;
-  --c-berry: #24211D;
-  --c-berry-hover: #3D3933;
+  --c-nav-fade: rgba(246, 245, 249, 0.94);
+  --c-surface-muted: #F7F6FA;
+  --c-ink: #1C182B;
+  --c-soft: #5F5A6F;
+  --c-stroke: #514C63;
+  --c-dot: #E7E5EC;
+  --c-line: #EBE6F8;
+  --c-berry: #6247C9;
+  --c-berry-hover: #4C35A8;
   --c-on-berry: #FFFFFF;
-  --c-violet: #4A463F;
+  --c-violet: #6247C9;
   --c-blush: #FBEAF2;
   --c-mint: #E4F4EE;
   --c-leaf: #255D4B;
   --c-sun: #FAF2DF;
   --c-amber-ink: #6B5119;
-  --c-lilac: #EDEBE6;
+  --c-lilac: #EFEBFB;
   --c-peach: #F8EEEC;
-  --c-sky: #E9EEF1;
-  --c-shadow: #E2DFD9;
-  --c-ambient-a: rgba(120, 112, 98, 0.05);
-  --c-ambient-b: rgba(150, 140, 120, 0.04);
-  --c-ambient-c: rgba(120, 112, 98, 0.03);
+  --c-sky: #E8EFFA;
+  --c-shadow: #E4E2E9;
+  --c-ambient-a: rgba(98, 71, 201, 0.09);
+  --c-ambient-b: rgba(167, 148, 250, 0.07);
+  --c-ambient-c: rgba(98, 71, 201, 0.06);
   --c-hero-haid: #FFE4EE;
   --c-hero-folikular: #E8F8F2;
   --c-hero-subur: #FFF4DC;
-  --c-hero-luteal: #ECEAE5;
+  --c-hero-luteal: #EEE8FF;
   --c-hero-telat: #FFE9E3;
-  --c-hero-empty: #F0EEE9;
-  --c-bone: #E9E6E0;
+  --c-hero-empty: #F2EEFF;
+  --c-bone: #E8E4F6;
   --c-bone-shine: rgba(255, 255, 255, 0.75);
-  --c-drop-shadow: rgba(40, 34, 24, 0.12);
+  --c-drop-shadow: rgba(42, 28, 102, 0.14);
   --font-body: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-title: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
-  --c-danger: #A83A2C;
   color-scheme: light;
 }
 
 /* Dark mode base */
 :root[data-theme="dark"] {
-  --c-paper: #131211;
-  --c-card: #1C1B19;
-  --c-card-glass: rgba(28, 27, 25, 0.86);
-  --c-nav-glass: rgba(28, 27, 25, 0.94);
-  --c-nav-fade: rgba(19, 18, 17, 0.95);
-  --c-surface-muted: #272522;
-  --c-ink: #F1EFEA;
-  --c-soft: #ADA89F;
-  --c-stroke: #8B867D;
-  --c-dot: #2B2926;
-  --c-line: #34322E;
-  --c-berry: #ECE9E2;
-  --c-berry-hover: #FFFFFF;
-  --c-on-berry: #191816;
-  --c-violet: #C9C4BA;
+  --c-paper: #14111D;
+  --c-card: #1E1A2B;
+  --c-card-glass: rgba(30, 26, 43, 0.86);
+  --c-nav-glass: rgba(30, 26, 43, 0.94);
+  --c-nav-fade: rgba(20, 17, 29, 0.95);
+  --c-surface-muted: #262136;
+  --c-ink: #F2EFFA;
+  --c-soft: #B4ACC8;
+  --c-stroke: #8A81A3;
+  --c-dot: #2E2840;
+  --c-line: #342E47;
+  --c-berry: #9378FF;
+  --c-berry-hover: #A690FF;
+  --c-on-berry: #151124;
+  --c-violet: #9B83FF;
   --c-blush: #3A2233;
   --c-mint: #1B332C;
   --c-leaf: #7FD6B6;
   --c-sun: #3A2F1B;
   --c-amber-ink: #F2CB74;
-  --c-lilac: #302E2A;
+  --c-lilac: #2A2442;
   --c-peach: #352427;
-  --c-sky: #1F272B;
-  --c-shadow: #0A0A09;
-  --c-ambient-a: rgba(150, 140, 120, 0.06);
-  --c-ambient-b: rgba(150, 140, 120, 0.04);
-  --c-ambient-c: rgba(150, 140, 120, 0.04);
+  --c-sky: #1E2940;
+  --c-shadow: #0B0912;
+  --c-ambient-a: rgba(124, 96, 232, 0.12);
+  --c-ambient-b: rgba(147, 120, 255, 0.07);
+  --c-ambient-c: rgba(104, 82, 200, 0.08);
   --c-hero-haid: #3B2231;
   --c-hero-folikular: #1A312C;
   --c-hero-subur: #352B19;
-  --c-hero-luteal: #2A2825;
+  --c-hero-luteal: #2B2246;
   --c-hero-telat: #3A2522;
-  --c-hero-empty: #262421;
-  --c-bone: #33302C;
+  --c-hero-empty: #27213E;
+  --c-bone: #322B4A;
   --c-bone-shine: rgba(255, 255, 255, 0.12);
   --c-drop-shadow: rgba(0, 0, 0, 0.34);
-  --c-danger: #F09A8A;
   color-scheme: dark;
 }
 
@@ -823,26 +821,26 @@ body.bk-paused .mu-liquid-sheen::after {
   #root,
   [data-app] {
     background: #FFFFFF !important;
-    color: #1F1D1A !important;
+    color: #1C182B !important;
     height: auto !important;
     overflow: visible !important;
   }
   #tide-doctor-sheet {
     --c-paper: #FFFFFF;
     --c-card: #FFFFFF;
-    --c-surface-muted: #F1EFEB;
-    --c-line: #E5E2DC;
-    --c-ink: #1F1D1A;
-    --c-soft: #65615A;
-    --c-berry: #24211D;
-    --c-lilac: #EDEBE6;
+    --c-surface-muted: #F5F3FA;
+    --c-line: #DDD6F0;
+    --c-ink: #1C182B;
+    --c-soft: #595270;
+    --c-berry: #6247C9;
+    --c-lilac: #EDE8FB;
     --c-blush: #FCE8F3;
     --c-mint: #E5F6EF;
     --c-leaf: #1F6F52;
     --c-sun: #FEF3C7;
     --c-amber-ink: #92400E;
     background: #FFFFFF !important;
-    color: #1F1D1A !important;
+    color: #1C182B !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
@@ -852,14 +850,4 @@ body.bk-paused .mu-liquid-sheen::after {
     break-inside: avoid;
     page-break-inside: avoid;
   }
-}
-
-.bk-rows > * + * {
-  border-top: 1px solid var(--c-line) !important;
-}
-.bk-row:hover {
-  background-color: var(--c-surface-muted);
-}
-.bk-row:focus-visible {
-  outline-offset: -2px;
 }

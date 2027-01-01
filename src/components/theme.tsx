@@ -23,13 +23,12 @@ export const C = {
   violet: 'var(--c-violet)',
   peach: 'var(--c-peach)',
   sky: 'var(--c-sky)',
-  danger: 'var(--c-danger)',
 };
 
 export const THEME_CACHE_KEY = 'tide_theme_v1';
 
 export const THEME_PALETTE_META = [
-  {id: 'lilac', label: 'Netral', swatch: 'linear-gradient(135deg, #24211D 0%, #BDB8AD 100%)', lightPaper: '#F6F5F2', darkPaper: '#131211'},
+  {id: 'lilac', label: 'Bulan Ungu', swatch: 'linear-gradient(135deg, #6247C9 0%, #B8A5FF 100%)', lightPaper: '#F6F5F9', darkPaper: '#14111D'},
 ] as const;
 
 export function applyAppTheme(_palette: string = 'lilac', mode: string = 'light') {
@@ -61,8 +60,8 @@ export function readCachedTheme(): {palette: 'lilac'; mode: 'light' | 'dark'} {
   }
 }
 
-// Gradasi netral untuk data suasana hati (dari senang ke sedih), dipakai di halaman Riwayat.
-export const MOOD_RAMP = {senang: '#6D685E', biasa: '#908B80', kesal: '#B1ADA6', sedih: '#CFCCC7'};
+// Gradasi ungu untuk data suasana hati (dari senang ke sedih), dipakai di halaman Riwayat.
+export const MOOD_RAMP = {senang: '#43309B', biasa: '#6247C9', kesal: '#9178DF', sedih: '#B9A8EE'};
 
 export const R = 22;
 export const GAP = 16;
@@ -438,7 +437,7 @@ export function IconButton({
             justifyContent: 'center',
           }}
         >
-          <BText size={12} color={C.onBerry} weight={700} tabular style={{lineHeight: '14px'}}>
+          <BText size={12} color="#FFFFFF" weight={700} tabular style={{lineHeight: '14px'}}>
             {badge}
           </BText>
         </span>
@@ -545,7 +544,7 @@ export function Tabs<T extends string>({
                 border: 'none',
                 borderRadius: 11,
                 background: on ? C.card : 'transparent',
-                boxShadow: on ? '0 1px 4px rgba(31, 29, 26, 0.08)' : 'none',
+                boxShadow: on ? '0 1px 4px rgba(31, 27, 46, 0.08)' : 'none',
                 whiteSpace: 'nowrap',
                 flexShrink: 0,
               }}

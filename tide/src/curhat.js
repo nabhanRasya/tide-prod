@@ -117,7 +117,7 @@ export function Curhat({
   onConfirmAction,
   onCancelAction,
 }) {
-  const assistantName = 'Binar';
+  const assistantName = 'Luna';
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState(null);
@@ -741,7 +741,7 @@ export function Curhat({
         </View>
       </View>
 
-      {/* Kemampuan Binar Modal */}
+      {/* Kemampuan Luna Modal */}
       <Modal visible={capsOpen} transparent animationType="fade" onRequestClose={() => setCapsOpen(false)}>
         <Pressable
           onPress={() => setCapsOpen(false)}
