@@ -43,7 +43,6 @@ import {
   PageSkeleton,
   ScreenSkeleton,
 } from './components/skeleton';
-import {Home} from './components/Screens';
 import {TabIcon} from './components/doodles';
 import {LiveSticker, STICKERS} from './components/stickers';
 import {applyAppTheme, BText, Button, C, Glyph, IconButton, readCachedTheme, Sketch, Tabs} from './components/theme';
@@ -54,7 +53,10 @@ if (typeof document !== 'undefined') {
   applyAppTheme(initialTheme.palette, initialTheme.mode);
 }
 
-// Lazy-load secondary screens so the initial bundle only ships Home and the app shell.
+// Lazy-load screens so the initial bundle only ships the app shell.
+const LazyHome = lazyRetry(() =>
+  import('./components/Screens').then((m) => ({default: m.Home})),
+);
 const LazyCurhat = lazyRetry(() =>
   import('./components/Curhat').then((m) => ({default: m.Curhat})),
 );
@@ -333,6 +335,26 @@ function TideApp() {
   const chatTimerRef = useRef<number | null>(null);
   const bootLoadedRef = useRef<any>(null);
 
+  const entryActiveName = data ? firstName(data) || profile.displayName : '';
+  const hasExistingData =
+    !!entryActiveName ||
+    !!user ||
+    !!data?.settings?.setupDone ||
+    (data?.periods?.length || 0) > 0;
+  const entryView: AppEntryView =
+    explicitView === 'landing'
+      ? 'landing'
+      : explicitView === 'onboarding' && !isDesktop
+        ? 'onboarding'
+        : resolveInitialView({
+            search: typeof window !== 'undefined' ? window.location.search : '',
+            hash: typeof window !== 'undefined' ? window.location.hash : '',
+            onboardingDone,
+            hasExistingData,
+            isDesktop,
+          });
+  const shouldConnectCloud = Boolean(data && entryView !== 'landing');
+
   const flushLocalStorage = useCallback(() => {
     if (localWriteTimer.current) {
       window.clearTimeout(localWriteTimer.current);
@@ -405,6 +427,7 @@ function TideApp() {
 
   // Listen to Firebase Auth state changes
   useEffect(() => {
+    if (!shouldConnectCloud) return;
     let unsub = () => {};
     let cancelled = false;
     const listen = (cloud: Cloud) => cloud.onAuthStateChanged(cloud.auth, async (nextUser) => {
@@ -507,7 +530,7 @@ function TideApp() {
       cloudRef.current = null;
       unsub();
     };
-  }, []);
+  }, [shouldConnectCloud]);
 
   // Debounced cloud save when authenticated user edits cycle data
   useEffect(() => {
@@ -1206,25 +1229,6 @@ function TideApp() {
     );
   }
 
-  const hasExistingData =
-    !!activeName ||
-    !!user ||
-    !!data.settings?.setupDone ||
-    (data.periods?.length || 0) > 0;
-
-  const entryView: AppEntryView =
-    explicitView === 'landing'
-      ? 'landing'
-      : explicitView === 'onboarding' && !isDesktop
-        ? 'onboarding'
-        : resolveInitialView({
-            search: typeof window !== 'undefined' ? window.location.search : '',
-            hash: typeof window !== 'undefined' ? window.location.hash : '',
-            onboardingDone,
-            hasExistingData,
-            isDesktop,
-          });
-
   if (entryView === 'landing') {
     return (
       <Suspense
@@ -1725,7 +1729,7 @@ function TideApp() {
                 ) : (
                   <>
                     {tab === 'Beranda' && (
-                      <Home
+                      <LazyHome
                         data={data}
                         today={today}
                         greeting={greeting}

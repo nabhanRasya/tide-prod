@@ -1,6 +1,3 @@
-import {addDoc, collection, serverTimestamp} from 'firebase/firestore';
-import {OperationType, db, handleFirestoreError, isQuotaExceededError} from '../lib/firebase';
-
 export type WaitlistPlatform = 'ios' | 'android' | 'both';
 export type Locale = 'id' | 'en';
 
@@ -43,6 +40,29 @@ export class SubmissionError extends Error {
   }
 }
 
+async function mapSubmissionError(error: unknown, path: string): Promise<never> {
+  let firebase: typeof import('../lib/firebase');
+  try {
+    firebase = await import('../lib/firebase');
+  } catch (dependencyError) {
+    throw new SubmissionError(
+      'submit_failed',
+      dependencyError instanceof Error ? dependencyError.message : 'Submit failed',
+    );
+  }
+
+  try {
+    firebase.handleFirestoreError(error, firebase.OperationType.CREATE, path);
+  } catch (wrapped) {
+    if (firebase.isQuotaExceededError(error) || firebase.isQuotaExceededError(wrapped)) {
+      throw new SubmissionError('quota_exceeded', 'Quota exceeded');
+    }
+    throw new SubmissionError('submit_failed', wrapped instanceof Error ? wrapped.message : 'Submit failed');
+  }
+
+  throw new SubmissionError('submit_failed', 'Submit failed');
+}
+
 export async function submitWaitlistEntry(params: {
   email: string;
   platform: WaitlistPlatform;
@@ -60,23 +80,20 @@ export async function submitWaitlistEntry(params: {
 
   const path = 'waitlist_entries';
   try {
-    await addDoc(collection(db, path), {
+    const [firestore, firebase] = await Promise.all([
+      import('firebase/firestore'),
+      import('../lib/firebase'),
+    ]);
+    await firestore.addDoc(firestore.collection(firebase.db, path), {
       email,
       platform,
       locale,
       source,
-      createdAt: serverTimestamp(),
+      createdAt: firestore.serverTimestamp(),
     });
     return email;
   } catch (error) {
-    try {
-      handleFirestoreError(error, OperationType.CREATE, path);
-    } catch (wrapped) {
-      if (isQuotaExceededError(error) || isQuotaExceededError(wrapped)) {
-        throw new SubmissionError('quota_exceeded', 'Quota exceeded');
-      }
-      throw new SubmissionError('submit_failed', wrapped instanceof Error ? wrapped.message : 'Submit failed');
-    }
+    return mapSubmissionError(error, path);
   }
 }
 
@@ -92,20 +109,17 @@ export async function submitNewsletterSubscriber(params: {
   const locale: Locale = LOCALE_PATTERN.test(params.locale) ? params.locale : 'id';
   const path = 'newsletter_subscribers';
   try {
-    await addDoc(collection(db, path), {
+    const [firestore, firebase] = await Promise.all([
+      import('firebase/firestore'),
+      import('../lib/firebase'),
+    ]);
+    await firestore.addDoc(firestore.collection(firebase.db, path), {
       email,
       locale,
-      createdAt: serverTimestamp(),
+      createdAt: firestore.serverTimestamp(),
     });
     return email;
   } catch (error) {
-    try {
-      handleFirestoreError(error, OperationType.CREATE, path);
-    } catch (wrapped) {
-      if (isQuotaExceededError(error) || isQuotaExceededError(wrapped)) {
-        throw new SubmissionError('quota_exceeded', 'Quota exceeded');
-      }
-      throw new SubmissionError('submit_failed', wrapped instanceof Error ? wrapped.message : 'Submit failed');
-    }
+    return mapSubmissionError(error, path);
   }
 }

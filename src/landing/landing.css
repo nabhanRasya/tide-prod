@@ -241,6 +241,75 @@ body:has(.tide-landing)::-webkit-scrollbar {
 .tide-landing button.group > span.relative > span { background: #fff; color: #3b2787; }
 .tide-landing #atas button.group > span.relative > span { background: #fff; color: #14111d; }
 .hero-catatan { margin-top: .75rem; margin-inline: auto; font-size: .8125rem; text-shadow: 0 1px 10px rgb(30 20 80 / .6); }
+.interactive-hover-button {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  min-height: 3.25rem;
+  padding: .5rem 1.5rem;
+  border: 1px solid rgb(255 255 255 / .24);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #5a43b8, #3b2787 55%, #261860);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgb(36 23 91 / .72);
+  cursor: pointer;
+  text-align: center;
+}
+.interactive-hover-button__base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .625rem;
+}
+.interactive-hover-button__dot {
+  width: .5rem;
+  height: .5rem;
+  flex: 0 0 .5rem;
+  border-radius: 50%;
+  background: #ff5cc0;
+  transition: transform .3s ease;
+}
+.interactive-hover-button__label {
+  display: inline-block;
+  transition: transform .3s ease, opacity .3s ease;
+}
+.interactive-hover-button__hover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  color: #241638;
+  opacity: 0;
+  transform: translateX(3rem);
+  transition: transform .3s ease, opacity .3s ease;
+}
+.interactive-hover-button:hover .interactive-hover-button__dot,
+.interactive-hover-button:focus-visible .interactive-hover-button__dot {
+  transform: scale(100.8);
+}
+.interactive-hover-button:hover .interactive-hover-button__label,
+.interactive-hover-button:focus-visible .interactive-hover-button__label {
+  transform: translateX(3rem);
+  opacity: 0;
+}
+.interactive-hover-button:hover .interactive-hover-button__hover,
+.interactive-hover-button:focus-visible .interactive-hover-button__hover {
+  transform: translateX(0);
+  opacity: 1;
+}
+.interactive-hover-button:active { transform: translateY(1px); }
+.interactive-hover-button:focus-visible { outline: 3px solid #ff9fd2; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .interactive-hover-button__dot,
+  .interactive-hover-button__label,
+  .interactive-hover-button__hover { transition: none; }
+}
 .tide-landing #atas h1, .tide-landing #atas h1 *, .tide-landing #atas p { text-shadow: none; filter: none; }
 
 @media (min-width: 40rem) {

@@ -51,6 +51,8 @@ import {
 } from './i18n';
 import {ImageSlot} from './ImageSlot';
 import {BlurFade} from './magicui/blur-fade';
+import {InteractiveHoverButton} from './magicui/interactive-hover-button';
+import {ProgressiveBlur} from './magicui/progressive-blur';
 import {Iphone} from './magicui/iphone';
 import {ShimmerButton} from './magicui/shimmer-button';
 import {BorderBeam} from './magicui/border-beam';
@@ -187,6 +189,7 @@ function CheckGlyph({size = 24}: {size?: number}) {
 function Cta({
   label,
   small = false,
+  interactive = false,
   source,
   hasAppConnection,
   onLaunchApp,
@@ -194,6 +197,7 @@ function Cta({
 }: {
   label: string;
   small?: boolean;
+  interactive?: boolean;
   source: string;
   hasAppConnection: boolean;
   onLaunchApp: (source: string) => void;
@@ -207,19 +211,32 @@ function Cta({
     onOpenPlatform({platform: 'both', source});
   };
 
+  const content = (
+    <span className="relative z-10 flex items-center gap-3">
+      {label}
+      <span className={`flex items-center justify-center rounded-full bg-white text-brand transition-transform group-hover:translate-x-0.5 ${small ? 'size-7' : 'size-9'}`}>
+        <Panah size={small ? 15 : 19} />
+      </span>
+    </span>
+  );
+  const className = `group font-semibold ${small ? 'py-1 pr-1 pl-4 text-xs' : 'py-1.5 pr-1.5 pl-6 text-sm'}`;
+
+  if (interactive) {
+    return (
+      <InteractiveHoverButton className="font-semibold" onClick={handleClick}>
+        {label}
+      </InteractiveHoverButton>
+    );
+  }
+
   return (
     <ShimmerButton
       background="linear-gradient(135deg, #5a43b8, #3b2787 55%, #261860)"
       shimmerDuration="3s"
-      className={`group font-semibold ${small ? 'py-1 pr-1 pl-4 text-xs' : 'py-1.5 pr-1.5 pl-6 text-sm'}`}
+      className={className}
       onClick={handleClick}
     >
-      <span className="relative z-10 flex items-center gap-3">
-        {label}
-        <span className={`flex items-center justify-center rounded-full bg-white text-brand transition-transform group-hover:translate-x-0.5 ${small ? 'size-7' : 'size-9'}`}>
-          <Panah size={small ? 15 : 19} />
-        </span>
-      </span>
+      {content}
     </ShimmerButton>
   );
 }
@@ -678,6 +695,7 @@ function Hero({
       <motion.div aria-hidden="true" className="absolute inset-0" style={{y: latarY}}>
         <motion.div className="absolute inset-0" initial={{scale: 1.12}} animate={{scale: 1}} transition={{duration: 1.8, ease: [0.16, 1, 0.3, 1]}}>
           <ImageSlot name="hero" priority size="1200×896" label="bottom-3 left-3" />
+            <ProgressiveBlur className="h-28 sm:h-40" />
         </motion.div>
       </motion.div>
       <span aria-hidden="true" className="hero-rumput" />
@@ -700,6 +718,7 @@ function Hero({
         <BlurFade delay={0.2} className="mt-6 flex justify-center">
           <Cta
             label={t.hero.cta}
+            interactive
             source="hero_cta"
             hasAppConnection={hasAppConnection}
             onLaunchApp={onLaunchApp}

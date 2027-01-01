@@ -1,6 +1,41 @@
 import React, {useEffect, useId, useRef, useState} from 'react';
 import {C} from './theme';
 
+export const ShineBorder = React.memo(function ShineBorder({
+  borderWidth = 1,
+  duration = 14,
+  shineColor = C.berry,
+  className = '',
+  style,
+}: {
+  borderWidth?: number;
+  duration?: number;
+  shineColor?: string | string[];
+  className?: string;
+  style?: React.CSSProperties;
+}) {
+  const colors = Array.isArray(shineColor) ? shineColor.join(',') : shineColor;
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`mu-shine-border ${className}`}
+      style={{
+        '--mu-shine-width': `${borderWidth}px`,
+        '--mu-shine-duration': `${duration}s`,
+        backgroundImage: `radial-gradient(transparent, transparent, ${colors}, transparent, transparent)`,
+        backgroundSize: '300% 300%',
+        mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+        WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+        WebkitMaskComposite: 'xor',
+        maskComposite: 'exclude',
+        padding: 'var(--mu-shine-width)',
+        ...style,
+      } as React.CSSProperties}
+    />
+  );
+});
+
 /**
  * Animated conic border sheen inspired by Magic UI BorderBeam.
  * Theme-aware via CSS custom properties and paused under reduced-motion.

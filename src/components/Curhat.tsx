@@ -22,7 +22,7 @@ import {
 import {compressChatImage} from '../lib/chatImage';
 import {cleanAssistantOutput} from '../lib/groqHelpers';
 import {Mascot} from './doodles';
-import {HorizontalScrollFade} from './magicui';
+import {HorizontalScrollFade, ShineBorder} from './magicui';
 import {FadeIn, TypingDots} from './motion';
 import {BText, C} from './theme';
 
@@ -770,14 +770,17 @@ export function Curhat({
 
             {busy && (
               <FadeIn x={-12} y={4} style={{display: 'flex', alignItems: 'flex-end', gap: 8}}>
-                <Bubble>
-                  <div className="flex items-center gap-2 py-0.5">
-                    <TypingDots color={C.berry} />
-                    <BText size={13} color={C.soft}>
-                      {assistantName} menyiapkan jawaban…
-                    </BText>
-                  </div>
-                </Bubble>
+                <div style={{position: 'relative', display: 'inline-flex', borderRadius: 18}}>
+                  <Bubble>
+                    <div className="flex items-center gap-2 py-0.5">
+                      <TypingDots color={C.berry} />
+                      <BText size={13} color={C.soft}>
+                        {assistantName} menyiapkan jawaban…
+                      </BText>
+                    </div>
+                  </Bubble>
+                  <ShineBorder borderWidth={1.5} duration={3} shineColor={[C.berry, C.violet]} />
+                </div>
               </FadeIn>
             )}
 

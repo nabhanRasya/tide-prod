@@ -850,6 +850,24 @@ body.bk-paused .mu-liquid-sheen::after {
   }
 }
 
+@keyframes mu-shine {
+  0%, 100% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+}
+.mu-shine-border {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: mu-shine var(--mu-shine-duration, 14s) linear infinite;
+  will-change: background-position;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mu-shine-border { animation: none; }
+}
+
 .print-only-note {
   display: none;
 }
