@@ -43,8 +43,8 @@ const SLIDES = [
   },
   {
     id: 'luna',
-    kicker: 'Luna & privasi',
-    title: 'Curhat ke Luna, aman selalu',
+    kicker: 'Binar & privasi',
+    title: 'Curhat ke Binar, aman selalu',
     body: 'Ceritamu otomatis masuk ke jurnal, didukung riset web dan kunci PIN opsional.',
     phase: 'empty',
     tint: '#E7F5EF',

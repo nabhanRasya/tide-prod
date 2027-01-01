@@ -472,7 +472,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
             ) : (
               <div className="space-y-5">
                 <FrequencyGroup title="Gejala paling sering" items={doc.topSymptoms} barColor={C.berry} />
-                <FrequencyGroup title="Obat & suplemen" items={doc.topMeds} barColor="#7C63D6" />
+                <FrequencyGroup title="Obat & suplemen" items={doc.topMeds} barColor="#A39F96" />
                 <FrequencyGroup title="Cairan serviks" items={doc.topCervical} barColor={C.leaf} />
                 <FrequencyGroup title="Aktivitas & olahraga" items={doc.topExercise} barColor="#3B82A6" />
               </div>
@@ -486,7 +486,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
             className="print-avoid-break mt-7 grid grid-cols-1 gap-8 border-t pt-6 sm:grid-cols-2"
             style={{borderColor: C.line}}
           >
-            <FrequencyGroup title="Pola suasana hati" items={doc.moodBreakdown} barColor="#B07FD9" />
+            <FrequencyGroup title="Pola suasana hati" items={doc.moodBreakdown} barColor="#B2AEA6" />
             <FrequencyGroup title="Intensitas darah haid" items={doc.flowBreakdown} barColor="#D1568C" />
           </section>
         )}

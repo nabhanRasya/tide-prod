@@ -85,7 +85,7 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
           border: `1px solid ${open ? C.berry : C.line}`,
           padding: 0,
           background: open ? C.berry : C.card,
-          boxShadow: '0 1px 4px rgba(31, 27, 46, 0.06)',
+          boxShadow: '0 1px 4px rgba(31, 29, 26, 0.06)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -104,7 +104,7 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
             [6, 14],
             [14, 14],
           ].map(([x, y]) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r={2.7} fill={open ? '#FFFFFF' : C.ink} />
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={2.7} fill={open ? C.onBerry : C.ink} />
           ))}
         </svg>
       </button>
@@ -125,7 +125,7 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
             borderRadius: 20,
             background: C.card,
             border: `1px solid ${C.line}`,
-            boxShadow: '0 14px 34px -10px rgba(31, 27, 46, 0.16), 0 4px 10px -4px rgba(31, 27, 46, 0.06)',
+            boxShadow: '0 14px 34px -10px rgba(31, 29, 26, 0.16), 0 4px 10px -4px rgba(31, 29, 26, 0.06)',
             transformOrigin: 'top right',
             zIndex: 50,
           }}
@@ -245,7 +245,7 @@ export const ProfileButton = ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        boxShadow: '0 1px 4px rgba(31, 27, 46, 0.06)',
+        boxShadow: '0 1px 4px rgba(31, 29, 26, 0.06)',
       }}
     >
       {safeUrl ? (

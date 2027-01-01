@@ -13,7 +13,7 @@ async function postJson(path, body) {
   return json;
 }
 
-export async function askLunaChat({ messages, today, name, context, mode }) {
+export async function askBinarChat({ messages, today, name, context, mode }) {
   return postJson('/api/chat', {
     messages,
     today,

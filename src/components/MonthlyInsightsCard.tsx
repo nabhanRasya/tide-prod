@@ -564,7 +564,7 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                 }
                 size="sm"
                 fill={current ? C.card : C.berryHover}
-                color={current ? C.ink : '#FFFFFF'}
+                color={current ? C.ink : C.onBerry}
                 stroke={current ? C.line : C.berryHover}
                 disabled={loading}
                 onPress={generateInsight}
@@ -579,14 +579,14 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
           <div className="flex flex-col items-center gap-3 py-4 text-center">
             <BText size={16.5} color={C.soft} style={{maxWidth: 440, lineHeight: 1.5}}>
               Belum ada catatan haid atau jurnal harian untuk dianalisis. Catat hari pertama haid,
-              perasaan, atau keluhanmu agar Luna bisa merangkum pola bulanan yang personal.
+              perasaan, atau keluhanmu agar Binar bisa merangkum pola bulanan yang personal.
             </BText>
             <Button label="Mulai catat di Beranda" size="sm" fill={C.muted} onPress={onGoLog} />
           </div>
         ) : loading ? (
           <div className="space-y-3 py-2">
             <BText size={15.5} color={C.soft} style={{display: 'block'}}>
-              Luna sedang membaca pola siklus, suasana hati, dan keluhanmu…
+              Binar sedang membaca pola siklus, suasana hati, dan keluhanmu…
             </BText>
             <TextSkeleton lines={4} label="Menganalisis pola" />
           </div>

@@ -82,10 +82,9 @@ export function ProviderButton({
       }}
     >
       <Rough
-        fill={isApple ? '#2F2534' : C.card}
-        stroke={isApple ? '#2F2534' : C.stroke}
-        radius={999}
-        shadow={2}
+        fill={isApple ? '#302E29' : C.card}
+        stroke={isApple ? '#302E29' : C.line}
+        radius={16}
       />
       <span
         style={{
@@ -99,7 +98,7 @@ export function ProviderButton({
         }}
       >
         {isApple ? <AppleMark color="#FFFFFF" /> : <GoogleMark />}
-        <BText size={17} color={isApple ? '#FFFFFF' : C.ink}>
+        <BText size={15.5} weight={700} color={isApple ? '#FFFFFF' : C.ink}>
           {label || (isApple ? 'Masuk dengan Apple' : 'Masuk dengan Google')}
         </BText>
       </span>

@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {Sheet} from './Sheet';
 import {
   ChevronDown,
   Download,
@@ -125,89 +126,22 @@ export function InfoPageModal({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const pwa = usePWAInstall();
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const [open, setOpen] = useState(true);
 
   const meta = INFO_PAGE_META[page];
-  const Icon =
-    page === 'privacy'
-      ? ShieldCheck
-      : page === 'terms'
-        ? FileText
-        : page === 'medical'
-          ? HeartPulse
-          : page === 'help'
-            ? HelpCircle
-            : Info;
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={meta.label}
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-5"
-      style={{backgroundColor: 'rgba(24, 18, 36, 0.48)'}}
+    <Sheet
+      open={open}
+      onClose={() => setOpen(false)}
+      onExitComplete={onClose}
+      title={meta.label}
+      description={meta.updated ? `Diperbarui ${meta.updated}` : undefined}
     >
-      <FadeIn
-        y={16}
-        scale={0.98}
-        className="flex max-h-[88dvh] w-full max-w-[600px] flex-col overflow-hidden rounded-t-[26px] sm:rounded-[26px]"
-        style={{
-          backgroundColor: C.card,
-          border: `1px solid ${C.line}`,
-          boxShadow: '0 24px 60px -20px rgba(28, 24, 43, 0.35)',
-        }}
-      >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="flex max-h-[88dvh] flex-col overflow-hidden"
-        >
-          {/* Header */}
-          <div
-            className="flex items-center justify-between gap-3 px-5 py-4"
-            style={{borderBottom: `1px solid ${C.line}`}}
-          >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                style={{backgroundColor: C.muted}}
-              >
-                <Icon size={18} color={C.ink} />
-              </span>
-              <div className="min-w-0">
-                <BText title size={18} weight={800} style={{display: 'block'}}>
-                  {meta.label}
-                </BText>
-                {meta.updated && (
-                  <BText size={12} color={C.soft} style={{display: 'block'}}>
-                    Diperbarui {meta.updated}
-                  </BText>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              aria-label="Tutup halaman informasi"
-              onClick={onClose}
-              className="bk-press flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-none"
-              style={{backgroundColor: C.paper, color: C.ink}}
-            >
-              <X size={18} />
-            </button>
-          </div>
-
           {/* Section navigation tabs */}
           <div
             role="tablist"
             aria-label="Pilih dokumen informasi"
-            className="bk-scroll flex gap-1.5 overflow-x-auto px-5 py-2.5"
+            className="bk-scroll -mx-5 -mt-4 flex gap-1.5 overflow-x-auto px-5 py-2.5"
             style={{borderBottom: `1px solid ${C.line}`, backgroundColor: C.paper}}
           >
             {PAGE_ORDER.map((id) => {
@@ -225,7 +159,7 @@ export function InfoPageModal({
                     color: active ? C.berry : C.soft,
                     fontWeight: active ? 700 : 600,
                     fontSize: 13,
-                    boxShadow: active ? '0 1px 4px rgba(31, 27, 46, 0.08)' : 'none',
+                    boxShadow: active ? '0 1px 4px rgba(31, 29, 26, 0.08)' : 'none',
                   }}
                 >
                   {INFO_PAGE_META[id].shortLabel}
@@ -235,7 +169,7 @@ export function InfoPageModal({
           </div>
 
           {/* Scrollable content */}
-          <div className="bk-scroll flex-1 overflow-y-auto px-5 py-4 pb-6">
+          <div className="pt-4">
             {page === 'privacy' && (
               <div>
                 <BodyText>
@@ -249,9 +183,9 @@ export function InfoPageModal({
                 <BodyText>
                   Jika kamu memilih masuk dengan Google atau Apple, data profil dan catatan siklusmu dapat disinkronkan melalui layanan cloud agar aman saat berganti perangkat.
                 </BodyText>
-                <SectionHeading>3. Obrolan Luna AI</SectionHeading>
+                <SectionHeading>3. Obrolan Binar AI</SectionHeading>
                 <BodyText>
-                  Saat kamu mengirim pesan ke Luna, ringkasan konteks yang relevan diproses melalui rute server aman untuk memberikan tanggapan dan pencatatan otomatis. Tide tidak menjual data pribadimu untuk iklan.
+                  Saat kamu mengirim pesan ke Binar, ringkasan konteks yang relevan diproses melalui rute server aman untuk memberikan tanggapan dan pencatatan otomatis. Foto yang kamu lampirkan dikirim ke layanan AI untuk dibaca dan tidak disimpan di server Tide. Data kesehatan di Profil hanya disertakan bila kamu mengizinkannya. Tide tidak menjual data pribadimu untuk iklan.
                 </BodyText>
                 <SectionHeading>4. Kendali & Penghapusan Data</SectionHeading>
                 <BodyText>
@@ -447,8 +381,6 @@ export function InfoPageModal({
               </div>
             )}
           </div>
-        </div>
-      </FadeIn>
-    </div>
+    </Sheet>
   );
 }

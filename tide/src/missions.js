@@ -74,7 +74,7 @@ export function Missions({
               : item.actionTab === 'share_app'
                 ? 'Bagikan Tide'
                 : item.actionTab === 'Curhat'
-                  ? 'Sapa Luna'
+                  ? 'Sapa Binar'
                   : 'Mulai catat';
 
           return (

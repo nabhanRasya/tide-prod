@@ -10,7 +10,7 @@ import {
 } from '@expo-google-fonts/figtree';
 import { ActivityIndicator, AppState, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, View } from 'react-native';
 import { BG_EFFECTS, unlocked, unlockedBgEffects } from './src/achievements';
-import { askLunaChat } from './src/ai';
+import { askBinarChat } from './src/ai';
 import { EMPTY } from './src/backup';
 import { Community } from './src/community';
 import { Curhat } from './src/curhat';
@@ -398,7 +398,7 @@ export default function App() {
 
   const handleShareApp = useCallback(async () => {
     try {
-      const pitch = 'Coba Tide — tracker menstruasi pastel dengan jurnal harian & teman curhat Luna!';
+      const pitch = 'Coba Tide — tracker menstruasi pastel dengan jurnal harian & teman curhat Binar!';
       const msg = await shareText(WEB_URL ? `${pitch}\n${WEB_URL}` : pitch);
       markMilestone('didShareApp');
       if (msg) setNotice(msg);
@@ -471,7 +471,7 @@ export default function App() {
       const currentData = dataRef.current;
       const prof = profileRef.current;
       const activeUserName = currentData ? firstName(currentData) || prof.displayName : prof.displayName;
-      return askLunaChat({
+      return askBinarChat({
         messages: recent,
         today: activeToday,
         name: activeUserName,
@@ -580,7 +580,7 @@ export default function App() {
     } catch (err) {
       chatRef.current = history;
       setChat(history);
-      setChatError(err?.message || 'Gagal menghubungi Luna. Coba lagi sebentar.');
+      setChatError(err?.message || 'Gagal menghubungi Binar. Coba lagi sebentar.');
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -926,7 +926,7 @@ export default function App() {
           Beranda: { title: greeting, lines: 2, left: profileButton, right: rightActions },
           Komunitas: { title: 'Komunitas', subtitle: 'Cerita, tips & saling dukung', right: rightActions },
           Curhat: {
-            title: 'Luna',
+            title: 'Binar',
             subtitle: busy ? 'sedang mengetik…' : 'Curhat · Jurnal · Kontrol Tide',
             right: rightActions,
           },

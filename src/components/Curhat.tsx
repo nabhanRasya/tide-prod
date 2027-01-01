@@ -8,6 +8,7 @@ import {
   Droplets,
   Globe,
   HeartPulse,
+  ImagePlus,
   Info,
   Mic,
   MicOff,
@@ -18,6 +19,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import {compressChatImage} from '../lib/chatImage';
 import {cleanAssistantOutput} from '../lib/groqHelpers';
 import {Mascot} from './doodles';
 import {HorizontalScrollFade} from './magicui';
@@ -140,8 +142,8 @@ const Bubble = ({
       borderBottomRightRadius: mine ? 6 : 18,
       borderBottomLeftRadius: mine ? 18 : 6,
       boxShadow: mine
-        ? '0 2px 6px rgba(98, 71, 201, 0.22)'
-        : '0 1px 3px rgba(31, 27, 46, 0.05)',
+        ? '0 2px 6px rgba(31, 29, 26, 0.22)'
+        : '0 1px 3px rgba(31, 29, 26, 0.05)',
       maxWidth: '100%',
       wordBreak: 'break-word',
     }}
@@ -168,14 +170,17 @@ export function Curhat({
   messages: any[];
   busy: boolean;
   error: string;
-  onSend: (msg: string) => void;
+  onSend: (msg: string, image?: string) => void;
   onResetChat: () => void;
   onConfirmAction?: (actionId: string) => void;
   onCancelAction?: (actionId: string) => void;
 }) {
-  const assistantName = 'Luna';
-  const isDefaultLuna = true;
+  const assistantName = 'Binar';
+  const isDefaultBinar = true;
   const [text, setText] = useState('');
+  const [image, setImage] = useState('');
+  const [imageBusy, setImageBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [capsOpen, setCapsOpen] = useState(false);
@@ -198,7 +203,22 @@ export function Curhat({
     (m) => !m.hidden && (m.role === 'tool' || Boolean(m.content) || Boolean(m.pendingAction)),
   );
   const danger = messages.some((m) => m.role === 'user' && DANGER.test(m.content || ''));
-  const ready = !!text.trim() && !busy;
+  const ready = (!!text.trim() || !!image) && !busy && !imageBusy;
+
+  const pickImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImageBusy(true);
+    setVoiceHint('');
+    try {
+      setImage(await compressChatImage(file));
+    } catch (err: any) {
+      setVoiceHint(err?.message || 'Foto tidak bisa dibuka.');
+    } finally {
+      setImageBusy(false);
+    }
+  };
 
   useEffect(() => {
     endRef.current?.scrollIntoView({behavior: 'smooth'});
@@ -302,7 +322,9 @@ export function Curhat({
   };
 
   const send = (value = text) => {
-    if (value.trim() && !busy) {
+    // Foto hanya ikut dikirim dari kolom ketik, bukan dari tombol contoh.
+    const photo = value === text ? image : '';
+    if ((value.trim() || photo) && !busy && !imageBusy) {
       if (listening) {
         try {
           recognitionRef.current?.abort?.();
@@ -312,8 +334,9 @@ export function Curhat({
         setListening(false);
       }
       setVoiceHint('');
-      onSend(value.trim());
+      onSend(value.trim() || 'Tolong jelaskan foto ini.', photo || undefined);
       setText('');
+      if (photo) setImage('');
       if (textareaRef.current) {
         textareaRef.current.style.height = '22px';
       }
@@ -334,7 +357,7 @@ export function Curhat({
   return (
     <div className="mx-auto flex h-full min-h-0 w-full max-w-[820px] flex-1 flex-col md:px-4 md:py-3 lg:max-w-[860px] lg:px-6 lg:py-4">
       <div
-        className="flex min-h-0 flex-1 flex-col overflow-hidden bg-transparent md:rounded-[22px] md:border md:bg-[var(--c-card)] md:shadow-[0_10px_28px_-14px_rgba(31,27,46,0.14)] lg:rounded-[24px]"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden bg-transparent md:rounded-[22px] md:border md:bg-[var(--c-card)] md:shadow-[0_10px_28px_-14px_rgba(31, 29, 26,0.14)] lg:rounded-[24px]"
         style={{
           borderColor: C.line,
         }}
@@ -348,7 +371,6 @@ export function Curhat({
           }}
         >
           <div className="flex min-w-0 items-center gap-3">
-            {isDefaultLuna && <Mascot phase="empty" size={34} animate={false} />}
             <div className="flex min-w-0 items-baseline gap-2.5">
               <BText title size={18} weight={700} style={{display: 'block'}}>
                 {assistantName}
@@ -459,7 +481,7 @@ export function Curhat({
                         style={{
                           backgroundColor: C.card,
                           border: `1px solid ${C.line}`,
-                          boxShadow: '0 2px 6px rgba(31, 27, 46, 0.04)',
+                          boxShadow: '0 2px 6px rgba(31, 29, 26, 0.04)',
                           minHeight: 52,
                         }}
                       >
@@ -518,7 +540,7 @@ export function Curhat({
                             gap: 8,
                             padding: '7px 12px',
                             borderRadius: 13,
-                            backgroundColor: ok ? '#ECFBF3' : C.blush,
+                            backgroundColor: ok ? C.mint : C.blush,
                             border: `1px solid ${ok ? `color-mix(in srgb, ${C.leaf} 27%, transparent)` : `color-mix(in srgb, ${C.berry} 27%, transparent)`}`,
                           }}
                         >
@@ -571,6 +593,13 @@ export function Curhat({
                           minWidth: 0,
                         }}
                       >
+                        {!!m.image && (
+                          <img
+                            src={m.image}
+                            alt="Foto yang kamu kirim"
+                            style={{maxWidth: 220, maxHeight: 220, borderRadius: 16, objectFit: 'cover', border: `1px solid ${C.line}`}}
+                          />
+                        )}
                         {!!m.content && (
                           <Bubble mine={mine}>
                             <p
@@ -579,7 +608,7 @@ export function Curhat({
                                 fontSize: 14.5,
                                 lineHeight: 1.55,
                                 fontWeight: 500,
-                                color: mine ? '#FFFFFF' : C.ink,
+                                color: mine ? C.onBerry : C.ink,
                                 whiteSpace: 'pre-wrap',
                               }}
                             >
@@ -660,7 +689,7 @@ export function Curhat({
                                   style={{
                                     minHeight: 34,
                                     backgroundColor: C.berry,
-                                    color: '#FFFFFF',
+                                    color: C.onBerry,
                                     fontSize: 13,
                                     fontWeight: 700,
                                   }}
@@ -832,6 +861,26 @@ export function Curhat({
             </div>
           )}
 
+          {(image || imageBusy) && (
+            <div className="flex items-center gap-3 px-4 pt-2 sm:px-5">
+              {image ? (
+                <img src={image} alt="Pratinjau foto" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+              ) : (
+                <div className="h-14 w-14 shrink-0 animate-pulse rounded-xl" style={{backgroundColor: C.muted}} />
+              )}
+              <p className="m-0 min-w-0 flex-1 text-[12px] leading-[1.45]" style={{color: C.soft}}>
+                {imageBusy
+                  ? 'Menyiapkan foto…'
+                  : 'Foto dikirim ke layanan AI untuk dibaca. Hindari wajah, data identitas, dan foto area intim.'}
+              </p>
+              {image && (
+                <button type="button" aria-label="Hapus foto" onClick={() => setImage('')} className="bk-press flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-none" style={{backgroundColor: C.muted, color: C.ink}}>
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="px-3.5 py-2 sm:px-5">
             <div
               style={{
@@ -845,6 +894,18 @@ export function Curhat({
                 transition: 'border-color 160ms ease',
               }}
             >
+              <input ref={fileRef} type="file" accept="image/*" onChange={(e) => void pickImage(e)} style={{display: 'none'}} />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                aria-label="Lampirkan foto"
+                disabled={busy || imageBusy}
+                className="bk-press flex shrink-0 items-center justify-center rounded-full border-none"
+                style={{width: 34, height: 34, backgroundColor: C.muted, color: C.ink}}
+              >
+                <ImagePlus size={16} />
+              </button>
+
               <button
                 type="button"
                 onClick={toggleVoice}
@@ -856,7 +917,7 @@ export function Curhat({
                   width: 34,
                   height: 34,
                   backgroundColor: listening ? C.berry : C.muted,
-                  color: listening ? '#FFFFFF' : C.ink,
+                  color: listening ? C.onBerry : C.ink,
                 }}
               >
                 {listening ? <MicOff size={16} /> : <Mic size={16} />}
@@ -911,7 +972,7 @@ export function Curhat({
                   width: 34,
                   height: 34,
                   backgroundColor: ready ? C.berry : C.line,
-                  color: ready ? '#FFFFFF' : C.soft,
+                  color: ready ? C.onBerry : C.soft,
                   transition: 'background-color 160ms ease',
                 }}
               >
@@ -941,7 +1002,7 @@ export function Curhat({
           aria-label={`Kemampuan ${assistantName}`}
           onClick={() => setCapsOpen(false)}
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{backgroundColor: 'rgba(30, 18, 48, 0.36)', backdropFilter: 'blur(4px)'}}
+          style={{backgroundColor: 'rgba(31, 29, 26, 0.36)', backdropFilter: 'blur(4px)'}}
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -950,7 +1011,7 @@ export function Curhat({
               maxHeight: '86dvh',
               backgroundColor: C.card,
               border: `1px solid ${C.line}`,
-              boxShadow: '0 22px 54px -18px rgba(31, 27, 46, 0.32)',
+              boxShadow: '0 22px 54px -18px rgba(31, 29, 26, 0.32)',
             }}
           >
             <div className="mb-4 flex items-center justify-between gap-3">

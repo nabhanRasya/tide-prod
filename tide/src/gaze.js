@@ -1,4 +1,4 @@
-// Sumber sentuhan bersama supaya mata Luna bisa mengikuti jari di mana pun di layar.
+// Sumber sentuhan bersama supaya mata Binar bisa mengikuti jari di mana pun di layar.
 const listeners = new Set();
 
 export function onGaze(fn) {
