@@ -11,7 +11,7 @@ const LOOKS: Record<string, {name: string; colors: [string, string]; shape: keyo
   haid: {name: 'Binar', colors: ['#FF6B7A', '#FFB3A8'], shape: 'drop'},
   folikular: {name: 'Binar', colors: ['#32C48F', '#A8EBC9'], shape: 'round'},
   subur: {name: 'Binar', colors: ['#FFAE1F', '#FFDF7E'], shape: 'sun'},
-  luteal: {name: 'Binar', colors: ['#BDBAB4', '#E4E2DF'], shape: 'squircle'},
+  luteal: {name: 'Binar', colors: ['#6674D6', '#C2CAF8'], shape: 'squircle'},
   telat: {name: 'Binar', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob'},
   komunitas: {name: 'Sora', colors: ['#1EA896', '#9DE7D8'], shape: 'cloud'},
   misi: {name: 'Bintang', colors: ['#F58A2E', '#FFE08A'], shape: 'star'},
