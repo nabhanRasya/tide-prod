@@ -268,21 +268,6 @@ body:has(.tide-landing)::-webkit-scrollbar {
   background: url(./images/rumput.webp) center bottom / 100% auto no-repeat;
 }
 
-@media (min-width: 640px) and (max-width: 1024px) {
-  .hero-rumput {
-    height: clamp(22rem, 45vw, 30rem);
-    bottom: 0; /* Naikkan ke angka positif (misal: 2rem) jika ingin bukit lebih tinggi lagi */
-  }
-}
-
-@media (max-width: 639px) {
-  .hero-rumput {
-    bottom: 0;
-    height: 15rem; /* Atur langsung dalam rem/px agar pasti muncul */
-    background-position: 20% bottom; /* Geser fokus ke bukit kiri agar lebih tinggi */
-  }
-}
-
 /* Seksi & kartu */
 #tentang { padding-top: 7.5rem; padding-bottom: 7rem; background: #fff; }
 #lainnya { background: #fff; }

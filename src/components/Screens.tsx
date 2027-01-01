@@ -1076,7 +1076,7 @@ export const Calendar = React.memo(function Calendar({
                   borderRadius: 10,
                   border: 'none',
                   backgroundColor: active ? C.card : 'transparent',
-                  boxShadow: active ? '0 1px 4px rgba(31, 27, 46, 0.08)' : 'none',
+                  boxShadow: active ? '0 1px 4px rgba(31, 29, 26, 0.08)' : 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1276,7 +1276,7 @@ export const Calendar = React.memo(function Calendar({
                     <Button
                       label="Mulai haid"
                       fill={C.berry}
-                      color="#FFFFFF"
+                      color={C.onBerry}
                       size="sm"
                       onPress={() => onStart(picked)}
                     />

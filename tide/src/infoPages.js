@@ -159,9 +159,9 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                   <BodyText>
                     Jika kamu memilih masuk dengan Google atau Apple, data profil dan catatan siklusmu dapat disinkronkan melalui layanan cloud agar aman saat berganti perangkat.
                   </BodyText>
-                  <SectionTitle>3. Obrolan Luna AI</SectionTitle>
+                  <SectionTitle>3. Obrolan Binar AI</SectionTitle>
                   <BodyText>
-                    Saat kamu mengirim pesan ke Luna, ringkasan konteks yang relevan diproses melalui rute server aman untuk memberikan tanggapan dan pencatatan otomatis. Tide tidak menjual data pribadimu untuk iklan.
+                    Saat kamu mengirim pesan ke Binar, ringkasan konteks yang relevan diproses melalui rute server aman untuk memberikan tanggapan dan pencatatan otomatis. Tide tidak menjual data pribadimu untuk iklan.
                   </BodyText>
                   <SectionTitle>4. Kendali & Penghapusan Data</SectionTitle>
                   <BodyText>

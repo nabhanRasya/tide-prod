@@ -388,7 +388,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                 borderRadius: 9,
                 border: 'none',
                 backgroundColor: goal.accent,
-                color: '#FFFFFF',
+                color: C.onBerry,
                 fontSize: 12,
                 fontWeight: 700,
               }}
@@ -443,7 +443,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
       <div style={{display: 'flex', alignItems: 'center', gap: 8, marginTop: 14}}>
         <ShimmerButton
           fill={progress.completed ? C.mint : goal.accent}
-          color={progress.completed ? C.leaf : '#FFFFFF'}
+          color={progress.completed ? C.leaf : C.onBerry}
           stroke={progress.completed ? `color-mix(in srgb, ${C.leaf} 30%, transparent)` : goal.accent}
           minHeight={40}
           ariaLabel="Tambah 250 ml (1 gelas)"

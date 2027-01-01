@@ -264,7 +264,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
                           border: 'none',
                           borderRadius: 8,
                           background: C.berry,
-                          color: '#FFFFFF',
+                          color: C.onBerry,
                           padding: '3px 10px',
                           fontSize: 12,
                           fontWeight: 700,
@@ -364,7 +364,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
               borderRadius: 12,
               border: 'none',
               backgroundColor: C.berry,
-              color: '#FFFFFF',
+              color: C.onBerry,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -609,7 +609,7 @@ const PostCard = React.memo(function PostCard({
                           border: 'none',
                           borderRadius: 8,
                           background: C.berry,
-                          color: '#FFFFFF',
+                          color: C.onBerry,
                           padding: '3px 10px',
                           fontSize: 12,
                           fontWeight: 700,
@@ -1025,7 +1025,7 @@ const PostCard = React.memo(function PostCard({
                           borderRadius: 10,
                           border: `1px solid ${active ? C.berry : C.line}`,
                           backgroundColor: active ? C.berry : C.card,
-                          color: active ? '#FFFFFF' : C.ink,
+                          color: active ? C.onBerry : C.ink,
                           padding: '4px 12px',
                           fontSize: 12.5,
                           fontWeight: 600,
@@ -1061,7 +1061,7 @@ const PostCard = React.memo(function PostCard({
                     label={reporting ? 'Mengirim…' : 'Kirim'}
                     size="sm"
                     fill={C.berry}
-                    color="#FFFFFF"
+                    color={C.onBerry}
                     disabled={reporting}
                   />
                 </div>
@@ -1242,7 +1242,7 @@ const PostCard = React.memo(function PostCard({
                       borderRadius: 12,
                       border: 'none',
                       backgroundColor: C.violet,
-                      color: '#FFFFFF',
+                      color: C.onBerry,
                       padding: '8px 16px',
                       fontSize: 13,
                       fontWeight: 700,
@@ -1717,8 +1717,8 @@ export const Community = React.memo(function Community({
                           height: 28,
                           borderRadius: '50%',
                           border: 'none',
-                          backgroundColor: 'rgba(28, 24, 43, 0.78)',
-                          color: '#FFFFFF',
+                          backgroundColor: 'rgba(31, 29, 26, 0.78)',
+                          color: C.onBerry,
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -1843,7 +1843,7 @@ export const Community = React.memo(function Community({
                     type="submit"
                     label={posting ? 'Mengirim…' : user ? 'Kirim utas' : 'Masuk & kirim'}
                     fill={C.berry}
-                    color="#FFFFFF"
+                    color={C.onBerry}
                     stroke={C.berryHover}
                     size="sm"
                     disabled={posting || imageBusy || (!!user && !draft.trim())}
@@ -2081,7 +2081,7 @@ export const Community = React.memo(function Community({
             position: 'fixed',
             inset: 0,
             zIndex: 60,
-            backgroundColor: 'rgba(30, 18, 48, 0.56)',
+            backgroundColor: 'rgba(31, 29, 26, 0.56)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -2152,7 +2152,7 @@ export const Community = React.memo(function Community({
             position: 'fixed',
             inset: 0,
             zIndex: 60,
-            backgroundColor: 'rgba(30, 18, 48, 0.84)',
+            backgroundColor: 'rgba(31, 29, 26, 0.84)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -2173,7 +2173,7 @@ export const Community = React.memo(function Community({
               borderRadius: '50%',
               border: 'none',
               backgroundColor: 'rgba(255,255,255,0.2)',
-              color: '#FFFFFF',
+              color: C.onBerry,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

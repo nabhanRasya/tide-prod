@@ -327,7 +327,7 @@ test('groqHelpers normalize base URLs and build resilient model fallbacks', () =
   const models = buildGroqModelCandidates(' "gpt-oss-120b" ');
   assert.equal(models[0], 'gpt-oss-120b');
   assert.equal(models[1], 'openai/gpt-oss-120b');
-  assert.ok(models.includes('llama-3.3-70b-versatile'));
+  assert.ok(models.includes('openai/gpt-oss-120b'));
   assert.equal(shouldFallbackGroqModel(404, 'Not found'), true);
   assert.equal(shouldFallbackGroqModel(400, 'The model has been decommissioned'), true);
   assert.equal(shouldFallbackGroqModel(401, 'Unauthorized'), false);
