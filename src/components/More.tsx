@@ -92,7 +92,7 @@ function ResetButton({onReset, label = 'Hapus semua data'}: {onReset: () => void
     <div style={rowStyle}>
       <Button
         label={sure ? 'Ketuk lagi untuk menghapus semua' : label}
-        color={C.berry}
+        color={C.danger}
         fill={sure ? C.blush : C.card}
         size="sm"
         onPress={() => {
@@ -173,8 +173,8 @@ export function Lock({
           />
           {bad && (
             <div style={{display: 'flex', alignItems: 'center', gap: 6}}>
-              <Glyph name="alert" size={16} color={C.berry} />
-              <BText size={14} weight={600} color={C.berry}>PIN salah.</BText>
+              <Glyph name="alert" size={16} color={C.danger} />
+              <BText size={14} weight={600} color={C.danger}>PIN salah.</BText>
             </div>
           )}
           <BText size={14} color={C.soft}>

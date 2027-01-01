@@ -222,22 +222,34 @@ export const inputStyle: React.CSSProperties = {
   minHeight: 46,
   padding: '10px 14px',
   borderRadius: 14,
-  border: `1px solid ${C.line}`,
+  border: `1px solid ${C.stroke}`,
   backgroundColor: C.card,
   color: C.ink,
   fontSize: 16,
+  colorScheme: 'inherit',
 };
 
 export function PrimaryButton({
   children,
+  variant = 'primary',
   ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'primary' | 'tonal' | 'surface' | 'danger';
+}) {
+  const variantClass =
+    variant === 'tonal'
+      ? 'bk-btn-tonal border-none'
+      : variant === 'surface'
+        ? 'bk-btn-surface border'
+        : variant === 'danger'
+          ? 'bk-btn-danger border-none'
+          : 'bk-btn-primary border-none';
   return (
     <button
       type="button"
       {...props}
-      className={`bk-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border-none px-4 text-[14.5px] font-bold ${props.className || ''}`}
-      style={{backgroundColor: C.berry, color: C.onBerry, ...props.style}}
+      className={`bk-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-[14.5px] font-bold ${variantClass} ${props.className || ''}`}
+      style={props.style}
     >
       {children}
     </button>
@@ -265,11 +277,11 @@ export function Segmented<T extends string | number>({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.id)}
-            className="min-h-[38px] flex-1 rounded-xl border-none px-2 text-[13px] font-semibold"
+            className="min-h-[38px] flex-1 rounded-xl border-none px-2 text-[13px] font-semibold transition-colors duration-150"
             style={{
               backgroundColor: on ? C.card : 'transparent',
               color: on ? C.ink : C.soft,
-              boxShadow: on ? '0 1px 4px var(--c-drop-shadow)' : 'none',
+              boxShadow: on ? '0 2px 6px var(--c-drop-shadow)' : 'none',
             }}
           >
             {o.label}
@@ -299,8 +311,7 @@ export function NumberRow({
       aria-label={aria}
       disabled={disabled}
       onClick={() => onChange(next)}
-      className="bk-press flex h-9 w-9 items-center justify-center rounded-full text-[18px] leading-none"
-      style={{backgroundColor: 'transparent', border: `1px solid ${C.line}`, color: C.ink}}
+      className="bk-press bk-btn-tonal flex h-9 w-9 items-center justify-center rounded-full border-none text-[18px] font-bold leading-none"
     >
       {text}
     </button>

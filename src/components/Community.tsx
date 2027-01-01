@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {ArrowBigDown, ArrowBigUp, Check, ExternalLink, EyeOff, Flag, Globe, ImagePlus, MessageCircle, Search, Send, Share2, ShieldAlert, ShieldCheck, Trash2, X, ScanSearch, Hash} from 'lucide-react';
+import {ArrowBigDown, ArrowBigUp, Check, ChevronDown, ExternalLink, EyeOff, Flag, Globe, ImagePlus, MessageCircle, Search, Send, Share2, ShieldAlert, ShieldCheck, Trash2, X, ScanSearch, Hash} from 'lucide-react';
 import {
   askCommunityAI,
   castPostVote,
@@ -27,8 +27,11 @@ import {
   type VoteValue,
 } from '../lib/community';
 import type {User, UserProfile} from '../lib/firebase';
+import {cleanAssistantOutput} from '../lib/groqHelpers';
+import {getPhaseMood} from '../lib/phaseTheme';
 import {formatAuthError, ProviderButton} from './AuthButtons';
 import {Mascot} from './doodles';
+import {MarkdownText} from './MarkdownText';
 import {FadeIn, Pop} from './motion';
 import {CardSkeleton, RowSkeleton, TextSkeleton} from './skeleton';
 import {LiveSticker, WithSticker} from './stickers';
@@ -43,12 +46,12 @@ function verdictStyle(verdict?: string): {bg: string; ink: string; border: strin
     return {bg: C.mint, ink: C.leaf, border: `color-mix(in srgb, ${C.leaf} 35%, transparent)`};
   }
   if (v.includes('mitos') || v.includes('kurang tepat') || v.includes('keliru')) {
-    return {bg: C.blush, ink: C.berry, border: `color-mix(in srgb, ${C.berry} 35%, transparent)`};
+    return {bg: C.blush, ink: C.danger, border: `color-mix(in srgb, ${C.danger} 28%, transparent)`};
   }
   if (v.includes('konteks')) {
     return {bg: C.sun, ink: C.amberInk, border: `color-mix(in srgb, ${C.amberInk} 27%, transparent)`};
   }
-  return {bg: C.line, ink: C.violet, border: `color-mix(in srgb, ${C.violet} 27%, transparent)`};
+  return {bg: C.muted, ink: C.ink, border: C.line};
 }
 
 const Avatar = React.memo(function Avatar({
@@ -67,7 +70,7 @@ const Avatar = React.memo(function Avatar({
   const safeUrl = anonymous ? '' : sanitizeAvatarUrl(photoURL);
   const initial = anonymous ? '?' : (name.trim() || 'T').slice(0, 1).toUpperCase();
   const bg = C.muted;
-  const fg = anonymous ? C.violet : C.ink;
+  const fg = anonymous ? C.soft : C.ink;
 
   return (
     <WithSticker id={anonymous ? undefined : sticker} size={Math.round(size * 0.55)}>
@@ -199,7 +202,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
     >
       {loading && <RowSkeleton count={Math.min(3, Math.max(1, post.replyCount))} label="Memuat balasan" />}
       {error && (
-        <BText size={14} color={C.berry}>
+        <BText size={13.5} color={C.danger}>
           {error}
         </BText>
       )}
@@ -386,13 +389,13 @@ const ThreadReplies = React.memo(function ThreadReplies({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                background: anon ? C.line : 'transparent',
-                border: `1px solid ${anon ? C.violet : C.line}`,
+                background: anon ? C.muted : 'transparent',
+                border: `1px solid ${anon ? C.ink : C.line}`,
                 borderRadius: 10,
                 padding: '4px 10px',
-                fontSize: 12.5,
+                fontSize: 12,
                 fontWeight: 600,
-                color: anon ? C.violet : C.soft,
+                color: anon ? C.ink : C.soft,
               }}
             >
               <EyeOff size={13} />
@@ -547,8 +550,8 @@ const PostCard = React.memo(function PostCard({
                   minHeight: expanded || showAI ? 18 : 10,
                   marginTop: 8,
                   borderRadius: 99,
-                  backgroundColor: expanded || showAI ? C.violet : C.line,
-                  opacity: expanded || showAI ? 0.45 : 0.85,
+                  backgroundColor: expanded || showAI ? C.stroke : C.line,
+                  opacity: expanded || showAI ? 0.9 : 0.7,
                 }}
               />
             )}
@@ -573,9 +576,9 @@ const PostCard = React.memo(function PostCard({
                 {post.anonymous && (
                   <span
                     style={{
-                      color: C.violet,
+                      color: C.soft,
                       fontSize: 12,
-                      fontWeight: 600,
+                      fontWeight: 500,
                     }}
                   >
                     · Anonim
@@ -589,8 +592,8 @@ const PostCard = React.memo(function PostCard({
               <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
                 <span
                   style={{
-                    color: topicMeta.ink,
-                    fontSize: 12.5,
+                    color: C.soft,
+                    fontSize: 12,
                     fontWeight: 600,
                   }}
                 >
@@ -608,11 +611,11 @@ const PostCard = React.memo(function PostCard({
                           minHeight: 28,
                           border: 'none',
                           borderRadius: 8,
-                          background: C.berry,
-                          color: C.onBerry,
+                          background: C.ink,
+                          color: C.paper,
                           padding: '3px 10px',
                           fontSize: 12,
-                          fontWeight: 700,
+                          fontWeight: 600,
                         }}
                       >
                         Hapus
@@ -813,7 +816,7 @@ const PostCard = React.memo(function PostCard({
                     size={12.5}
                     tabular
                     weight={700}
-                    color={netScore > 0 ? C.leaf : netScore < 0 ? C.berry : C.soft}
+                    color={netScore > 0 ? C.leaf : netScore < 0 ? C.danger : C.soft}
                     style={{padding: '0 4px'}}
                   >
                     {netScore > 0 ? `+${netScore}` : netScore}
@@ -837,17 +840,17 @@ const PostCard = React.memo(function PostCard({
                       border: 'none',
                       background: 'transparent',
                       padding: '4px 6px',
-                      color: userVote === -1 ? C.berry : C.soft,
+                      color: userVote === -1 ? C.ink : C.soft,
                     }}
                   >
                     <ArrowBigDown
-                      size={17}
-                      fill={userVote === -1 ? C.berry : 'none'}
-                      color={userVote === -1 ? C.berry : C.soft}
+                      size={16}
+                      fill={userVote === -1 ? C.ink : 'none'}
+                      color={userVote === -1 ? C.ink : C.soft}
                       strokeWidth={2.2}
                     />
                     {post.downCount > 0 && (
-                      <BText size={13} tabular color={userVote === -1 ? C.berry : C.soft}>
+                      <BText size={12.5} tabular color={userVote === -1 ? C.ink : C.soft}>
                         {post.downCount}
                       </BText>
                     )}
@@ -862,24 +865,24 @@ const PostCard = React.memo(function PostCard({
                   onClick={() => onToggleReplies(post.id)}
                   className="bk-press"
                   style={{
-                    minHeight: 36,
+                    minHeight: 32,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 6,
-                    background: expanded ? C.line : 'transparent',
-                    border: expanded ? `1px solid color-mix(in srgb, ${C.violet} 27%, transparent)` : '1px solid transparent',
-                    borderRadius: 12,
-                    padding: '4px 10px',
-                    color: expanded ? C.violet : C.soft,
+                    gap: 5,
+                    background: expanded ? C.muted : 'transparent',
+                    border: expanded ? `1px solid ${C.stroke}` : '1px solid transparent',
+                    borderRadius: 10,
+                    padding: '3px 9px',
+                    color: expanded ? C.ink : C.soft,
                   }}
                 >
                   <MessageCircle
-                    size={16}
-                    fill={expanded ? C.line : 'none'}
-                    color={expanded ? C.violet : C.soft}
-                    strokeWidth={2.2}
+                    size={15}
+                    fill={expanded ? C.muted : 'none'}
+                    color={expanded ? C.ink : C.soft}
+                    strokeWidth={2.1}
                   />
-                  <BText size={13.5} tabular weight={600} color={expanded ? C.violet : C.soft}>
+                  <BText size={13} tabular weight={600} color={expanded ? C.ink : C.soft}>
                     {post.replyCount}
                   </BText>
                 </button>
@@ -898,19 +901,19 @@ const PostCard = React.memo(function PostCard({
                   }}
                   className="bk-press"
                   style={{
-                    minHeight: 36,
+                    minHeight: 34,
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 6,
-                    borderRadius: 12,
-                    border: `1px solid ${showAI || aiResult ? C.violet : C.line}`,
-                    backgroundColor: showAI || aiResult ? C.line : C.muted,
-                    padding: '4px 12px',
-                    color: showAI || aiResult ? C.violet : C.ink,
+                    borderRadius: 10,
+                    border: `1px solid ${showAI || aiResult ? C.ink : C.line}`,
+                    backgroundColor: showAI || aiResult ? C.muted : 'transparent',
+                    padding: '4px 11px',
+                    color: C.ink,
                   }}
                 >
-                  <ScanSearch size={14} color={showAI || aiResult ? C.violet : C.soft} />
-                  <BText size={13} weight={700} color={showAI || aiResult ? C.violet : C.ink}>
+                  <ScanSearch size={14} color={showAI || aiResult ? C.ink : C.soft} />
+                  <BText size={12.5} weight={600} color={C.ink}>
                     Cek AI
                   </BText>
                 </button>
@@ -965,16 +968,16 @@ const PostCard = React.memo(function PostCard({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 5,
-                      background: reported || showReport ? C.blush : 'transparent',
-                      border: reported || showReport ? `1px solid color-mix(in srgb, ${C.berry} 27%, transparent)` : '1px solid transparent',
+                      background: reported || showReport ? C.muted : 'transparent',
+                      border: reported || showReport ? `1px solid ${C.line}` : '1px solid transparent',
                       borderRadius: 10,
                       padding: '4px 8px',
-                      color: reported || showReport ? C.berry : C.soft,
+                      color: reported || showReport ? C.ink : C.soft,
                     }}
                   >
-                    <Flag size={14} color={reported || showReport ? C.berry : C.soft} />
+                    <Flag size={14} color={reported || showReport ? C.ink : C.soft} />
                     {reported && (
-                      <BText size={12.5} weight={600} color={C.berry}>
+                      <BText size={12} weight={600} color={C.ink}>
                         Dilaporkan
                       </BText>
                     )}
@@ -991,22 +994,22 @@ const PostCard = React.memo(function PostCard({
                   marginTop: 12,
                   padding: '12px 14px',
                   borderRadius: 14,
-                  backgroundColor: C.blush,
-                  border: `1px solid color-mix(in srgb, ${C.berry} 20%, transparent)`,
+                  backgroundColor: C.muted,
+                  border: `1px solid ${C.line}`,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 10,
                 }}
               >
                 <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-                  <BText size={14} weight={700} color={C.berry}>
+                  <BText size={13.5} weight={700} color={C.ink}>
                     Laporkan utas ini
                   </BText>
                   <button
                     type="button"
                     aria-label="Tutup form laporan"
                     onClick={() => setShowReport(false)}
-                    style={{border: 'none', background: 'transparent', padding: 4, color: C.berry}}
+                    style={{border: 'none', background: 'transparent', padding: 4, color: C.soft}}
                   >
                     <X size={16} />
                   </button>
@@ -1021,13 +1024,13 @@ const PostCard = React.memo(function PostCard({
                         onClick={() => setReportReason(r.id)}
                         className="bk-press"
                         style={{
-                          minHeight: 34,
-                          borderRadius: 10,
-                          border: `1px solid ${active ? C.berry : C.line}`,
-                          backgroundColor: active ? C.berry : C.card,
-                          color: active ? C.onBerry : C.ink,
-                          padding: '4px 12px',
-                          fontSize: 12.5,
+                          minHeight: 30,
+                          borderRadius: 9,
+                          border: `1px solid ${active ? C.ink : C.line}`,
+                          backgroundColor: active ? C.ink : C.card,
+                          color: active ? C.paper : C.ink,
+                          padding: '3px 10px',
+                          fontSize: 12,
                           fontWeight: 600,
                         }}
                       >
@@ -1060,8 +1063,8 @@ const PostCard = React.memo(function PostCard({
                     type="submit"
                     label={reporting ? 'Mengirim…' : 'Kirim'}
                     size="sm"
-                    fill={C.berry}
-                    color={C.onBerry}
+                    fill={C.ink}
+                    color={C.paper}
                     disabled={reporting}
                   />
                 </div>
@@ -1072,11 +1075,11 @@ const PostCard = React.memo(function PostCard({
             {showAI && (
               <div
                 style={{
-                  marginTop: 12,
-                  padding: '14px 16px',
-                  borderRadius: 16,
+                  marginTop: 10,
+                  padding: '12px 14px',
+                  borderRadius: 14,
                   backgroundColor: C.muted,
-                  border: `1px solid color-mix(in srgb, ${C.violet} 20%, transparent)`,
+                  border: `1px solid ${C.line}`,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 10,
@@ -1092,8 +1095,8 @@ const PostCard = React.memo(function PostCard({
                   }}
                 >
                   <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
-                    <Globe size={16} color={C.violet} />
-                    <BText size={14.5} weight={700} color={C.violet}>
+                    <Globe size={15} color={C.soft} />
+                    <BText size={13.5} weight={700} color={C.ink}>
                       Asisten Fakta Tide · Pencarian Web
                     </BText>
                   </div>
@@ -1104,14 +1107,14 @@ const PostCard = React.memo(function PostCard({
                       onClick={() => void runAI('fact_check')}
                       className="bk-press"
                       style={{
-                        minHeight: 34,
-                        borderRadius: 10,
-                        border: `1px solid color-mix(in srgb, ${C.violet} 27%, transparent)`,
-                        backgroundColor: C.line,
-                        color: C.violet,
-                        padding: '4px 12px',
-                        fontSize: 12.5,
-                        fontWeight: 700,
+                        minHeight: 32,
+                        borderRadius: 9,
+                        border: `1px solid ${C.line}`,
+                        backgroundColor: C.card,
+                        color: C.ink,
+                        padding: '4px 11px',
+                        fontSize: 12,
+                        fontWeight: 600,
                       }}
                     >
                       Cek kebenaran
@@ -1130,7 +1133,7 @@ const PostCard = React.memo(function PostCard({
                 {aiLoading ? (
                   <TextSkeleton label="Menelusuri sumber web & membaca utas" />
                 ) : aiError ? (
-                  <BText size={14} color={C.berry}>
+                  <BText size={13.5} color={C.danger}>
                     {aiError}
                   </BText>
                 ) : aiResult ? (
@@ -1153,17 +1156,13 @@ const PostCard = React.memo(function PostCard({
                         </span>
                       </div>
                     )}
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: 14,
-                        lineHeight: 1.5,
-                        color: C.ink,
-                        whiteSpace: 'pre-wrap',
-                      }}
-                    >
-                      {aiResult.answer}
-                    </p>
+                    <MarkdownText
+                      text={cleanAssistantOutput(aiResult.answer) || aiResult.answer}
+                      color={C.ink}
+                      fontSize={14}
+                      lineHeight={1.55}
+                      compact
+                    />
                     {aiResult.sources.length > 0 && (
                       <div style={{display: 'flex', flexWrap: 'wrap', gap: 6, paddingTop: 2}}>
                         {aiResult.sources.map((src) => (
@@ -1173,7 +1172,7 @@ const PostCard = React.memo(function PostCard({
                             target="_blank"
                             rel="noopener noreferrer"
                             style={{
-                              minHeight: 30,
+                              minHeight: 28,
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: 5,
@@ -1181,10 +1180,10 @@ const PostCard = React.memo(function PostCard({
                               borderRadius: 8,
                               backgroundColor: C.card,
                               border: `1px solid ${C.line}`,
-                              padding: '4px 10px',
-                              fontSize: 12,
+                              padding: '3px 9px',
+                              fontSize: 11.5,
                               fontWeight: 600,
-                              color: C.violet,
+                              color: C.ink,
                               textDecoration: 'none',
                             }}
                           >
@@ -1276,6 +1275,7 @@ export const Community = React.memo(function Community({
   user,
   profile,
   displayName,
+  phase = 'empty',
   onGoogleSignIn,
   onAppleSignIn,
   onPostCreated,
@@ -1284,11 +1284,15 @@ export const Community = React.memo(function Community({
   user: User | null;
   profile: UserProfile;
   displayName: string;
+  phase?: string;
   onGoogleSignIn: () => Promise<void>;
   onAppleSignIn: () => Promise<void>;
   onPostCreated?: () => void;
   onAiUsed?: () => void;
 }) {
+  const phaseMood = useMemo(() => getPhaseMood(phase), [phase]);
+  const [factOpen, setFactOpen] = useState(false);
+  const [safetyOpen, setSafetyOpen] = useState(false);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -1619,31 +1623,41 @@ export const Community = React.memo(function Community({
 
   return (
     <div className="space-y-4 lg:space-y-6">
-      {/* Enhanced Desktop & Tablet Header Banner */}
-      <div className="hidden items-end justify-between gap-4 md:flex lg:gap-6">
-        <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
-          <Mascot phase="komunitas" size={42} animate={false} />
-          <div>
-            <BText title size={24} weight={700} className="text-[22px] lg:text-[28px]" style={{display: 'block'}}>
-              Komunitas Tide
-            </BText>
-            <BText size={13.5} color={C.soft} className="text-[13px] lg:text-[14.5px]">
-              Berbagi cerita, foto, diskusi hangat, dan verifikasi fakta bareng AI.
-            </BText>
-          </div>
-        </div>
-        <div className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-semibold lg:gap-2 lg:text-[13.5px]" style={{color: C.leaf}}>
-          <ShieldCheck size={15} color={C.leaf} />
-          <span>{posts.length} utas · Mode anonim tersedia</span>
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12 lg:gap-6">
         {/* Main Threads Feed Column */}
         <div className="flex flex-col gap-4 md:col-span-8">
-          {/* Threads-style Composer */}
-          <Sketch pad={18} lift={1}>
-            <form onSubmit={(e) => void handlePublish(e)} className="space-y-3">
+          {/* Threads-style Composer with subtle phase-reactive glow & shimmer */}
+          <div style={{position: 'relative'}}>
+            <div
+              aria-hidden="true"
+              className={`mu-hero-glow ${phaseMood.glowClass}`}
+              style={{
+                inset: '-16px -10px',
+                opacity: 0.42,
+                filter: 'blur(20px)',
+              }}
+            />
+            <div
+              style={{
+                position: 'relative',
+                borderRadius: 22,
+                overflow: 'hidden',
+                background: `linear-gradient(155deg, color-mix(in srgb, ${phaseMood.wash} 46%, ${C.card}) 0%, ${C.card} 62%)`,
+                border: `1px solid color-mix(in srgb, ${phaseMood.accent} 24%, var(--c-line))`,
+                boxShadow: `0 10px 26px -18px color-mix(in srgb, ${phaseMood.accent} 42%, rgba(31, 29, 26, 0.22))`,
+                padding: 18,
+              }}
+            >
+              <div
+                aria-hidden="true"
+                className="mu-hero-shimmer"
+                style={{
+                  '--mu-shimmer-accent': phaseMood.accent,
+                  opacity: 0.55,
+                } as React.CSSProperties}
+              />
+              <div style={{position: 'relative', zIndex: 1}}>
+                <form onSubmit={(e) => void handlePublish(e)} className="space-y-3">
               <div style={{display: 'flex', gap: 12, alignItems: 'flex-start'}}>
                 <Avatar
                   name={authorLabel}
@@ -1670,7 +1684,7 @@ export const Community = React.memo(function Community({
                     style={{
                       width: '100%',
                       minHeight: 68,
-                      resize: 'vertical',
+                      resize: 'none',
                       border: 'none',
                       outline: 'none',
                       backgroundColor: 'transparent',
@@ -1742,14 +1756,14 @@ export const Community = React.memo(function Community({
                       onClick={() => setComposerTopic(t.id)}
                       className="bk-press"
                       style={{
-                        minHeight: 32,
-                        borderRadius: 10,
-                        border: active ? `1px solid ${t.ink}` : `1px solid ${C.line}`,
-                        backgroundColor: active ? t.tint : C.muted,
-                        color: active ? t.ink : C.soft,
-                        padding: '4px 10px',
+                        minHeight: 30,
+                        borderRadius: 9,
+                        border: active ? `1px solid ${C.ink}` : `1px solid ${C.line}`,
+                        backgroundColor: active ? C.ink : C.paper,
+                        color: active ? C.paper : C.soft,
+                        padding: '3px 10px',
                         fontSize: 12,
-                        fontWeight: 600,
+                        fontWeight: active ? 600 : 500,
                       }}
                     >
                       #{t.label}
@@ -1813,16 +1827,16 @@ export const Community = React.memo(function Community({
                     onClick={() => setAnonymous((v) => !v)}
                     className="bk-press"
                     style={{
-                      minHeight: 36,
+                      minHeight: 34,
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 6,
                       borderRadius: 10,
-                      border: `1px solid ${anonymous ? C.violet : C.line}`,
-                      backgroundColor: anonymous ? C.line : C.muted,
-                      color: anonymous ? C.violet : C.soft,
-                      padding: '6px 12px',
-                      fontSize: 12.5,
+                      border: `1px solid ${anonymous ? C.ink : C.line}`,
+                      backgroundColor: anonymous ? C.muted : C.paper,
+                      color: anonymous ? C.ink : C.soft,
+                      padding: '5px 11px',
+                      fontSize: 12,
                       fontWeight: 600,
                     }}
                   >
@@ -1833,25 +1847,27 @@ export const Community = React.memo(function Community({
 
                 <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
                   <BText
-                    size={12.5}
+                    size={12}
                     tabular
-                    color={draft.length > MAX_POST_LEN - 40 ? C.berry : C.soft}
+                    color={draft.length > MAX_POST_LEN - 40 ? C.danger : C.soft}
                   >
                     {draft.length}/{MAX_POST_LEN}
                   </BText>
                   <Button
                     type="submit"
                     label={posting ? 'Mengirim…' : user ? 'Kirim utas' : 'Masuk & kirim'}
-                    fill={C.berry}
-                    color={C.onBerry}
-                    stroke={C.berryHover}
+                    fill={C.ink}
+                    color={C.paper}
+                    stroke={C.ink}
                     size="sm"
                     disabled={posting || imageBusy || (!!user && !draft.trim())}
                   />
                 </div>
               </div>
-            </form>
-          </Sketch>
+                </form>
+              </div>
+            </div>
+          </div>
 
           {/* Sort Tabs + Search + Topic Chips */}
           <div className="space-y-3">
@@ -1900,10 +1916,11 @@ export const Community = React.memo(function Community({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               <Chip
                 label="Semua"
                 on={topicFilter === 'semua'}
+                fill={C.muted}
                 onPress={() => setTopicFilter('semua')}
               />
               {COMMUNITY_TOPICS.map((t) => (
@@ -1911,7 +1928,7 @@ export const Community = React.memo(function Community({
                   key={t.id}
                   label={t.label}
                   on={topicFilter === t.id}
-                  fill={t.tint}
+                  fill={C.muted}
                   onPress={() => setTopicFilter(t.id)}
                 />
               ))}
@@ -1972,13 +1989,18 @@ export const Community = React.memo(function Community({
         {/* Desktop companion rail */}
         <aside className="hidden flex-col gap-4 md:col-span-4 md:flex">
           <Sketch pad={18} lift={1}>
-            <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12}}>
-              <Hash size={17} color={C.berry} />
-              <BText title size={18} weight={700}>
-                Topik hangat
+            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
+                <Hash size={16} color={C.soft} />
+                <BText title size={17} weight={700}>
+                  Topik hangat
+                </BText>
+              </div>
+              <BText size={11.5} color={C.soft} tabular>
+                {posts.length} utas
               </BText>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               {COMMUNITY_TOPICS.map((t) => {
                 const count = topicCounts[t.id] || 0;
                 const active = topicFilter === t.id;
@@ -1993,18 +2015,18 @@ export const Community = React.memo(function Community({
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       width: '100%',
-                      minHeight: 40,
-                      padding: '8px 12px',
-                      borderRadius: 12,
-                      border: `1px solid ${active ? t.ink : C.line}`,
-                      backgroundColor: active ? t.tint : C.muted,
+                      minHeight: 38,
+                      padding: '7px 11px',
+                      borderRadius: 11,
+                      border: `1px solid ${active ? C.ink : 'transparent'}`,
+                      backgroundColor: active ? C.muted : 'transparent',
                       textAlign: 'left',
                     }}
                   >
-                    <BText size={14.5} weight={600} color={active ? t.ink : C.ink}>
+                    <BText size={13.5} weight={active ? 700 : 500} color={C.ink}>
                       #{t.label}
                     </BText>
-                    <BText size={12.5} tabular color={C.soft}>
+                    <BText size={12} tabular color={C.soft}>
                       {count} utas
                     </BText>
                   </button>
@@ -2013,57 +2035,111 @@ export const Community = React.memo(function Community({
             </div>
           </Sketch>
 
-          <Sketch fill={C.card} pad={18} lift={1}>
-            <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6}}>
-              <Globe size={17} color={C.ink} />
-              <BText title size={18} weight={700} color={C.ink}>
-                Cek Fakta & Tanya AI
-              </BText>
-            </div>
-            <BText size={14} color={C.soft} style={{display: 'block', lineHeight: 1.5}}>
-              Ketuk tombol <strong style={{color: C.ink}}>Cek AI</strong> di utas mana saja untuk memeriksa kebenaran info
-              lewat pencarian web terkini atau bertanya soal isi & gambar utas.
-            </BText>
+          <Sketch fill={C.card} pad={0} lift={1}>
+            <button
+              type="button"
+              aria-expanded={factOpen}
+              onClick={() => setFactOpen((v) => !v)}
+              className="bk-press flex w-full items-center justify-between gap-3 border-none bg-transparent px-4 py-3.5 text-left"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Globe size={16} color={C.soft} style={{flexShrink: 0}} />
+                <div className="min-w-0">
+                  <BText title size={15.5} weight={700} color={C.ink} style={{display: 'block'}}>
+                    Cek Fakta & Tanya AI
+                  </BText>
+                  {!factOpen && (
+                    <BText size={12} color={C.soft} style={{display: 'block', marginTop: 1}}>
+                      Verifikasi info utas lewat web terkini
+                    </BText>
+                  )}
+                </div>
+              </div>
+              <ChevronDown
+                size={16}
+                color={C.soft}
+                style={{
+                  flexShrink: 0,
+                  transform: factOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 180ms ease',
+                }}
+              />
+            </button>
+            {factOpen && (
+              <div className="border-t px-4 pt-3 pb-4" style={{borderColor: C.line}}>
+                <BText size={13.5} color={C.soft} style={{display: 'block', lineHeight: 1.55}}>
+                  Ketuk tombol <strong style={{color: C.ink}}>Cek AI</strong> di utas mana saja untuk memeriksa kebenaran info
+                  lewat pencarian web terkini atau bertanya soal isi & gambar utas.
+                </BText>
+              </div>
+            )}
           </Sketch>
 
-          <Sketch fill={C.card} pad={18} lift={1}>
-            <div style={{display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8}}>
-              <ShieldCheck size={17} color={C.ink} />
-              <BText title size={18} weight={700} color={C.ink}>
-                Ruang aman Tide
-              </BText>
-            </div>
-            <ul
-              style={{
-                margin: 0,
-                paddingLeft: 18,
-                fontSize: 13.5,
-                lineHeight: 1.5,
-                color: C.soft,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 6,
-              }}
+          <Sketch fill={C.card} pad={0} lift={1}>
+            <button
+              type="button"
+              aria-expanded={safetyOpen}
+              onClick={() => setSafetyOpen((v) => !v)}
+              className="bk-press flex w-full items-center justify-between gap-3 border-none bg-transparent px-4 py-3.5 text-left"
             >
-              <li>Saling menghargai & gunakan bahasa yang hangat.</li>
-              <li>Aktifkan mode anonim kapan saja bila lebih nyaman.</li>
-              <li>Laporkan utas keliru atau tidak pantas dengan ikon bendera.</li>
-            </ul>
-            {profile.favoriteSticker && (
-              <div
+              <div className="flex min-w-0 items-center gap-2.5">
+                <ShieldCheck size={16} color={C.soft} style={{flexShrink: 0}} />
+                <div className="min-w-0">
+                  <BText title size={15.5} weight={700} color={C.ink} style={{display: 'block'}}>
+                    Ruang aman Tide
+                  </BText>
+                  {!safetyOpen && (
+                    <BText size={12} color={C.soft} style={{display: 'block', marginTop: 1}}>
+                      Panduan singkat & mode anonim
+                    </BText>
+                  )}
+                </div>
+              </div>
+              <ChevronDown
+                size={16}
+                color={C.soft}
                 style={{
-                  marginTop: 10,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  paddingTop: 10,
-                  borderTop: `1px solid ${C.line}`,
+                  flexShrink: 0,
+                  transform: safetyOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 180ms ease',
                 }}
-              >
-                <LiveSticker id={profile.favoriteSticker} size={26} />
-                <BText size={13} color={C.soft}>
-                  Lencana stiker favoritmu tampil saat tidak anonim.
-                </BText>
+              />
+            </button>
+            {safetyOpen && (
+              <div className="border-t px-4 pt-3 pb-4" style={{borderColor: C.line}}>
+                <ul
+                  style={{
+                    margin: 0,
+                    paddingLeft: 18,
+                    fontSize: 13.5,
+                    lineHeight: 1.55,
+                    color: C.soft,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 6,
+                  }}
+                >
+                  <li>Saling menghargai & gunakan bahasa yang hangat.</li>
+                  <li>Aktifkan mode anonim kapan saja bila lebih nyaman.</li>
+                  <li>Laporkan utas keliru atau tidak pantas dengan ikon bendera.</li>
+                </ul>
+                {profile.favoriteSticker && (
+                  <div
+                    style={{
+                      marginTop: 10,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      paddingTop: 10,
+                      borderTop: `1px solid ${C.line}`,
+                    }}
+                  >
+                    <LiveSticker id={profile.favoriteSticker} size={24} />
+                    <BText size={12.5} color={C.soft}>
+                      Lencana stiker favoritmu tampil saat tidak anonim.
+                    </BText>
+                  </div>
+                )}
               </div>
             )}
           </Sketch>
@@ -2131,7 +2207,7 @@ export const Community = React.memo(function Community({
                   />
                 </div>
                 {authMsg && (
-                  <BText size={14} color={C.berry} style={{display: 'block', marginTop: 8}}>
+                  <BText size={13.5} color={C.danger} style={{display: 'block', marginTop: 8}}>
                     {authMsg}
                   </BText>
                 )}

@@ -705,9 +705,44 @@ export default function App() {
     return (
       <KeyboardProvider>
         <Onboarding
-          key={activeThemeKey}
+          initialName={activeName}
+          initialGoal={data.settings?.setupDone ? data.settings?.cycleGoal || profile.cycleGoal : undefined}
+          initialCycle={data.settings?.cycle || 28}
+          initialPeriod={data.settings?.period || 5}
           initialMode={data.settings?.colorMode || 'light'}
           onThemeChange={(patch) => save({ ...data, settings: { ...data.settings, ...patch } })}
+          onCompleteSetup={(opts) => {
+            const trimmedName = (opts.name || '').trim();
+            const settings = {
+              ...data.settings,
+              ...(trimmedName ? { name: trimmedName } : {}),
+              ...(opts.cycleGoal ? { cycleGoal: opts.cycleGoal } : {}),
+              cycle: opts.cycle,
+              period: opts.period,
+              colorMode: opts.colorMode,
+              setupDone: true,
+            };
+            if (trimmedName || opts.cycleGoal) {
+              const patch = {
+                ...(trimmedName ? { displayName: trimmedName } : {}),
+                ...(opts.cycleGoal ? { cycleGoal: opts.cycleGoal } : {}),
+              };
+              const nextProf = { ...profile, ...patch };
+              setProfile(nextProf);
+              void writeLocalProfile(nextProf);
+              if (user?.uid) {
+                void handleSaveProfile(patch).catch(() => {});
+              }
+            }
+            const added = opts.lastStart ? addStart(data.periods || [], opts.lastStart, today, settings) : null;
+            setOnboardingDone(true);
+            void AsyncStorage.setItem(ONBOARDING_KEY, '1').catch(() => {});
+            save({ ...data, example: false, settings, periods: added && !added.error ? added.periods : data.periods });
+          }}
+          onSignIn={() => {
+            setOnboardingDone(true);
+            void AsyncStorage.setItem(ONBOARDING_KEY, '1').catch(() => {});
+          }}
           onDone={() => {
             setOnboardingDone(true);
             void AsyncStorage.setItem(ONBOARDING_KEY, '1').catch(() => {});
@@ -747,7 +782,6 @@ export default function App() {
   if (!data.settings?.setupDone && !data.example && (data.periods?.length || 0) === 0) {
     return (
       <QuickSetup
-        key={activeThemeKey}
         name={activeName}
         initialCycle={data.settings?.cycle || 28}
         initialPeriod={data.settings?.period || 5}
@@ -1142,7 +1176,7 @@ export default function App() {
           onPress={() => { setReward([]); openMissions(); }}
           style={{
             position: 'absolute',
-            top: 76,
+            bottom: (Boolean(notice) || Boolean(undo)) ? (chatting ? 154 : 146) : (chatting ? 96 : 88),
             left: 16,
             right: 16,
             borderRadius: 18,
@@ -1176,7 +1210,7 @@ export default function App() {
           onPress={() => { setBgReward(null); openProfileWithBg(); }}
           style={{
             position: 'absolute',
-            top: 76,
+            bottom: (Boolean(notice) || Boolean(undo)) ? (chatting ? 154 : 146) : (chatting ? 96 : 88),
             left: 16,
             right: 16,
             borderRadius: 18,

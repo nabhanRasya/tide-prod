@@ -302,7 +302,7 @@ export function InfoPageModal({
                     </BText>
                     <BText size={13} color={C.soft}>
                       Kirim email ke{' '}
-                      <a href="mailto:halo@tideapp.id" style={{color: C.berry, fontWeight: 700}}>
+                      <a href="mailto:halo@tideapp.id" style={{color: C.ink, fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3}}>
                         halo@tideapp.id
                       </a>
                     </BText>

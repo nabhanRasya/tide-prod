@@ -151,7 +151,7 @@ export function ConnectorPanel({uid}: {uid: string}) {
                   type="button"
                   onClick={() => setOpenGuide(isGuideOpen ? null : item.id)}
                   className="bk-press ml-auto border-none bg-transparent px-1.5 py-1 text-[12px] font-semibold"
-                  style={{color: C.violet}}
+                  style={{color: C.ink}}
                 >
                   {isGuideOpen ? 'Tutup' : 'Panduan'}
                 </button>
@@ -188,7 +188,7 @@ export function ConnectorPanel({uid}: {uid: string}) {
             label={busy ? 'Memutus…' : 'Putuskan semua'}
             size="sm"
             fill={C.blush}
-            color={C.berry}
+            color={C.danger}
             disabled={busy}
             onPress={() => void disconnect()}
           />

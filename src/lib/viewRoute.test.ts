@@ -51,12 +51,12 @@ test('explicit view query and hash parameters route cleanly', () => {
   );
 });
 
-test('clicking Masuk dengan web routes directly to onboarding on mobile and app on desktop', () => {
+test('clicking Masuk dengan web routes directly to onboarding on both mobile and desktop', () => {
   assert.equal(viewAfterLandingEnter(false), 'onboarding');
-  assert.equal(viewAfterLandingEnter(true), 'app');
+  assert.equal(viewAfterLandingEnter(true), 'onboarding');
 });
 
-test('desktop skips onboarding for explicit app and onboarding routes', () => {
+test('desktop also shows onboarding for explicit app (when new) and onboarding routes', () => {
   assert.equal(
     resolveInitialView({
       search: '?view=app',
@@ -64,16 +64,16 @@ test('desktop skips onboarding for explicit app and onboarding routes', () => {
       hasExistingData: false,
       isDesktop: true,
     }),
-    'app',
+    'onboarding',
   );
   assert.equal(
     resolveInitialView({
       search: '?view=onboarding',
-      onboardingDone: false,
-      hasExistingData: false,
+      onboardingDone: true,
+      hasExistingData: true,
       isDesktop: true,
     }),
-    'app',
+    'onboarding',
   );
 });
 

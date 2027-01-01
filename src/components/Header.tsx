@@ -79,13 +79,13 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
         onClick={() => setOpen((v) => !v)}
         className="bk-press"
         style={{
-          width: 40,
-          height: 40,
-          borderRadius: 13,
-          border: `1px solid ${open ? C.berry : C.line}`,
+          width: 34,
+          height: 34,
+          borderRadius: 11,
+          border: `1px solid ${open ? C.ink : C.line}`,
           padding: 0,
-          background: open ? C.berry : C.card,
-          boxShadow: '0 1px 4px rgba(31, 29, 26, 0.06)',
+          background: open ? C.ink : C.card,
+          boxShadow: '0 1px 3px rgba(31, 29, 26, 0.05)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -93,8 +93,8 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
       >
         {/* four little dots, which turn into a diamond when open */}
         <svg
-          width={18}
-          height={18}
+          width={16}
+          height={16}
           viewBox="0 0 20 20"
           style={{transform: open ? 'rotate(45deg)' : 'none', transition: 'transform 220ms'}}
         >
@@ -104,7 +104,7 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
             [6, 14],
             [14, 14],
           ].map(([x, y]) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y} r={2.7} fill={open ? C.onBerry : C.ink} />
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={2.6} fill={open ? C.paper : C.ink} />
           ))}
         </svg>
       </button>
@@ -234,18 +234,18 @@ export const ProfileButton = ({
       onClick={onPress}
       className="bk-press"
       style={{
-        width: 40,
-        height: 40,
+        width: 34,
+        height: 34,
         borderRadius: 99,
         padding: 0,
-        border: `1.5px solid ${active ? C.berry : C.line}`,
-        backgroundColor: active ? C.line : C.card,
+        border: `1.5px solid ${active ? C.ink : C.line}`,
+        backgroundColor: active ? C.muted : C.card,
         overflow: 'hidden',
         flexShrink: 0,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        boxShadow: '0 1px 4px rgba(31, 29, 26, 0.06)',
+        boxShadow: '0 1px 3px rgba(31, 29, 26, 0.05)',
       }}
     >
       {safeUrl ? (
@@ -256,7 +256,7 @@ export const ProfileButton = ({
           style={{width: '100%', height: '100%', objectFit: 'cover'}}
         />
       ) : (
-        <BText title size={18} weight={700} color={active ? C.berry : C.ink}>
+        <BText title size={15} weight={700} color={C.ink}>
           {initial}
         </BText>
       )}
@@ -296,8 +296,8 @@ export function AppBar({
         borderColor: 'color-mix(in srgb, var(--c-line) 80%, transparent)',
       }}
     >
-      {/* Desktop & tablet: clean 3-zone header aligned with 1140px grid */}
-      <div className="mx-auto hidden max-w-[1140px] items-center justify-between gap-2 px-3 py-2 md:flex lg:gap-8 lg:px-8 lg:py-2.5">
+      {/* Desktop & tablet: clean compact 3-zone header aligned with 1040px grid */}
+      <div className="mx-auto hidden max-w-[1040px] items-center justify-between gap-2 px-3 py-1.5 md:flex lg:gap-6 lg:px-6 lg:py-2">
         <button
           type="button"
           onClick={() => onSelectTab('Beranda')}
@@ -305,7 +305,7 @@ export function AppBar({
           className="bk-press flex shrink-0 items-center border-none bg-transparent p-0"
         >
           <span
-            className="font-display text-[24px] font-extrabold leading-none tracking-[-0.03em] lg:text-[28px]"
+            className="font-display text-[21px] font-extrabold leading-none tracking-[-0.03em] lg:text-[23px]"
             style={{color: C.berry}}
           >
             tide
@@ -314,7 +314,7 @@ export function AppBar({
 
         <nav
           aria-label="Navigasi utama"
-          className="flex items-center gap-0.5 lg:gap-1.5"
+          className="flex items-center gap-0.5 lg:gap-1"
         >
           {NAV_TABS.map((t) => {
             const active = activeTab === t && !missionsOpen;
@@ -325,24 +325,24 @@ export function AppBar({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectTab(t)}
-                className="bk-press relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border-none px-2.5 whitespace-nowrap lg:gap-[7px] lg:px-[14px]"
+                className="bk-press relative inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border-none px-2 whitespace-nowrap lg:gap-1.5 lg:px-3"
                 style={{
-                  minHeight: 36,
-                  background: active ? C.line : 'transparent',
+                  minHeight: 32,
+                  background: active ? C.muted : 'transparent',
                 }}
               >
                 <span className="hidden lg:flex">
                   <Pop on={active}>
-                    <span style={{transform: 'scale(0.82)', display: 'flex'}}>
+                    <span style={{transform: 'scale(0.84)', display: 'flex'}}>
                       <TabIcon name={t} on={active} />
                     </span>
                   </Pop>
                 </span>
                 <BText
-                  size={13.5}
+                  size={13}
                   weight={active ? 700 : 600}
                   color={active ? C.ink : C.soft}
-                  className="text-[13.5px] lg:text-[14.5px]"
+                  className="text-[12.5px] lg:text-[13px]"
                   style={{whiteSpace: 'nowrap'}}
                 >
                   {t}
@@ -352,13 +352,13 @@ export function AppBar({
                     aria-hidden="true"
                     style={{
                       position: 'absolute',
-                      bottom: 4,
+                      bottom: 3,
                       left: '50%',
                       transform: 'translateX(-50%)',
-                      width: 18,
-                      height: 2.5,
+                      width: 14,
+                      height: 2,
                       borderRadius: 99,
-                      background: C.berry,
+                      background: C.ink,
                     }}
                   />
                 )}
@@ -367,25 +367,25 @@ export function AppBar({
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
           {right}
           {desktopProfile}
         </div>
       </div>
 
       {/* Mobile & small tablet: cozy compact AppBar aligned with main grid */}
-      <div className="mx-auto w-full max-w-[1140px] md:hidden">
+      <div className="mx-auto w-full max-w-[1040px] md:hidden">
         <div
-          className="flex items-center gap-3 px-4 py-2 sm:px-5"
+          className="flex items-center gap-2.5 px-3.5 py-1.5 sm:px-4"
           style={{
-            minHeight: 56,
+            minHeight: 48,
           }}
         >
           {left}
-          <div style={{flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1}}>
+          <div style={{flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 0}}>
             <BText
               title
-              size={lines > 1 ? 18 : 20}
+              size={lines > 1 ? 16 : 18}
               weight={700}
               style={{
                 display: 'block',
@@ -399,7 +399,7 @@ export function AppBar({
             </BText>
             {!!subtitle && (
               <BText
-                size={13}
+                size={12}
                 weight={500}
                 color={C.soft}
                 style={{
@@ -407,14 +407,14 @@ export function AppBar({
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
-                  lineHeight: 1.35,
+                  lineHeight: 1.3,
                 }}
               >
                 {subtitle}
               </BText>
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-2">{right}</div>
+          <div className="flex shrink-0 items-center gap-1.5">{right}</div>
         </div>
       </div>
 
@@ -446,14 +446,14 @@ export function BottomNav({
         style={{
           display: 'flex',
           width: '100%',
-          maxWidth: 380,
+          maxWidth: 332,
           margin: '0 auto',
-          padding: '6px 8px',
+          padding: '4px 6px',
           pointerEvents: 'auto',
           backgroundColor: 'var(--c-nav-glass)',
           border: `1px solid ${C.line}`,
-          borderRadius: 24,
-          boxShadow: '0 10px 28px -10px var(--c-drop-shadow)',
+          borderRadius: 20,
+          boxShadow: '0 8px 22px -10px var(--c-drop-shadow)',
         }}
       >
         {NAV_TABS.map((t) => {
@@ -473,7 +473,7 @@ export function BottomNav({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                minHeight: 46,
+                minHeight: 40,
                 padding: 0,
                 background: 'transparent',
                 border: 'none',
@@ -482,10 +482,10 @@ export function BottomNav({
             >
               <span
                 style={{
-                  width: 46,
-                  height: 34,
-                  borderRadius: 13,
-                  background: active ? C.line : 'transparent',
+                  width: 40,
+                  height: 30,
+                  borderRadius: 11,
+                  background: active ? C.muted : 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -502,10 +502,10 @@ export function BottomNav({
                   style={{
                     position: 'absolute',
                     bottom: 2,
-                    width: 12,
-                    height: 2.5,
+                    width: 10,
+                    height: 2,
                     borderRadius: 99,
-                    background: C.berry,
+                    background: C.ink,
                   }}
                 />
               )}
@@ -583,11 +583,11 @@ export const WeekStrip = React.memo(function WeekStrip({
             }}
           >
             <Rough
-              fill={now ? C.berry : C.paper}
+              fill={now ? C.ink : C.paper}
               stroke={now ? 'none' : C.line}
               width={1}
-              radius={14}
-              shadow={now ? 1.5 : 0}
+              radius={11}
+              shadow={now ? 1 : 0}
             />
             <span
               style={{
@@ -595,23 +595,23 @@ export const WeekStrip = React.memo(function WeekStrip({
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                padding: '6px 0',
-                gap: 2,
+                padding: '4px 0',
+                gap: 1,
               }}
             >
-              <BText size={11.5} weight={now ? 600 : 500} color={now ? C.onBerry : C.soft}>
+              <BText size={10.5} weight={now ? 600 : 500} color={now ? C.paper : C.soft}>
                 {dayName(d).slice(0, 3)}
               </BText>
-              <BText size={16} tabular weight={700} color={now ? C.onBerry : C.ink}>
+              <BText size={14} tabular weight={700} color={now ? C.paper : C.ink}>
                 {Number(d.slice(8))}
               </BText>
               <span
                 aria-hidden="true"
                 style={{
-                  width: 5,
-                  height: 5,
+                  width: 4,
+                  height: 4,
                   borderRadius: 3,
-                  backgroundColor: now && kind ? C.onBerry : (kind && DOT[kind]) || 'transparent',
+                  backgroundColor: now && kind ? C.paper : (kind && DOT[kind]) || 'transparent',
                   display: 'block',
                 }}
               />

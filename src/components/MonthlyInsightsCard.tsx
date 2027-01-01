@@ -4,6 +4,7 @@ import {BULAN, fmt, stats, summary, toDay} from '../lib/cycle';
 import {firstName} from '../lib/profil';
 import {computeWellnessAverages} from '../lib/wellness';
 import {Mascot} from './doodles';
+import {InlineMarkdown, MarkdownText} from './MarkdownText';
 import {TextSkeleton} from './skeleton';
 import {BText, Button, C, Chip, Glyph, RoughLine, Sketch, MOOD_RAMP} from './theme';
 
@@ -35,7 +36,7 @@ type CacheMap = Record<string, CachedEntry>;
 const CACHE_KEY = 'bulanku_ai_insights_v1';
 
 const TONE_STYLE: Record<InsightTone, {bg: string; ink: string; border: string}> = {
-  positive: {bg: C.line, ink: C.berryHover, border: `color-mix(in srgb, ${C.violet} 24%, transparent)`},
+  positive: {bg: C.muted, ink: C.ink, border: C.line},
   neutral: {bg: C.paper, ink: C.ink, border: C.line},
   // Kuning hanya untuk hal yang perlu diperhatikan.
   attention: {bg: C.sun, ink: C.amberInk, border: `color-mix(in srgb, ${C.amberInk} 24%, transparent)`},
@@ -531,19 +532,41 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
 
       {/* Personalized AI Insights Card */}
       <Sketch fill={C.card} pad={22} lift={1}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex items-start gap-3.5">
-            <div style={{flexShrink: 0, marginTop: 2}}>
-              <Mascot phase="analisis" size={44} animate={false} />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'relative',
+                flexShrink: 0,
+                width: 72,
+                height: 72,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <span
+                style={{
+                  position: 'absolute',
+                  inset: -4,
+                  borderRadius: '50%',
+                  background: 'radial-gradient(circle, color-mix(in srgb, #CFE4F2 52%, transparent) 0%, transparent 72%)',
+                  pointerEvents: 'none',
+                }}
+              />
+              <span style={{position: 'relative', zIndex: 1, display: 'flex'}}>
+                <Mascot phase="analisis" size={64} animate />
+              </span>
             </div>
             <div className="space-y-1">
-              <BText title size={22} weight={700} style={{display: 'block'}}>
-                Ringkasan & pola bulanan
+              <BText title size={20} weight={700} color={C.ink} style={{display: 'block', letterSpacing: '-0.02em'}}>
+                Ringkasan &amp; pola bulanan
               </BText>
               <BText
-                size={14.5}
+                size={13.5}
                 color={C.soft}
-                style={{display: 'block', lineHeight: 1.5, maxWidth: 560}}
+                style={{display: 'block', lineHeight: 1.5, maxWidth: 520}}
               >
                 Wawasan kesehatan dari catatan siklus, suasana hati, dan keluhanmu.
               </BText>
@@ -551,7 +574,7 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
           </div>
 
           {analytics.hasEnoughData && (
-            <div className="flex shrink-0 items-center sm:pt-1">
+            <div className="flex shrink-0 items-center">
               <Button
                 label={
                   loading
@@ -563,9 +586,9 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                       : 'Buat analisis pola'
                 }
                 size="sm"
-                fill={current ? C.card : C.berryHover}
-                color={current ? C.ink : C.onBerry}
-                stroke={current ? C.line : C.berryHover}
+                fill={current ? C.card : C.ink}
+                color={current ? C.ink : C.paper}
+                stroke={current ? C.line : C.ink}
                 disabled={loading}
                 onPress={generateInsight}
               />
@@ -573,7 +596,7 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
           )}
         </div>
 
-        <RoughLine color={C.line} style={{margin: '14px 0'}} />
+        <RoughLine color={C.line} style={{margin: '16px 0'}} />
 
         {!analytics.hasEnoughData ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
@@ -614,19 +637,23 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
         ) : current ? (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <BText title size={24} color={C.berry} style={{display: 'block'}}>
+              <BText title size={20} weight={700} color={C.ink} style={{display: 'block', letterSpacing: '-0.02em'}}>
                 {current.insight.headline}
               </BText>
-              <BText size={16.5} style={{display: 'block', lineHeight: 1.5}}>
-                {current.insight.summary}
-              </BText>
+              <MarkdownText
+                text={current.insight.summary}
+                color={C.ink}
+                fontSize={14.5}
+                lineHeight={1.58}
+                compact
+              />
             </div>
 
             {current.insight.patterns.length > 0 && (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex items-center gap-1.5">
-                  <TrendingUp size={16} color={C.violet} />
-                  <BText title size={20}>
+                  <TrendingUp size={15} color={C.soft} />
+                  <BText title size={16.5} weight={700} color={C.ink}>
                     Pola yang terlihat
                   </BText>
                 </div>
@@ -652,7 +679,7 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                           {p.title}
                         </BText>
                         <BText size={15} color={C.ink} style={{display: 'block', lineHeight: 1.44}}>
-                          {p.detail}
+                          <InlineMarkdown text={p.detail} />
                         </BText>
                       </div>
                     );
@@ -663,19 +690,19 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
 
             {current.insight.tips.length > 0 && (
               <div className="space-y-2">
-                <BText title size={20} style={{display: 'block'}}>
+                <BText title size={16.5} weight={700} color={C.ink} style={{display: 'block'}}>
                   Saran untukmu
                 </BText>
                 <ul className="m-0 list-none space-y-2 p-0">
                   {current.insight.tips.map((tip, idx) => (
                     <li key={idx} className="flex items-start gap-2.5">
                       <CheckCircle2
-                        size={17}
-                        color={C.violet}
-                        style={{marginTop: 3, flexShrink: 0}}
+                        size={16}
+                        color={C.soft}
+                        style={{marginTop: 2.5, flexShrink: 0}}
                       />
-                      <BText size={16} style={{lineHeight: 1.45}}>
-                        {tip}
+                      <BText size={14} color={C.ink} style={{lineHeight: 1.5}}>
+                        <InlineMarkdown text={tip} />
                       </BText>
                     </li>
                   ))}
@@ -698,7 +725,7 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                   <Glyph name="alert" size={18} color={C.amberInk} />
                 </span>
                 <BText size={15.5} color={C.amberInk} style={{lineHeight: 1.45}}>
-                  {current.insight.doctorNote}
+                  <InlineMarkdown text={current.insight.doctorNote} />
                 </BText>
               </div>
             )}
@@ -724,18 +751,18 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
       </Sketch>
 
       {/* Instant Quantitative Breakdown: 2-Column Analytical Cards */}
-      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12 lg:gap-6">
+      <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12 lg:gap-5">
         {/* Column 1: Cycle Rhythm & Upcoming Window */}
-        <div className="space-y-4 md:col-span-6 lg:space-y-5">
+        <div className="space-y-4 md:col-span-6">
           <Sketch pad={20} lift={1}>
             <div className="mb-3.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <CalendarDays size={18} color={C.berry} />
-                <BText title size={20} weight={700}>
-                  Ritme & prediksi siklus
+                <CalendarDays size={16} color={C.soft} />
+                <BText title size={17} weight={700} color={C.ink}>
+                  Ritme &amp; prediksi siklus
                 </BText>
               </div>
-              <BText size={13} weight={500} color={C.soft}>
+              <BText size={12} weight={500} color={C.soft}>
                 {PHASE_LABELS[analytics.cycleSummary.phase || 'empty'] || 'Fase aktif'}
               </BText>
             </div>
@@ -743,31 +770,31 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
             {!analytics.cycleSummary.empty ? (
               <div className="grid grid-cols-2 gap-2.5">
                 <div
-                  className="rounded-[14px] p-3"
+                  className="rounded-xl p-3"
                   style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
                 >
-                  <BText size={12.5} color={C.soft} style={{display: 'block'}}>
+                  <BText size={12} color={C.soft} style={{display: 'block'}}>
                     Siklus berjalan
                   </BText>
-                  <BText title size={23} color={C.ink} tabular style={{display: 'block', marginTop: 2}}>
+                  <BText title size={20} weight={700} color={C.ink} tabular style={{display: 'block', marginTop: 2}}>
                     Hari ke-{analytics.cycleSummary.cycleDay}
                   </BText>
-                  <BText size={12.5} color={C.berry} style={{display: 'block', marginTop: 1}}>
+                  <BText size={12} color={C.soft} style={{display: 'block', marginTop: 1}}>
                     {PHASE_LABELS[analytics.cycleSummary.phase || 'empty']}
                   </BText>
                 </div>
 
                 <div
-                  className="rounded-[14px] p-3"
+                  className="rounded-xl p-3"
                   style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
                 >
-                  <BText size={12.5} color={C.soft} style={{display: 'block'}}>
+                  <BText size={12} color={C.soft} style={{display: 'block'}}>
                     Perkiraan haid berikutnya
                   </BText>
-                  <BText title size={23} color={C.berry} tabular style={{display: 'block', marginTop: 2}}>
+                  <BText title size={20} weight={700} color={C.ink} tabular style={{display: 'block', marginTop: 2}}>
                     {fmt(analytics.cycleSummary.next)}
                   </BText>
-                  <BText size={12.5} color={C.soft} tabular style={{display: 'block', marginTop: 1}}>
+                  <BText size={12} color={C.soft} tabular style={{display: 'block', marginTop: 1}}>
                     {analytics.cycleSummary.daysLeft > 0
                       ? `${analytics.cycleSummary.daysLeft} hari lagi`
                       : analytics.cycleSummary.daysLeft === 0
@@ -777,22 +804,22 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                 </div>
               </div>
             ) : (
-              <BText size={14.5} color={C.soft} style={{display: 'block'}}>
+              <BText size={13.5} color={C.soft} style={{display: 'block'}}>
                 Catat minimal 1 tanggal haid untuk melihat prediksi fase subur dan haid berikutnya.
               </BText>
             )}
 
             <RoughLine color={C.line} style={{margin: '14px 0 12px'}} />
 
-            <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
-                <TrendingUp size={15} color={C.violet} />
-                <BText size={14.5} weight={800}>
+                <TrendingUp size={15} color={C.soft} />
+                <BText size={13.5} weight={700} color={C.ink}>
                   Riwayat panjang antar-siklus
                 </BText>
               </div>
               {analytics.recentGaps.length > 0 && (
-                <BText size={12.5} color={C.soft} tabular>
+                <BText size={12} color={C.soft} tabular>
                   {analytics.recentGaps.length} jarak terakhir
                 </BText>
               )}
@@ -829,7 +856,8 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                             width: `${widthPct}%`,
                             height: '100%',
                             borderRadius: 999,
-                            background: `linear-gradient(90deg, ${C.violet}, ${C.berry})`,
+                            backgroundColor: C.ink,
+                            opacity: 0.72,
                           }}
                         />
                       </div>
@@ -843,21 +871,21 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
 
         {/* Column 2: Mood Distribution & Symptom Phase Hotspots */}
         <div className="space-y-4 md:col-span-6">
-          <Sketch pad={16} lift={2}>
+          <Sketch pad={20} lift={1}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <HeartPulse size={18} color={C.berry} />
-                <BText title size={22}>
+                <HeartPulse size={16} color={C.soft} />
+                <BText title size={17} weight={700} color={C.ink}>
                   Peta suasana hati ({rangeDays} hari)
                 </BText>
               </div>
-              <BText size={12.5} color={C.soft} tabular>
+              <BText size={12} color={C.soft} tabular>
                 {analytics.moodTotal} hari
               </BText>
             </div>
 
             {analytics.moodTotal === 0 ? (
-              <BText size={14} color={C.soft}>
+              <BText size={13.5} color={C.soft}>
                 Belum ada catatan suasana hati dalam {rangeDays} hari terakhir.
               </BText>
             ) : (
@@ -865,16 +893,16 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                 {analytics.moodBreakdown.map((m) => (
                   <div key={m.id} className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <BText size={14} weight={800} color={C.ink}>
+                      <BText size={13.5} weight={600} color={C.ink}>
                         {m.label}
                       </BText>
-                      <BText size={13} color={C.soft} tabular>
+                      <BText size={12} color={C.soft} tabular>
                         {m.count} hari · {m.pct}%
                       </BText>
                     </div>
                     <div
                       style={{
-                        height: 9,
+                        height: 8,
                         borderRadius: 999,
                         backgroundColor: C.paper,
                         border: `1px solid ${C.line}`,
@@ -900,13 +928,13 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
 
             <div className="mb-2.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Activity size={17} color={C.violet} />
-                <BText title size={20}>
-                  Gejala tersering & fase munculnya
+                <Activity size={16} color={C.soft} />
+                <BText title size={17} weight={700} color={C.ink}>
+                  Gejala tersering &amp; fase munculnya
                 </BText>
               </div>
               {analytics.flowHeavyDays > 0 && (
-                <BText size={12.5} color={C.berry} tabular>
+                <BText size={12} color={C.soft} tabular>
                   {analytics.flowHeavyDays} hr aliran deras
                 </BText>
               )}

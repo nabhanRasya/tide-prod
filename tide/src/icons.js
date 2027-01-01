@@ -43,6 +43,9 @@ const FALLBACK_GLYPH = {
   sliders: '⚙',
   'external-link': '↗',
   'shield-alert': '⚠',
+  thermometer: '🌡',
+  zap: '⚡',
+  activity: '〰',
 };
 
 export function AppIcon({ name, size = 18, color = '#1C182B', style }) {

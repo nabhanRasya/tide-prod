@@ -92,13 +92,14 @@ export const ShimmerButton = React.memo(function ShimmerButton({
   className?: string;
   style?: React.CSSProperties;
 }) {
+  const isDefaultPrimary = fill === C.berry;
   return (
     <button
       type={type}
       disabled={disabled}
       aria-label={ariaLabel}
       onClick={onClick}
-      className={`bk-press ${disabled ? '' : 'mu-shimmer-btn'} ${className}`}
+      className={`bk-press ${isDefaultPrimary ? 'bk-btn-primary' : ''} ${disabled ? '' : 'mu-shimmer-btn'} ${className}`}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -107,13 +108,13 @@ export const ShimmerButton = React.memo(function ShimmerButton({
         minHeight,
         padding: '10px 20px',
         borderRadius: 16,
-        border: `1px solid ${stroke}`,
-        backgroundColor: fill,
+        border: isDefaultPrimary ? 'none' : `1px solid ${stroke}`,
+        ...(isDefaultPrimary ? {} : {backgroundColor: fill}),
         color,
         fontSize: 15.5,
         fontWeight: 700,
         letterSpacing: '0.01em',
-        boxShadow: '0 4px 14px -6px var(--c-drop-shadow)',
+        boxShadow: isDefaultPrimary ? 'var(--c-btn-primary-shadow)' : '0 4px 14px -6px var(--c-drop-shadow)',
         cursor: disabled ? 'default' : 'pointer',
         opacity: disabled ? 0.55 : 1,
         ...style,

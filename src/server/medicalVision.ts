@@ -1,8 +1,9 @@
-// Pembacaan gambar untuk Binar, memakai model terpisah dari model obrolan.
-// - Bila MEDICAL_VISION_BASE_URL diisi (server OpenAI-compatible, mis. MedGemma di Ollama/vLLM), itu yang dipakai.
-// - Bila kosong atau gagal, memakai model gambar umum di Groq.
+// Pembacaan gambar untuk Binar menggunakan model vision Groq (default: qwen/qwen3.8-27b).
 
-export const DEFAULT_VISION_MODEL = 'qwen/qwen3.8-27b';
+import {DEFAULT_GROQ_VISION_MODEL} from '../lib/groqHelpers';
+import type {GroqKeyPool} from './groqKeyPool';
+
+export const DEFAULT_VISION_MODEL = DEFAULT_GROQ_VISION_MODEL;
 export const MAX_IMAGE_CHARS = 3_000_000;
 
 export interface ImageReading {
@@ -31,25 +32,15 @@ export function visionTargets(
   env: Record<string, string | undefined>,
   groq: {apiKey: string; baseUrl: string} | null,
 ): VisionTarget[] {
-  const targets: VisionTarget[] = [];
-  const baseUrl = env.MEDICAL_VISION_BASE_URL?.trim().replace(/\/+$/, '');
-  if (baseUrl) {
-    targets.push({
-      baseUrl,
-      apiKey: env.MEDICAL_VISION_API_KEY?.trim() || '',
-      model: env.MEDICAL_VISION_MODEL?.trim() || 'medgemma',
-      extra: {},
-    });
-  }
-  if (groq) {
-    const model = env.GROQ_VISION_MODEL?.trim() || DEFAULT_VISION_MODEL;
-    targets.push({
+  if (!groq) return [];
+  const model = env.GROQ_VISION_MODEL?.trim() || DEFAULT_VISION_MODEL;
+  return [
+    {
       ...groq,
       model,
       extra: model.startsWith('qwen/') ? {reasoning_effort: 'none'} : {},
-    });
-  }
-  return targets;
+    },
+  ];
 }
 
 const PROMPT = [
@@ -75,7 +66,7 @@ export function parseReading(raw: string): ImageReading | null {
         };
       }
     } catch {
-      // Model lokal kadang tidak menghasilkan JSON murni: pakai teksnya.
+      // Kadang model tidak mengembalikan JSON murni: pakai teksnya.
     }
   }
   return {description: text.slice(0, 1500), searchQuery: '', medical: true, urgent: false};
@@ -86,31 +77,60 @@ export async function readImage(
   image: string,
   question: string,
   fetcher: typeof fetch = fetch,
+  options?: {groqPool?: GroqKeyPool},
 ): Promise<ImageReading> {
   let lastError: (Error & {status?: number}) | null = null;
+  const payloadFor = (t: VisionTarget) =>
+    JSON.stringify({
+      model: t.model,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {type: 'text', text: `${PROMPT}\n\nPertanyaan pengguna: ${question.slice(0, 500) || '(tidak ada)'}`},
+            {type: 'image_url', image_url: {url: image}},
+          ],
+        },
+      ],
+      temperature: 0.2,
+      max_tokens: 900,
+      ...t.extra,
+    });
+
   for (const t of targets) {
     try {
+      const parseVisionJson = async (res: Response): Promise<ImageReading> => {
+        const json: any = await res.json();
+        const reading = parseReading(String(json?.choices?.[0]?.message?.content || ''));
+        if (reading) return reading;
+        throw new Error(`Vision kosong (${t.model})`);
+      };
+
+      if (options?.groqPool) {
+        return await options.groqPool.run(async (apiKey) => {
+          const response = await fetcher(`${t.baseUrl}/chat/completions`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${apiKey}`,
+            },
+            body: payloadFor(t),
+            signal: AbortSignal.timeout(45_000),
+          });
+          return {
+            response,
+            parse: () => parseVisionJson(response),
+          };
+        });
+      }
+
       const res = await fetcher(`${t.baseUrl}/chat/completions`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...(t.apiKey ? {Authorization: `Bearer ${t.apiKey}`} : {}),
         },
-        body: JSON.stringify({
-          model: t.model,
-          messages: [
-            {
-              role: 'user',
-              content: [
-                {type: 'text', text: `${PROMPT}\n\nPertanyaan pengguna: ${question.slice(0, 500) || '(tidak ada)'}`},
-                {type: 'image_url', image_url: {url: image}},
-              ],
-            },
-          ],
-          temperature: 0.2,
-          max_tokens: 900,
-          ...t.extra,
-        }),
+        body: payloadFor(t),
         signal: AbortSignal.timeout(45_000),
       });
       if (!res.ok) {
@@ -118,10 +138,7 @@ export async function readImage(
         err.status = res.status;
         throw err;
       }
-      const json: any = await res.json();
-      const reading = parseReading(String(json?.choices?.[0]?.message?.content || ''));
-      if (reading) return reading;
-      throw new Error(`Vision kosong (${t.model})`);
+      return await parseVisionJson(res);
     } catch (err: any) {
       lastError = err;
       console.warn('Pembacaan gambar gagal:', err?.message || err);

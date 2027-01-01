@@ -1,0 +1,14 @@
+{
+  "keys": [
+    {
+      "label": "akun-1",
+      "key": "GANTI_DENGAN_GROQ_API_KEY_1",
+      "enabled": true
+    },
+    {
+      "label": "akun-2",
+      "key": "GANTI_DENGAN_GROQ_API_KEY_2",
+      "enabled": true
+    }
+  ]
+}

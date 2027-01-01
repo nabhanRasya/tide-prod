@@ -1,5 +1,7 @@
 export const DEFAULT_GROQ_BASE_URL = 'https://api.groq.com/openai/v1';
 export const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+export const DEFAULT_GROQ_VISION_MODEL = 'qwen/qwen3.8-27b';
+export const DEFAULT_GROQ_STT_MODEL = 'whisper-large-v3-turbo';
 export const FALLBACK_GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 
 function stripOuterQuotes(value?: string): string {
@@ -92,7 +94,7 @@ export function cleanAssistantOutput(raw?: string | null): string {
     .join('\n');
 
   // Remove leaked internal env-key names or raw snake_case internal tool identifiers
-  text = text.replace(/\b(?:GROQ_API_KEY|GROQ_MODEL|GROQ_BASE_URL|GROQ_COMPOUND_MODEL|GROQ_VISION_MODEL|TINYFISH_API_KEY|GEMINI_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY)\b/g, 'pengaturan layanan');
+  text = text.replace(/\b(?:GROQ_API_KEY|GROQ_API_KEYS|GROQ_KEYS_FILE|GROQ_MODEL|GROQ_BASE_URL|GROQ_COMPOUND_MODEL|GROQ_VISION_MODEL|GROQ_STT_MODEL|TINYFISH_API_KEY|GEMINI_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY)\b/g, 'pengaturan layanan');
   text = text.replace(/`?(?:cari_web|catat_harian|mulai_haid|selesai_haid|atur_aplikasi|atur_profil|hapus_haid|reset_data)`?/g, '');
 
   // Clean up redundant whitespace & dangling punctuation left by removed fragments

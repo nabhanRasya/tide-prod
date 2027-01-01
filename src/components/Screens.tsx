@@ -1,4 +1,19 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {
+  Activity,
+  CalendarDays,
+  Check,
+  Droplet,
+  Droplets,
+  Dumbbell,
+  Minus,
+  Moon,
+  Pill,
+  Plus,
+  Sparkles,
+  Thermometer,
+  Zap,
+} from 'lucide-react';
 import {unlocked} from '../lib/achievements';
 import {BULAN, dayKindWithStats, fertileWindowForMonth, fmt, fromDay, hasLog, stats, summary, toDay} from '../lib/cycle';
 import {
@@ -20,13 +35,15 @@ import {
   SLEEP_PRESETS,
 } from '../lib/wellness';
 import {formatWaterMl} from '../lib/hydration';
+import {getPhaseMood} from '../lib/phaseTheme';
 import {CycleRing, Face, Mascot, MOODS} from './doodles';
 import {WeekStrip} from './Header';
 import {HydrationWidget} from './HydrationWidget';
 import {AnimatedShinyText, NumberTicker, ShimmerButton} from './magicui';
 import {FadeIn, GrowBar, Pop} from './motion';
+import {Row, RowGroup, Sheet} from './Sheet';
 import {LiveSticker, Sticker, STICKER_IDS, StickerPicker} from './stickers';
-import {BText, Button, C, Chip, GAP, Heading, IconButton, Sketch, Tabs} from './theme';
+import {BText, Button, C, Chip, GAP, IconButton, Sketch} from './theme';
 
 const SYMPTOMS = ['Kram', 'Sakit kepala', 'Kembung', 'Jerawat', 'Lelah', 'Nyeri payudara'];
 
@@ -42,9 +59,6 @@ const COPY: Record<string, [string, string]> = {
   empty: ['Halo!', 'Tandai hari pertama haidmu untuk mulai melihat prediksi.'],
 };
 
-const HERO_WASH = 'var(--c-hero-empty)';
-const HERO_RING_ACCENT = 'var(--c-berry)';
-
 const statTile: React.CSSProperties = {textAlign: 'center', padding: '2px 4px'};
 
 const rowStyle: React.CSSProperties = {
@@ -52,6 +66,21 @@ const rowStyle: React.CSSProperties = {
   flexWrap: 'wrap',
   gap: 8,
 };
+
+const FLOW_LEVELS = [
+  {id: 'Flek', desc: 'Sangat ringan', drops: 1},
+  {id: 'Sedikit', desc: 'Ringan', drops: 2},
+  {id: 'Sedang', desc: 'Normal', drops: 3},
+  {id: 'Banyak', desc: 'Deras', drops: 4},
+] as const;
+
+const JOURNAL_PROMPTS = [
+  'Tidur cukup',
+  'Perut terasa nyaman',
+  'Kram ringan',
+  'Butuh istirahat lebih',
+  'Lagi produktif',
+] as const;
 
 const DayLog = React.memo(function DayLog({
   date,
@@ -68,7 +97,7 @@ const DayLog = React.memo(function DayLog({
   onLog: (d: string, l: any) => void;
   onPickSticker?: (sticker: string) => void;
 }) {
-  const sym: string[] = log.symptoms || [];
+  const sym: string[] = Array.isArray(log.symptoms) ? log.symptoms : [];
   const got = useMemo(() => gotIds ?? (unlocked(data) as string[]), [gotIds, data]);
   const stickers = useMemo(
     () => STICKER_IDS.filter((id) => got.includes(id) || id === log.sticker),
@@ -76,6 +105,7 @@ const DayLog = React.memo(function DayLog({
   );
   const [part, setPart] = useState<'mood' | 'body' | 'flow' | 'symptom' | 'note'>('mood');
   const [noteDraft, setNoteDraft] = useState<string>(log.note || '');
+  const [noteSaving, setNoteSaving] = useState(false);
   const noteTimer = useRef<number | null>(null);
   const pendingNoteRef = useRef<{date: string; log: any; value: string} | null>(null);
   const onLogRef = useRef(onLog);
@@ -83,6 +113,7 @@ const DayLog = React.memo(function DayLog({
 
   useEffect(() => {
     setNoteDraft(log.note || '');
+    setNoteSaving(false);
   }, [date, log.note]);
 
   const flushNote = () => {
@@ -95,6 +126,7 @@ const DayLog = React.memo(function DayLog({
       pendingNoteRef.current = null;
       onLogRef.current(pending.date, {...pending.log, note: pending.value});
     }
+    setNoteSaving(false);
   };
 
   useEffect(() => {
@@ -103,36 +135,169 @@ const DayLog = React.memo(function DayLog({
 
   const latestLog = useMemo(() => ({...log, note: noteDraft}), [log, noteDraft]);
 
+  const moodMeta = MOODS.find((m) => m.id === log.mood) || null;
+  const filledTabs = [
+    Boolean(log.mood || log.sticker),
+    hasWellnessLog(log),
+    Boolean(log.flow),
+    sym.length > 0,
+    Boolean(noteDraft.trim()),
+  ].filter(Boolean).length;
+
+  const bbtVal =
+    typeof log.bbtTemp === 'number' && Number.isFinite(log.bbtTemp) ? log.bbtTemp : null;
+
+  const summaryPills = useMemo(() => {
+    const items: Array<{key: string; tab: typeof part; text: string}> = [];
+    if (moodMeta) items.push({key: 'mood', tab: 'mood', text: moodMeta.label});
+    if (log.sleepHours > 0) items.push({key: 'sleep', tab: 'body', text: `Tidur ${log.sleepHours}j`});
+    if (log.energy >= 1) items.push({key: 'energy', tab: 'body', text: `Energi ${log.energy}/5`});
+    if (bbtVal !== null) items.push({key: 'bbt', tab: 'body', text: `${bbtVal.toFixed(1)} °C`});
+    if (log.flow) items.push({key: 'flow', tab: 'flow', text: `Darah: ${log.flow}`});
+    if (sym.length > 0) {
+      items.push({
+        key: 'sym',
+        tab: 'symptom',
+        text: sym.length === 1 ? sym[0] : `${sym.length} keluhan`,
+      });
+    }
+    if (noteDraft.trim()) items.push({key: 'note', tab: 'note', text: 'Jurnal tertulis'});
+    return items;
+  }, [moodMeta, log.sleepHours, log.energy, bbtVal, log.flow, sym, noteDraft]);
+
+  const tabItems: Array<{
+    id: typeof part;
+    label: string;
+    filled: boolean;
+  }> = [
+    {id: 'mood', label: 'Mood', filled: !!(log.mood || log.sticker)},
+    {id: 'body', label: 'Tubuh', filled: hasWellnessLog(log)},
+    {id: 'flow', label: 'Darah', filled: !!log.flow},
+    {id: 'symptom', label: 'Keluhan', filled: sym.length > 0},
+    {id: 'note', label: 'Jurnal', filled: !!noteDraft.trim()},
+  ];
+
+  const handleNoteChange = (val: string) => {
+    const clipped = val.slice(0, 500);
+    setNoteDraft(clipped);
+    setNoteSaving(true);
+    pendingNoteRef.current = {date, log, value: clipped};
+    if (noteTimer.current) window.clearTimeout(noteTimer.current);
+    noteTimer.current = window.setTimeout(flushNote, 320);
+  };
+
   return (
-    <Sketch pad={16}>
-      <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10}}>
-        <Heading icon="pen" tint={C.muted}>
-          Catatan {fmt(date)}
-        </Heading>
-        {log.mood && (
-          <BText size={13} weight={600} color={C.soft}>
-            {MOODS.find((m) => m.id === log.mood)?.label}
-          </BText>
+    <section
+      aria-label={`Catatan ${fmt(date)}`}
+      className="rounded-[24px] p-4 sm:p-5"
+      style={{
+        backgroundColor: C.card,
+        border: `1px solid ${C.line}`,
+        boxShadow: '0 10px 28px -22px var(--c-drop-shadow)',
+      }}
+    >
+      {/* Card Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2
+            className="font-display m-0 truncate text-[19px] font-bold tracking-[-0.02em] sm:text-[20px]"
+            style={{color: C.ink}}
+          >
+            Catatan {fmt(date)}
+          </h2>
+          <p className="mt-0.5 mb-0 text-[12.5px] font-medium" style={{color: C.soft}}>
+            {filledTabs > 0
+              ? `${filledTabs} dari 5 bagian sudah tercatat`
+              : 'Ketuk salah satu bagian untuk mulai mencatat'}
+          </p>
+        </div>
+
+        {moodMeta && (
+          <button
+            type="button"
+            onClick={() => setPart('mood')}
+            className="bk-press inline-flex shrink-0 items-center gap-1.5 rounded-full border-none px-3 py-1.5 text-[12.5px] font-bold"
+            style={{
+              backgroundColor: `${moodMeta.colors[0]}26`,
+              color: C.ink,
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full"
+              style={{backgroundColor: moodMeta.colors[0]}}
+            />
+            {moodMeta.label}
+          </button>
         )}
       </div>
 
-      <Tabs
-        label="Jenis catatan"
-        value={part}
-        onChange={setPart}
-        items={[
-          {id: 'mood', label: 'Mood', filled: !!(log.mood || log.sticker)},
-          {id: 'body', label: 'Tubuh', filled: hasWellnessLog(log)},
-          {id: 'flow', label: 'Darah', filled: !!log.flow},
-          {id: 'symptom', label: 'Keluhan', filled: sym.length > 0},
-          {id: 'note', label: 'Jurnal', filled: !!noteDraft},
-        ]}
-      />
+      {/* Interactive Category Summary Bar when entries exist */}
+      {summaryPills.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {summaryPills.map((item) => {
+            const activeTab = part === item.tab;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setPart(item.tab)}
+                className="bk-press inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-colors"
+                style={{
+                  backgroundColor: activeTab ? C.muted : C.paper,
+                  color: activeTab ? C.ink : C.soft,
+                  border: `1px solid ${activeTab ? C.stroke : C.line}`,
+                }}
+              >
+                {item.text}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      <div role="tabpanel" style={{minHeight: 108, paddingTop: part === 'mood' ? 0 : 12}}>
+      {/* Enhanced Category Tab Strip */}
+      <div
+        role="tablist"
+        aria-label="Jenis catatan"
+        className="bk-scroll-x-clean mt-3.5 flex items-stretch gap-1 overflow-x-auto rounded-2xl p-1"
+        style={{backgroundColor: C.muted}}
+      >
+        {tabItems.map(({id, label, filled}) => {
+          const on = id === part;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => setPart(id)}
+              className="bk-press flex min-h-[38px] flex-1 shrink-0 items-center justify-center gap-1.5 rounded-xl border-none px-2.5 text-[12.5px] whitespace-nowrap transition-all sm:text-[13px]"
+              style={{
+                backgroundColor: on ? C.card : 'transparent',
+                color: on ? C.ink : C.soft,
+                fontWeight: on ? 700 : 600,
+                boxShadow: on ? '0 2px 6px var(--c-drop-shadow)' : 'none',
+              }}
+            >
+              <span>{label}</span>
+              {filled && (
+                <span
+                  aria-label="sudah diisi"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{backgroundColor: C.berry}}
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab Body */}
+      <div role="tabpanel" className="pt-3.5">
         {part === 'mood' && (
-          <>
-            <div style={{display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, marginTop: 10}}>
+          <div className="space-y-3.5">
+            <div className="grid grid-cols-4 gap-2">
               {MOODS.map((m) => {
                 const active = log.mood === m.id;
                 return (
@@ -144,37 +309,54 @@ const DayLog = React.memo(function DayLog({
                       flushNote();
                       onLog(date, {...latestLog, mood: active ? null : m.id});
                     }}
-                    className="bk-press cursor-pointer"
+                    className="bk-press relative flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 transition-all"
                     style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      minHeight: 60,
                       background: active ? `${m.colors[0]}26` : C.paper,
-                      borderRadius: 14,
-                      border: active ? `1.5px solid ${C.violet}` : `1px solid ${C.line}`,
-                      padding: '6px 3px 6px',
-                      gap: 3,
+                      border: active ? `1.5px solid ${C.berry}` : `1px solid ${C.line}`,
                     }}
                   >
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full"
+                        style={{backgroundColor: C.berry, color: C.onBerry}}
+                      >
+                        <Check size={10} strokeWidth={3} />
+                      </span>
+                    )}
                     <Pop on={active}>
-                      <span style={{transform: 'scale(0.8)', display: 'flex'}}>
+                      <span style={{transform: 'scale(0.84)', display: 'flex'}}>
                         <Face mood={m} on={active} />
                       </span>
                     </Pop>
-                    <BText size={12} weight={active ? 700 : 500} color={active ? C.ink : C.soft} className="text-[11.5px] lg:text-[12.5px]">
+                    <BText
+                      size={12}
+                      weight={active ? 700 : 600}
+                      color={active ? C.ink : C.soft}
+                      className="text-[11.5px] lg:text-[12.5px]"
+                    >
                       {m.label}
                     </BText>
                   </button>
                 );
               })}
             </div>
+
             {stickers.length > 0 && (
-              <div style={{marginTop: 12}}>
-                <BText size={12.5} weight={600} color={C.soft} style={{display: 'block', marginBottom: 6}}>
-                  Stiker hari ini
-                </BText>
+              <div
+                className="rounded-2xl p-3"
+                style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <BText size={12.5} weight={700} color={C.ink}>
+                    Stiker hari ini
+                  </BText>
+                  {log.sticker && (
+                    <span className="text-[11.5px] font-semibold" style={{color: C.soft}}>
+                      Terpasang
+                    </span>
+                  )}
+                </div>
                 <StickerPicker
                   ids={stickers}
                   value={log.sticker}
@@ -186,89 +368,197 @@ const DayLog = React.memo(function DayLog({
                 />
               </div>
             )}
-          </>
+          </div>
         )}
+
         {part === 'body' && (
-          <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
-            {/* Sleep Hours */}
-            <div>
-              <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8}}>
-                <BText size={13.5} weight={700} color={C.ink}>
-                  Durasi tidur
-                </BText>
-                <div style={{display: 'flex', alignItems: 'center', gap: 6}}>
-                  <Button
-                    label="−"
-                    size="sm"
-                    disabled={(log.sleepHours ?? 0) <= SLEEP_MIN}
-                    onPress={() => {
-                      flushNote();
-                      const curr = log.sleepHours ?? 7;
-                      const next = normalizeSleepHours(curr - 0.5);
-                      const draft = {...latestLog};
-                      if (next === null || next === 0) delete draft.sleepHours;
-                      else draft.sleepHours = next;
-                      onLog(date, draft);
-                    }}
-                  />
-                  <BText size={14.5} weight={700} tabular style={{minWidth: 56, textAlign: 'center'}}>
-                    {log.sleepHours !== undefined ? `${log.sleepHours} jam` : '—'}
-                  </BText>
-                  <Button
-                    label="+"
-                    size="sm"
-                    disabled={(log.sleepHours ?? 0) >= SLEEP_MAX}
-                    onPress={() => {
-                      flushNote();
-                      const curr = log.sleepHours ?? 6.5;
-                      const next = normalizeSleepHours(curr + 0.5);
-                      onLog(date, {...latestLog, sleepHours: next ?? 7});
-                    }}
-                  />
-                </div>
-              </div>
-              <div style={rowStyle}>
-                {SLEEP_PRESETS.map((hrs) => {
-                  const on = log.sleepHours === hrs;
-                  return (
-                    <Chip
-                      key={hrs}
-                      label={`${hrs}j`}
-                      on={on}
-                      onPress={() => {
+          <div className="space-y-3.5">
+            {/* Sleep & BBT quick cards */}
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {/* Sleep Hours */}
+              <div
+                className="rounded-2xl p-3.5"
+                style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Moon size={15} style={{color: C.soft}} />
+                    <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                      Durasi tidur
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      aria-label="Kurangi durasi tidur"
+                      disabled={(log.sleepHours ?? 0) <= SLEEP_MIN}
+                      onClick={() => {
                         flushNote();
+                        const curr = log.sleepHours ?? 7;
+                        const next = normalizeSleepHours(curr - 0.5);
                         const draft = {...latestLog};
-                        if (on) delete draft.sleepHours;
-                        else draft.sleepHours = hrs;
+                        if (next === null || next === 0) delete draft.sleepHours;
+                        else draft.sleepHours = next;
                         onLog(date, draft);
                       }}
-                    />
-                  );
-                })}
+                      className="bk-press bk-btn-tonal flex h-7 w-7 items-center justify-center rounded-full border-none"
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span
+                      className="min-w-[54px] text-center text-[14px] font-extrabold tabular-nums"
+                      style={{color: C.ink}}
+                    >
+                      {log.sleepHours !== undefined ? `${log.sleepHours} jam` : '—'}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Tambah durasi tidur"
+                      disabled={(log.sleepHours ?? 0) >= SLEEP_MAX}
+                      onClick={() => {
+                        flushNote();
+                        const curr = log.sleepHours ?? 6.5;
+                        const next = normalizeSleepHours(curr + 0.5);
+                        onLog(date, {...latestLog, sleepHours: next ?? 7});
+                      }}
+                      className="bk-press bk-btn-tonal flex h-7 w-7 items-center justify-center rounded-full border-none"
+                    >
+                      <Plus size={14} />
+                    </button>
+                  </div>
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {SLEEP_PRESETS.map((hrs) => {
+                    const on = log.sleepHours === hrs;
+                    return (
+                      <button
+                        key={hrs}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => {
+                          flushNote();
+                          const draft = {...latestLog};
+                          if (on) delete draft.sleepHours;
+                          else draft.sleepHours = hrs;
+                          onLog(date, draft);
+                        }}
+                        className="bk-press rounded-full px-2.5 py-1 text-[12px] font-bold transition-colors"
+                        style={{
+                          backgroundColor: on ? C.berry : C.card,
+                          color: on ? C.onBerry : C.soft,
+                          border: `1px solid ${on ? C.berry : C.line}`,
+                        }}
+                      >
+                        {hrs}j
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Suhu Basal Tubuh (BBT) */}
+              <div
+                className="flex flex-col justify-between rounded-2xl p-3.5"
+                style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Thermometer size={15} style={{color: C.soft}} />
+                    <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                      Suhu basal (BBT)
+                    </span>
+                  </div>
+                  {bbtVal !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        flushNote();
+                        const draft = {...latestLog};
+                        delete draft.bbtTemp;
+                        onLog(date, draft);
+                      }}
+                      className="border-none bg-transparent p-0 text-[11.5px] font-semibold"
+                      style={{color: C.soft}}
+                    >
+                      Hapus
+                    </button>
+                  )}
+                </div>
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    aria-label="Kurangi suhu basal"
+                    disabled={bbtVal !== null && bbtVal <= BBT_MIN}
+                    onClick={() => {
+                      flushNote();
+                      const base = bbtVal ?? 36.6;
+                      const next = normalizeBbtTemp(base - 0.1);
+                      const draft = {...latestLog};
+                      if (next === null) delete draft.bbtTemp;
+                      else draft.bbtTemp = next;
+                      onLog(date, draft);
+                    }}
+                    className="bk-press bk-btn-tonal flex h-8 w-8 items-center justify-center rounded-full border-none"
+                  >
+                    <Minus size={15} />
+                  </button>
+                  <span
+                    className="text-center text-[15px] font-extrabold tabular-nums"
+                    style={{color: C.ink}}
+                  >
+                    {bbtVal !== null ? `${bbtVal.toFixed(1)} °C` : '— °C'}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Tambah suhu basal"
+                    disabled={bbtVal !== null && bbtVal >= BBT_MAX}
+                    onClick={() => {
+                      flushNote();
+                      const base = bbtVal ?? 36.4;
+                      const next = normalizeBbtTemp(base + 0.1);
+                      onLog(date, {...latestLog, bbtTemp: next ?? 36.5});
+                    }}
+                    className="bk-press bk-btn-tonal flex h-8 w-8 items-center justify-center rounded-full border-none"
+                  >
+                    <Plus size={15} />
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Energy */}
-            <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
-              <BText size={13.5} weight={700} color={C.ink} style={{display: 'block', marginBottom: 8}}>
-                Energi hari ini (1–5)
-              </BText>
-              <div style={rowStyle}>
+            {/* Energy 1-5 segmented scale */}
+            <div className="pt-1">
+              <div className="mb-2 flex items-center gap-1.5">
+                <Zap size={15} style={{color: C.soft}} />
+                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                  Energi hari ini
+                </span>
+              </div>
+              <div className="grid grid-cols-5 gap-1.5">
                 {ENERGY_OPTIONS.map((opt) => {
                   const on = log.energy === opt.value;
                   return (
-                    <Chip
+                    <button
                       key={opt.value}
-                      label={`${opt.value} · ${opt.label}`}
-                      on={on}
-                      onPress={() => {
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
                         flushNote();
                         const draft = {...latestLog};
                         if (on) delete draft.energy;
                         else draft.energy = opt.value;
                         onLog(date, draft);
                       }}
-                    />
+                      className="bk-press flex flex-col items-center justify-center rounded-xl py-2 text-center transition-colors"
+                      style={{
+                        backgroundColor: on ? C.lilac : C.paper,
+                        border: `1px solid ${on ? C.berry : C.line}`,
+                        color: on ? C.ink : C.soft,
+                      }}
+                    >
+                      <span className="text-[13.5px] font-extrabold tabular-nums">{opt.value}</span>
+                      <span className="text-[10.5px] font-semibold leading-tight">{opt.label}</span>
+                    </button>
                   );
                 })}
               </div>
@@ -276,86 +566,50 @@ const DayLog = React.memo(function DayLog({
 
             {/* Pain level */}
             <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
-              <BText size={13.5} weight={700} color={C.ink} style={{display: 'block', marginBottom: 8}}>
-                Tingkat nyeri / kram (0–5)
-              </BText>
-              <div style={rowStyle}>
+              <div className="mb-2 flex items-center gap-1.5">
+                <Activity size={15} style={{color: C.soft}} />
+                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                  Tingkat nyeri / kram (0–5)
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                 {PAIN_OPTIONS.map((opt) => {
                   const on = log.painLevel === opt.value;
                   return (
-                    <Chip
+                    <button
                       key={opt.value}
-                      label={`${opt.value} · ${opt.label}`}
-                      on={on}
-                      onPress={() => {
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
                         flushNote();
                         const draft = {...latestLog};
                         if (on) delete draft.painLevel;
                         else draft.painLevel = opt.value;
                         onLog(date, draft);
                       }}
-                    />
+                      className="bk-press flex flex-col items-center justify-center rounded-xl px-1.5 py-2 text-center transition-colors"
+                      style={{
+                        backgroundColor: on ? (opt.value >= 3 ? C.blush : C.lilac) : C.paper,
+                        border: `1px solid ${on ? C.berry : C.line}`,
+                        color: on ? C.ink : C.soft,
+                      }}
+                    >
+                      <span className="text-[13px] font-extrabold tabular-nums">{opt.value}</span>
+                      <span className="text-[10.5px] font-semibold leading-tight">{opt.label}</span>
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Suhu Basal Tubuh (BBT) */}
-            <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
-              <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8}}>
-                <BText size={13.5} weight={700} color={C.ink}>
-                  Suhu basal (BBT)
-                </BText>
-                <div style={{display: 'flex', alignItems: 'center', gap: 6}}>
-                  <Button
-                    label="−"
-                    size="sm"
-                    disabled={log.bbtTemp !== undefined && log.bbtTemp <= BBT_MIN}
-                    onPress={() => {
-                      flushNote();
-                      const base = log.bbtTemp ?? 36.6;
-                      const next = normalizeBbtTemp(base - 0.1);
-                      const draft = {...latestLog};
-                      if (next === null) delete draft.bbtTemp;
-                      else draft.bbtTemp = next;
-                      onLog(date, draft);
-                    }}
-                  />
-                  <BText size={14.5} weight={700} tabular style={{minWidth: 64, textAlign: 'center'}}>
-                    {log.bbtTemp !== undefined ? `${log.bbtTemp.toFixed(1)} °C` : '—'}
-                  </BText>
-                  <Button
-                    label="+"
-                    size="sm"
-                    disabled={log.bbtTemp !== undefined && log.bbtTemp >= BBT_MAX}
-                    onPress={() => {
-                      flushNote();
-                      const base = log.bbtTemp ?? 36.4;
-                      const next = normalizeBbtTemp(base + 0.1);
-                      onLog(date, {...latestLog, bbtTemp: next ?? 36.5});
-                    }}
-                  />
-                  {log.bbtTemp !== undefined && (
-                    <Chip
-                      label="Hapus"
-                      on={false}
-                      onPress={() => {
-                        flushNote();
-                        const draft = {...latestLog};
-                        delete draft.bbtTemp;
-                        onLog(date, draft);
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-
             {/* Cairan Serviks */}
             <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
-              <BText size={13.5} weight={700} color={C.ink} style={{display: 'block', marginBottom: 8}}>
-                Cairan serviks
-              </BText>
+              <div className="mb-2 flex items-center gap-1.5">
+                <Droplets size={15} style={{color: C.soft}} />
+                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                  Cairan serviks
+                </span>
+              </div>
               <div style={rowStyle}>
                 {CERVICAL_MUCUS_OPTIONS.map((opt) => {
                   const on = log.cervicalMucus === opt;
@@ -379,9 +633,12 @@ const DayLog = React.memo(function DayLog({
 
             {/* Obat & Suplemen */}
             <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
-              <BText size={13.5} weight={700} color={C.ink} style={{display: 'block', marginBottom: 8}}>
-                Obat & suplemen
-              </BText>
+              <div className="mb-2 flex items-center gap-1.5">
+                <Pill size={15} style={{color: C.soft}} />
+                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                  Obat &amp; suplemen
+                </span>
+              </div>
               <div style={rowStyle}>
                 {MED_PRESETS.map((med) => {
                   const currentMeds: string[] = Array.isArray(log.meds) ? log.meds : [];
@@ -410,9 +667,12 @@ const DayLog = React.memo(function DayLog({
 
             {/* Olahraga */}
             <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
-              <BText size={13.5} weight={700} color={C.ink} style={{display: 'block', marginBottom: 8}}>
-                Olahraga
-              </BText>
+              <div className="mb-2 flex items-center gap-1.5">
+                <Dumbbell size={15} style={{color: C.soft}} />
+                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                  Olahraga
+                </span>
+              </div>
               <div style={rowStyle}>
                 {EXERCISE_OPTIONS.map((ex) => {
                   const on = log.exercise === ex;
@@ -436,73 +696,175 @@ const DayLog = React.memo(function DayLog({
             </div>
           </div>
         )}
+
         {part === 'flow' && (
-          <div style={rowStyle}>
-            {['Flek', 'Sedikit', 'Sedang', 'Banyak'].map((v) => (
-              <Chip
-                key={v}
-                label={v}
-                on={log.flow === v}
-                onPress={() => {
-                  flushNote();
-                  onLog(date, {...latestLog, flow: log.flow === v ? null : v});
-                }}
-              />
-            ))}
-          </div>
-        )}
-        {part === 'symptom' && (
-          <div style={rowStyle}>
-            {SYMPTOMS.map((s) => {
-              const on = sym.includes(s);
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {FLOW_LEVELS.map(({id, desc, drops}) => {
+              const on = log.flow === id;
               return (
-                <Chip
-                  key={s}
-                  label={s}
-                  on={on}
-                  onPress={() => {
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
                     flushNote();
-                    onLog(date, {
-                      ...latestLog,
-                      symptoms: on ? sym.filter((x) => x !== s) : [...sym, s],
-                    });
+                    onLog(date, {...latestLog, flow: on ? null : id});
                   }}
-                />
+                  className="bk-press flex flex-col items-start gap-2 rounded-2xl p-3 text-left transition-all"
+                  style={{
+                    backgroundColor: on ? 'var(--c-hero-haid)' : C.paper,
+                    border: on ? `1.5px solid ${C.berry}` : `1px solid ${C.line}`,
+                  }}
+                >
+                  <div className="flex items-center gap-1" aria-hidden="true">
+                    {Array.from({length: 4}, (_, i) => (
+                      <Droplet
+                        key={i}
+                        size={14}
+                        strokeWidth={2}
+                        style={{
+                          color: i < drops ? '#E04F82' : C.stroke,
+                          fill: i < drops ? '#E04F82' : 'transparent',
+                          opacity: i < drops ? 1 : 0.45,
+                        }}
+                      />
+                    ))}
+                  </div>
+                  <div>
+                    <div className="text-[14px] font-bold" style={{color: C.ink}}>
+                      {id}
+                    </div>
+                    <div className="text-[11.5px]" style={{color: C.soft}}>
+                      {desc}
+                    </div>
+                  </div>
+                </button>
               );
             })}
           </div>
         )}
+
+        {part === 'symptom' && (
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12.5px] font-medium" style={{color: C.soft}}>
+                {sym.length > 0 ? `${sym.length} keluhan dipilih` : 'Pilih gejala yang kamu rasakan'}
+              </span>
+              {sym.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    flushNote();
+                    onLog(date, {...latestLog, symptoms: []});
+                  }}
+                  className="border-none bg-transparent p-0 text-[12px] font-semibold"
+                  style={{color: C.soft}}
+                >
+                  Bersihkan
+                </button>
+              )}
+            </div>
+            <div style={rowStyle}>
+              {SYMPTOMS.map((s) => {
+                const on = sym.includes(s);
+                return (
+                  <Chip
+                    key={s}
+                    label={s}
+                    on={on}
+                    fill={C.blush}
+                    onPress={() => {
+                      flushNote();
+                      onLog(date, {
+                        ...latestLog,
+                        symptoms: on ? sym.filter((x) => x !== s) : [...sym, s],
+                      });
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {part === 'note' && (
-          <textarea
-            value={noteDraft}
-            onChange={(e) => {
-              const val = e.target.value;
-              setNoteDraft(val);
-              pendingNoteRef.current = {date, log, value: val};
-              if (noteTimer.current) window.clearTimeout(noteTimer.current);
-              noteTimer.current = window.setTimeout(flushNote, 320);
-            }}
-            onBlur={flushNote}
-            aria-label="Catatan harian"
-            maxLength={500}
-            rows={5}
-            placeholder="Tulis catatan kecil untuk hari ini..."
-            style={{
-              width: '100%',
-              minHeight: 112,
-              padding: '12px 14px',
-              backgroundColor: C.paper,
-              border: `1px solid ${C.line}`,
-              borderRadius: 14,
-              resize: 'vertical',
-              fontSize: 15,
-              lineHeight: 1.5,
-              color: C.ink,
-            }}
-          />
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap gap-1.5">
+              {JOURNAL_PROMPTS.map((prompt) => {
+                const included = noteDraft.toLowerCase().includes(prompt.toLowerCase());
+                return (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => {
+                      if (included) return;
+                      const nextVal = noteDraft.trim()
+                        ? `${noteDraft.trim()}. ${prompt}`
+                        : prompt;
+                      handleNoteChange(nextVal);
+                    }}
+                    className="bk-press rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-colors"
+                    style={{
+                      backgroundColor: included ? C.muted : C.paper,
+                      color: included ? C.ink : C.soft,
+                      border: `1px solid ${included ? C.stroke : C.line}`,
+                    }}
+                  >
+                    + {prompt}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="overflow-hidden rounded-2xl"
+              style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
+            >
+              <textarea
+                value={noteDraft}
+                onChange={(e) => handleNoteChange(e.target.value)}
+                onBlur={flushNote}
+                aria-label="Catatan harian"
+                maxLength={500}
+                rows={4}
+                placeholder="Tulis catatan kecil untuk hari ini..."
+                className="w-full resize-y border-none bg-transparent px-3.5 pt-3 pb-2 text-[14.5px] leading-relaxed focus:outline-none"
+                style={{color: C.ink, minHeight: 104}}
+              />
+              <div
+                className="flex items-center justify-between gap-2 px-3.5 py-2 text-[11.5px] font-medium"
+                style={{borderTop: `1px solid ${C.line}`, color: C.soft}}
+              >
+                <span>
+                  {noteSaving
+                    ? 'Menyimpan…'
+                    : noteDraft.trim()
+                      ? 'Tersimpan otomatis'
+                      : 'Tersimpan di perangkat'}
+                </span>
+                <div className="flex items-center gap-3">
+                  {noteDraft.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNoteDraft('');
+                        pendingNoteRef.current = {date, log, value: ''};
+                        flushNote();
+                      }}
+                      className="border-none bg-transparent p-0 text-[11.5px] font-semibold"
+                      style={{color: C.soft}}
+                    >
+                      Hapus
+                    </button>
+                  )}
+                  <span className="tabular-nums">{noteDraft.length}/500</span>
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
-    </Sketch>
+    </section>
   );
 });
 
@@ -577,9 +939,12 @@ export const Home = React.memo(function Home({
           : 'Mulai catat suhu basal untuk mengenali puncak subur.';
     }
   }
+  const [heroSheetOpen, setHeroSheetOpen] = useState(false);
   const todayLog = data.logs[today] || {};
   const sticker = todayLog.sticker;
-  const heroAccent = HERO_RING_ACCENT;
+  const phaseMood = getPhaseMood(s.phase);
+  const heroAccent = phaseMood.accent;
+  const heroWash = phaseMood.wash;
   const todayMoodLabel = MOODS.find((m) => m.id === todayLog.mood)?.label || null;
   const todaySymptoms: string[] = Array.isArray(todayLog.symptoms) ? todayLog.symptoms : [];
   const todayWaterMl = typeof todayLog.waterMl === 'number' && todayLog.waterMl > 0 ? todayLog.waterMl : 0;
@@ -614,26 +979,32 @@ export const Home = React.memo(function Home({
           <div style={{position: 'relative'}}>
             <div
               aria-hidden="true"
-              className={`mu-hero-glow${s.phase === 'subur' ? ' mu-hero-glow--subur' : ''}`}
+              className={`mu-hero-glow ${phaseMood.glowClass}`}
             />
             <div
               style={{
-                borderRadius: 26,
+                borderRadius: 28,
                 position: 'relative',
                 zIndex: 1,
                 overflow: 'hidden',
-                border: `1px solid ${C.line}`,
-                background: `linear-gradient(180deg, ${HERO_WASH} 0%, var(--c-card) 68%)`,
-                boxShadow: `0 16px 36px -22px color-mix(in srgb, ${heroAccent} 32%, transparent), 0 4px 16px -8px var(--c-drop-shadow)`,
+                border: `1px solid color-mix(in srgb, ${heroAccent} 22%, var(--c-line))`,
+                background: `linear-gradient(180deg, ${heroWash} 0%, var(--c-card) 76%)`,
+                boxShadow: `inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 18px 40px -24px color-mix(in srgb, ${heroAccent} 34%, transparent), 0 4px 16px -8px var(--c-drop-shadow)`,
               }}
             >
               <div
+                aria-hidden="true"
+                className="mu-hero-shimmer"
+                style={{'--mu-shimmer-accent': heroAccent} as React.CSSProperties}
+              />
+              <div
                 style={{
                   position: 'relative',
+                  zIndex: 1,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  padding: '20px 20px 20px',
+                  padding: '22px 20px 20px',
                 }}
               >
                 {/* Top phase kicker */}
@@ -643,11 +1014,11 @@ export const Home = React.memo(function Home({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: sticker ? 'space-between' : 'center',
-                    marginBottom: 8,
-                    minHeight: 26,
+                    marginBottom: 10,
+                    minHeight: sticker ? 40 : 26,
                   }}
                 >
-                  {!s.empty && (
+                  {!s.empty ? (
                     <AnimatedShinyText
                       baseColor={C.soft}
                       glintColor={heroAccent}
@@ -655,28 +1026,27 @@ export const Home = React.memo(function Home({
                     >
                       {`${PHASE_LABEL[s.phase] || 'Siklus'} · Hari ke-${s.cycleDay}/${s.cycle}`}
                     </AnimatedShinyText>
+                  ) : (
+                    <span className="text-[12px] font-semibold tracking-[0.02em]" style={{color: C.soft}}>
+                      Pelacak siklus pribadi
+                    </span>
                   )}
 
                   {!!sticker && (
-                    <div
-                      style={{
-                        backgroundColor: 'var(--c-card)',
-                        border: `1px solid ${C.line}`,
-                        borderRadius: 999,
-                        padding: 3,
-                        boxShadow: '0 2px 6px var(--c-drop-shadow)',
-                      }}
-                    >
-                      <Pop key={sticker} on>
-                        <LiveSticker id={sticker} size={26} />
-                      </Pop>
-                    </div>
+                    <Pop key={sticker} on>
+                      <LiveSticker id={sticker} size={40} />
+                    </Pop>
                   )}
                 </div>
 
                 {s.empty ? (
-                  <div style={{margin: '4px 0'}}>
-                    <Mascot phase={s.phase} size={156} />
+                  <div className="my-1 flex flex-col items-center">
+                    <Mascot phase={s.phase} size={154} />
+                    <div
+                      aria-hidden="true"
+                      className="-mt-2 h-2.5 w-24 rounded-full blur-[5px]"
+                      style={{backgroundColor: 'var(--c-drop-shadow)'}}
+                    />
                   </div>
                 ) : (
                   <div style={{position: 'relative', padding: 2}}>
@@ -693,7 +1063,7 @@ export const Home = React.memo(function Home({
                 {!s.empty && (
                   <div
                     aria-hidden="true"
-                    className="mt-2 flex items-center justify-center gap-3 text-[11.5px] font-medium"
+                    className="mt-2.5 flex items-center justify-center gap-3.5 text-[11.5px] font-medium"
                     style={{color: C.soft}}
                   >
                     <span className="inline-flex items-center gap-1.5">
@@ -712,13 +1082,13 @@ export const Home = React.memo(function Home({
                 )}
 
                 <h2
-                  className="font-display mt-3.5 text-center text-[28px] font-extrabold leading-tight tracking-[-0.025em] sm:text-[31px]"
+                  className="font-display mt-3.5 text-center text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] sm:text-[31px]"
                   style={{color: C.ink}}
                 >
                   {title}
                 </h2>
                 <p
-                  className="mt-1.5 text-center text-[14px] leading-relaxed"
+                  className="mt-1.5 mb-0 text-center text-[14px] leading-relaxed"
                   style={{color: C.soft, maxWidth: 280}}
                 >
                   {tip}
@@ -788,7 +1158,56 @@ export const Home = React.memo(function Home({
             </Sketch>
           )}
 
-          {s.ongoing ? (
+          {s.empty ? (
+            <>
+              <ShimmerButton
+                minHeight={48}
+                onClick={() => setHeroSheetOpen(true)}
+                style={{width: '100%'}}
+              >
+                <span>Mulai catat haid</span>
+              </ShimmerButton>
+
+              <Sheet
+                open={heroSheetOpen}
+                onClose={() => setHeroSheetOpen(false)}
+                title="Mulai catat haid"
+                description="Pilih cara mulai mencatat siklusmu."
+              >
+                <RowGroup title="Pilih cara mulai">
+                  <Row
+                    Icon={Droplet}
+                    label="Haid mulai hari ini"
+                    value="Tandai hari ini"
+                    onPress={() => {
+                      setHeroSheetOpen(false);
+                      onStart(today);
+                    }}
+                  />
+                  <Row
+                    Icon={CalendarDays}
+                    label="Haid terakhir sudah lewat"
+                    value="Pilih tanggalnya"
+                    onPress={() => {
+                      setHeroSheetOpen(false);
+                      onPickDate();
+                    }}
+                  />
+                  {onLoadExample && !data.example && (
+                    <Row
+                      Icon={Sparkles}
+                      label="Coba dengan data contoh"
+                      value="Simulasi"
+                      onPress={() => {
+                        setHeroSheetOpen(false);
+                        onLoadExample();
+                      }}
+                    />
+                  )}
+                </RowGroup>
+              </Sheet>
+            </>
+          ) : s.ongoing ? (
             <Button
               label="Haid selesai hari ini"
               fill={C.card}
@@ -806,35 +1225,6 @@ export const Home = React.memo(function Home({
             >
               <span>Haid mulai hari ini</span>
             </ShimmerButton>
-          )}
-
-          {s.empty && (
-            <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
-              <Button
-                label="Haid terakhir sudah lewat? Pilih tanggalnya"
-                onPress={onPickDate}
-                style={{width: '100%'}}
-              />
-              {onLoadExample && !data.example && (
-                <button
-                  type="button"
-                  onClick={onLoadExample}
-                  className="bk-press cursor-pointer"
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    padding: '6px 8px',
-                    color: C.soft,
-                    fontSize: 13.5,
-                    fontWeight: 600,
-                    textDecoration: 'underline',
-                    textUnderlineOffset: 4,
-                  }}
-                >
-                  Coba dengan data contoh
-                </button>
-              )}
-            </div>
           )}
 
           {/* Grounded real-data snapshot card balancing the left desktop column */}
@@ -1271,7 +1661,7 @@ export const Calendar = React.memo(function Calendar({
                   {starts ? (
                     <Button
                       label={`Hapus haid ${fmt(picked)}`}
-                      color={C.berry}
+                      color={C.danger}
                       size="sm"
                       onPress={() => onRemove(picked)}
                     />

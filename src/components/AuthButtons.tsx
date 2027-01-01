@@ -1,5 +1,4 @@
 import React from 'react';
-import {BText, C, Rough} from './theme';
 
 export const GoogleMark = () => (
   <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden="true" style={{flexShrink: 0}}>
@@ -69,39 +68,17 @@ export function ProviderButton({
       type="button"
       disabled={busy}
       onClick={onPress}
-      className="bk-press"
+      className={`bk-press flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 text-[15px] font-bold ${
+        isApple ? 'bk-btn-apple border-none' : 'bk-btn-surface border'
+      }`}
       style={{
-        position: 'relative',
-        width: '100%',
-        minHeight: 48,
-        background: 'transparent',
-        border: 'none',
-        padding: 0,
-        display: 'flex',
-        alignItems: 'stretch',
+        boxShadow: isApple
+          ? '0 8px 20px -12px var(--c-drop-shadow)'
+          : '0 4px 12px -8px var(--c-drop-shadow)',
       }}
     >
-      <Rough
-        fill={isApple ? '#302E29' : C.card}
-        stroke={isApple ? '#302E29' : C.line}
-        radius={16}
-      />
-      <span
-        style={{
-          position: 'relative',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 10,
-          width: '100%',
-          padding: '10px 18px',
-        }}
-      >
-        {isApple ? <AppleMark color="#FFFFFF" /> : <GoogleMark />}
-        <BText size={15.5} weight={700} color={isApple ? '#FFFFFF' : C.ink}>
-          {label || (isApple ? 'Masuk dengan Apple' : 'Masuk dengan Google')}
-        </BText>
-      </span>
+      {isApple ? <AppleMark color="currentColor" /> : <GoogleMark />}
+      <span>{label || (isApple ? 'Masuk dengan Apple' : 'Masuk dengan Google')}</span>
     </button>
   );
 }

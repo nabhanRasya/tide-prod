@@ -171,15 +171,15 @@
       #page-loader {
         position: fixed;
         inset: 0;
-        z-index: 9999;
+        z-index: 9998;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 14px;
         padding: 24px;
-        background: #ffffff;
-        color: #1c182b;
+        background: var(--c-paper, #ffffff);
+        color: var(--c-ink, #1c182b);
         font-family: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
         text-align: center;
         transition: opacity .32s cubic-bezier(.16, 1, .3, 1), visibility .32s;
@@ -213,7 +213,7 @@
         padding: 10px 20px;
         border: 0;
         border-radius: 999px;
-        background: #1c182b;
+        background: #5B3FC4;
         color: #ffffff;
         font-family: inherit;
         font-size: 0.875rem;
@@ -245,11 +245,15 @@
       <button type="button" id="loader-retry" class="loader-retry" onclick="location.reload()">Muat ulang</button>
     </div>
     <script>
-      window.__hideTideLoader = function () {
+      window.__hideTideLoader = function (immediate) {
         var el = document.getElementById('page-loader');
         var root = document.getElementById('root');
         if (!el || el.dataset.done || !root || !root.childElementCount) return;
         el.dataset.done = '1';
+        if (immediate) {
+          if (el.parentNode) el.parentNode.removeChild(el);
+          return;
+        }
         el.classList.add('is-done');
         setTimeout(function () {
           if (el.parentNode) el.parentNode.removeChild(el);
@@ -257,17 +261,11 @@
       };
       setTimeout(function () {
         var root = document.getElementById('root');
-        if (root && root.childElementCount) {
-          window.__hideTideLoader();
-        }
-      }, 2400);
-      setTimeout(function () {
-        var root = document.getElementById('root');
         var btn = document.getElementById('loader-retry');
         if ((!root || !root.childElementCount) && btn) {
           btn.style.display = 'inline-flex';
         }
-      }, 4500);
+      }, 5500);
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, SafeAreaView, View } from 'react-native';
-import { Logo } from './doodles';
+import { TideLogo } from './doodles';
 import { formatAuthError, signInWithApple, signInWithEmail, signInWithGoogle, signUpWithEmail } from './firebase';
 import { KeyboardAwareScrollView } from './keyboard';
 import { BText, Box, Button, C, Glyph, RoughLine, Sketch } from './theme';
@@ -63,9 +63,8 @@ export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
       >
         <Sketch pad={20} style={{ width: '100%', maxWidth: 380 }}>
             <View style={{ gap: 10 }}>
-              <View style={{ alignItems: 'center', gap: 4, marginBottom: 4 }}>
-                <Logo size={58} />
-                <BText title size={34}>Tide</BText>
+              <View style={{ alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                <TideLogo size={26} />
                 <BText size={15.5} color={C.soft} style={{ textAlign: 'center' }}>
                   Kenali siklusmu, satu bulan demi satu bulan.
                 </BText>

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Animated, Pressable, TextInput, View } from 'react-native';
+import { Animated, Modal, Pressable, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { unlocked } from './achievements';
 import { BULAN, dayKindWithStats, fertileWindowForMonth, fmt, fromDay, hasLog, stats, summary, toDay } from './cycle';
@@ -58,8 +58,85 @@ const PHASE_LABEL = {
   subur: 'Masa subur',
   luteal: 'Fase luteal',
   telat: 'Terlambat',
-  empty: 'Selamat datang',
+  empty: 'Pelacak siklus pribadi',
 };
+
+const phaseHeroBg = (phase) =>
+  ({
+    haid: C.heroHaid,
+    folikular: C.heroFolikular,
+    subur: C.heroSubur,
+    luteal: C.heroLuteal,
+    telat: C.heroTelat,
+    empty: C.heroEmpty,
+  })[phase] || C.heroEmpty;
+
+const FLOW_LEVELS = [
+  { id: 'Flek', desc: 'Bercak ringan', drops: 1 },
+  { id: 'Sedikit', desc: 'Aliran pelan', drops: 2 },
+  { id: 'Sedang', desc: 'Normal harian', drops: 3 },
+  { id: 'Banyak', desc: 'Perlu ganti rutin', drops: 4 },
+];
+
+const JOURNAL_PROMPTS = [
+  'Tidur nyenyak',
+  'Kram ringan',
+  'Mood stabil',
+  'Minum cukup',
+  'Butuh istirahat',
+];
+
+const DropSvg = ({ filled }) => (
+  <Svg width={13} height={15} viewBox="0 0 24 24">
+    <Path
+      d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"
+      fill={filled ? '#E04F82' : 'none'}
+      stroke={filled ? '#E04F82' : C.stroke}
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      opacity={filled ? 1 : 0.45}
+    />
+  </Svg>
+);
+
+const SheetOptionRow = ({ icon, label, value, onPress, last = false }) => (
+  <Pressable
+    onPress={onPress}
+    accessibilityRole="button"
+    style={{
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 14,
+      borderBottomWidth: last ? 0 : 1,
+      borderBottomColor: C.line,
+    }}
+  >
+    <View
+      style={{
+        width: 34,
+        height: 34,
+        borderRadius: 10,
+        backgroundColor: C.muted,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <AppIcon name={icon} size={16} color={C.ink} />
+    </View>
+    <BText size={15} weight={600} color={C.ink} style={{ flex: 1 }}>
+      {label}
+    </BText>
+    {!!value && (
+      <BText size={13} weight={500} color={C.soft}>
+        {value}
+      </BText>
+    )}
+    <AppIcon name="chevron-right" size={16} color={C.soft} />
+  </Pressable>
+);
 
 const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog, onPickSticker }) {
   const sym = log.symptoms || [];
@@ -95,16 +172,99 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
 
   const latestLog = useMemo(() => ({ ...log, note: noteDraft }), [log, noteDraft]);
 
+  const moodMeta = useMemo(() => MOODS.find((m) => m.id === log.mood) || null, [log.mood]);
+  const filledTabs = useMemo(() => {
+    let count = 0;
+    if (log.mood || log.sticker) count += 1;
+    if (hasWellnessLog(log)) count += 1;
+    if (log.flow) count += 1;
+    if (sym.length > 0) count += 1;
+    if (noteDraft.trim()) count += 1;
+    return count;
+  }, [log, sym.length, noteDraft]);
+
+  const bbtVal =
+    typeof log.bbtTemp === 'number' && Number.isFinite(log.bbtTemp) ? log.bbtTemp : null;
+
+  const summaryPills = useMemo(() => {
+    const items = [];
+    if (moodMeta) items.push({ key: 'mood', tab: 'mood', text: `Mood: ${moodMeta.label}` });
+    if (log.sleepHours > 0) items.push({ key: 'sleep', tab: 'body', text: `Tidur ${log.sleepHours}j` });
+    if (log.energy >= 1) items.push({ key: 'energy', tab: 'body', text: `Energi ${log.energy}/5` });
+    if (bbtVal !== null) items.push({ key: 'bbt', tab: 'body', text: `${bbtVal.toFixed(1)} °C` });
+    if (log.flow) items.push({ key: 'flow', tab: 'flow', text: `Darah: ${log.flow}` });
+    if (sym.length > 0) {
+      items.push({ key: 'sym', tab: 'symptom', text: sym.length === 1 ? sym[0] : `${sym.length} keluhan` });
+    }
+    if (noteDraft.trim()) items.push({ key: 'note', tab: 'note', text: 'Jurnal tertulis' });
+    return items;
+  }, [moodMeta, log.sleepHours, log.energy, bbtVal, log.flow, sym, noteDraft]);
+
   return (
-    <Sketch>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <Heading icon="pen" tint={C.muted}>Catatan {fmt(date)}</Heading>
-        {!!log.mood && (
-          <BText size={15} color={C.soft}>
-            {MOODS.find((m) => m.id === log.mood)?.label}
+    <View
+      style={{
+        borderRadius: 24,
+        backgroundColor: C.card,
+        borderWidth: 1,
+        borderColor: C.line,
+        padding: 16,
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
+        <View style={{ flex: 1 }}>
+          <Heading>Catatan {fmt(date)}</Heading>
+          <BText size={12.5} weight={500} color={C.soft} style={{ marginTop: 2 }}>
+            {filledTabs > 0
+              ? `${filledTabs} dari 5 bagian sudah tercatat`
+              : 'Ketuk salah satu bagian untuk mulai mencatat'}
           </BText>
+        </View>
+        {!!moodMeta && (
+          <Pressable
+            onPress={() => setPart('mood')}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingHorizontal: 11,
+              paddingVertical: 6,
+              borderRadius: 999,
+              backgroundColor: `${moodMeta.colors[0]}26`,
+            }}
+          >
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: moodMeta.colors[0] }} />
+            <BText size={12.5} weight={700} color={C.ink}>
+              {moodMeta.label}
+            </BText>
+          </Pressable>
         )}
       </View>
+
+      {summaryPills.length > 0 && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+          {summaryPills.map((item) => {
+            const activeTab = part === item.tab;
+            return (
+              <Pressable
+                key={item.key}
+                onPress={() => setPart(item.tab)}
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 5,
+                  borderRadius: 999,
+                  backgroundColor: activeTab ? C.lilac : C.paper,
+                  borderWidth: 1,
+                  borderColor: activeTab ? C.berry : C.line,
+                }}
+              >
+                <BText size={11.5} weight={600} color={activeTab ? C.berry : C.soft}>
+                  {item.text}
+                </BText>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
 
       <Tabs
         value={part}
@@ -114,7 +274,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
           { id: 'body', label: 'Tubuh', filled: hasWellnessLog(log) },
           { id: 'flow', label: 'Darah', filled: !!log.flow },
           { id: 'symptom', label: 'Keluhan', filled: sym.length > 0 },
-          { id: 'note', label: 'Jurnal', filled: !!noteDraft },
+          { id: 'note', label: 'Jurnal', filled: !!noteDraft.trim() },
         ]}
       />
 
@@ -175,9 +335,21 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
 
         {part === 'body' && (
           <View style={{ gap: 12 }}>
-            <View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                <BText size={14} weight={700}>Durasi tidur</BText>
+            <View
+              style={{
+                borderRadius: 16,
+                backgroundColor: C.paper,
+                borderWidth: 1,
+                borderColor: C.line,
+                padding: 12,
+                gap: 10,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <AppIcon name="moon" size={15} color={C.soft} />
+                  <BText size={13.5} weight={700}>Durasi tidur</BText>
+                </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Button
                     label="−"
@@ -229,7 +401,10 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             </View>
 
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
-              <BText size={14} weight={700} style={{ marginBottom: 6 }}>Energi hari ini (1–5)</BText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <AppIcon name="zap" size={15} color={C.soft} />
+                <BText size={13.5} weight={700}>Energi hari ini (1–5)</BText>
+              </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {ENERGY_OPTIONS.map((opt) => {
                   const on = log.energy === opt.value;
@@ -252,7 +427,10 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             </View>
 
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
-              <BText size={14} weight={700} style={{ marginBottom: 6 }}>Tingkat nyeri / kram (0–5)</BText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <AppIcon name="activity" size={15} color={C.soft} />
+                <BText size={13.5} weight={700}>Tingkat nyeri / kram (0–5)</BText>
+              </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {PAIN_OPTIONS.map((opt) => {
                   const on = log.painLevel === opt.value;
@@ -274,17 +452,20 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
               </View>
             </View>
 
-            <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                <BText size={14} weight={700}>Suhu basal (BBT)</BText>
+            <View style={{ borderRadius: 16, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, padding: 12 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <AppIcon name="thermometer" size={15} color={C.soft} />
+                  <BText size={13.5} weight={700}>Suhu basal (BBT)</BText>
+                </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Button
                     label="−"
                     size="sm"
-                    disabled={log.bbtTemp !== undefined && log.bbtTemp <= BBT_MIN}
+                    disabled={bbtVal !== null && bbtVal <= BBT_MIN}
                     onPress={() => {
                       flushNote();
-                      const next = normalizeBbtTemp((log.bbtTemp ?? 36.6) - 0.1);
+                      const next = normalizeBbtTemp((bbtVal ?? 36.6) - 0.1);
                       const draft = { ...latestLog };
                       if (next === null) delete draft.bbtTemp;
                       else draft.bbtTemp = next;
@@ -292,19 +473,19 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                     }}
                   />
                   <BText size={14.5} weight={700} tabular style={{ minWidth: 60, textAlign: 'center' }}>
-                    {log.bbtTemp !== undefined ? `${log.bbtTemp.toFixed(1)} °C` : '—'}
+                    {bbtVal !== null ? `${bbtVal.toFixed(1)} °C` : '—'}
                   </BText>
                   <Button
                     label="+"
                     size="sm"
-                    disabled={log.bbtTemp !== undefined && log.bbtTemp >= BBT_MAX}
+                    disabled={bbtVal !== null && bbtVal >= BBT_MAX}
                     onPress={() => {
                       flushNote();
-                      const next = normalizeBbtTemp((log.bbtTemp ?? 36.4) + 0.1);
+                      const next = normalizeBbtTemp((bbtVal ?? 36.4) + 0.1);
                       onLog(date, { ...latestLog, bbtTemp: next ?? 36.5 });
                     }}
                   />
-                  {log.bbtTemp !== undefined && (
+                  {bbtVal !== null && (
                     <Chip
                       label="Hapus"
                       on={false}
@@ -321,8 +502,11 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             </View>
 
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
-              <BText size={14} weight={700} style={{ marginBottom: 6 }}>Cairan serviks</BText>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <AppIcon name="droplet" size={15} color={C.soft} />
+                <BText size={13.5} weight={700}>Cairan serviks</BText>
+              </View>
+              <View style={ { flexDirection: 'row', flexWrap: 'wrap', gap: 6 } }>
                 {CERVICAL_MUCUS_OPTIONS.map((opt) => {
                   const on = log.cervicalMucus === opt;
                   return (
@@ -344,7 +528,10 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             </View>
 
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
-              <BText size={14} weight={700} style={{ marginBottom: 6 }}>Obat & suplemen</BText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <AppIcon name="shield" size={15} color={C.soft} />
+                <BText size={13.5} weight={700}>Obat & suplemen</BText>
+              </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {MED_PRESETS.map((med) => {
                   const currentMeds = Array.isArray(log.meds) ? log.meds : [];
@@ -372,7 +559,10 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             </View>
 
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
-              <BText size={14} weight={700} style={{ marginBottom: 6 }}>Olahraga</BText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                <AppIcon name="heart" size={15} color={C.soft} />
+                <BText size={13.5} weight={700}>Olahraga</BText>
+              </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {EXERCISE_OPTIONS.map((ex) => {
                   const on = log.exercise === ex;
@@ -399,17 +589,40 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
 
         {part === 'flow' && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {['Flek', 'Sedikit', 'Sedang', 'Banyak'].map((v) => (
-              <Chip
-                key={v}
-                label={v}
-                on={log.flow === v}
-                onPress={() => {
-                  flushNote();
-                  onLog(date, { ...latestLog, flow: log.flow === v ? null : v });
-                }}
-              />
-            ))}
+            {FLOW_LEVELS.map(({ id, desc, drops }) => {
+              const on = log.flow === id;
+              return (
+                <Pressable
+                  key={id}
+                  onPress={() => {
+                    flushNote();
+                    onLog(date, { ...latestLog, flow: on ? null : id });
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  style={{
+                    flexGrow: 1,
+                    minWidth: '46%',
+                    borderRadius: 16,
+                    padding: 12,
+                    backgroundColor: on ? C.heroHaid : C.paper,
+                    borderWidth: on ? 1.5 : 1,
+                    borderColor: on ? C.berry : C.line,
+                    gap: 6,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                    {[0, 1, 2, 3].map((i) => (
+                      <DropSvg key={i} filled={i < drops} />
+                    ))}
+                  </View>
+                  <View>
+                    <BText size={14} weight={700} color={C.ink}>{id}</BText>
+                    <BText size={11.5} color={C.soft}>{desc}</BText>
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
@@ -436,35 +649,93 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
         )}
 
         {part === 'note' && (
-          <TextInput
-            value={noteDraft}
-            onChangeText={(val) => {
-              setNoteDraft(val);
-              pendingNoteRef.current = { date, log, value: val };
-              if (noteTimer.current) clearTimeout(noteTimer.current);
-              noteTimer.current = setTimeout(flushNote, 320);
-            }}
-            onBlur={flushNote}
-            multiline
-            maxLength={500}
-            placeholder="Tulis catatan kecil untuk hari ini..."
-            placeholderTextColor={C.soft}
-            style={{
-              minHeight: 82,
-              padding: 11,
-              backgroundColor: C.paper,
-              borderColor: C.line,
-              borderWidth: 1.5,
-              borderRadius: 16,
-              fontSize: 15,
-              fontFamily: 'Figtree_600SemiBold',
-              color: C.ink,
-              textAlignVertical: 'top',
-            }}
-          />
+          <View style={{ gap: 10 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+              {JOURNAL_PROMPTS.map((prompt) => {
+                const included = noteDraft.toLowerCase().includes(prompt.toLowerCase());
+                return (
+                  <Pressable
+                    key={prompt}
+                    onPress={() => {
+                      if (included) return;
+                      const val = (noteDraft.trim() ? `${noteDraft.trim()}. ${prompt}` : prompt).slice(0, 500);
+                      setNoteDraft(val);
+                      pendingNoteRef.current = { date, log, value: val };
+                      if (noteTimer.current) clearTimeout(noteTimer.current);
+                      noteTimer.current = setTimeout(flushNote, 320);
+                    }}
+                    style={{
+                      paddingHorizontal: 10,
+                      paddingVertical: 5,
+                      borderRadius: 999,
+                      backgroundColor: included ? C.lilac : C.paper,
+                      borderWidth: 1,
+                      borderColor: included ? C.berry : C.line,
+                    }}
+                  >
+                    <BText size={11.5} weight={600} color={included ? C.berry : C.soft}>
+                      + {prompt}
+                    </BText>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View
+              style={{
+                borderRadius: 16,
+                backgroundColor: C.paper,
+                borderWidth: 1,
+                borderColor: C.line,
+                overflow: 'hidden',
+              }}
+            >
+              <TextInput
+                value={noteDraft}
+                onChangeText={(val) => {
+                  setNoteDraft(val);
+                  pendingNoteRef.current = { date, log, value: val };
+                  if (noteTimer.current) clearTimeout(noteTimer.current);
+                  noteTimer.current = setTimeout(flushNote, 320);
+                }}
+                onBlur={flushNote}
+                multiline
+                maxLength={500}
+                placeholder="Tulis catatan kecil untuk hari ini..."
+                placeholderTextColor={C.soft}
+                style={{
+                  minHeight: 92,
+                  paddingHorizontal: 12,
+                  paddingTop: 11,
+                  paddingBottom: 8,
+                  fontSize: 14.5,
+                  fontFamily: 'Figtree_600SemiBold',
+                  color: C.ink,
+                  textAlignVertical: 'top',
+                }}
+              />
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: 12,
+                  paddingVertical: 7,
+                  borderTopWidth: 1,
+                  borderTopColor: C.line,
+                }}
+              >
+                <BText size={11.5} color={C.soft}>
+                  {noteDraft.trim() ? 'Tersimpan otomatis' : 'Tersimpan di perangkat'}
+                </BText>
+                <BText size={11.5} color={C.soft} tabular>
+                  {noteDraft.length}/500
+                </BText>
+              </View>
+            </View>
+          </View>
         )}
       </View>
-    </Sketch>
+    </View>
   );
 });
 
@@ -1153,8 +1424,10 @@ export const Home = React.memo(function Home({
         : 'Mulai catat suhu basal untuk mengenali puncak subur.';
     }
   }
+  const [heroSheetOpen, setHeroSheetOpen] = useState(false);
   const todayLog = data.logs[today] || {};
   const sticker = todayLog.sticker;
+  const heroBg = phaseHeroBg(s.phase);
   const todayMoodLabel = MOODS.find((m) => m.id === todayLog.mood)?.label || null;
   const todaySymptoms = Array.isArray(todayLog.symptoms) ? todayLog.symptoms : [];
   const todayWaterMl = typeof todayLog.waterMl === 'number' && todayLog.waterMl > 0 ? todayLog.waterMl : 0;
@@ -1169,16 +1442,16 @@ export const Home = React.memo(function Home({
           borderRadius: 28,
           borderWidth: 1,
           borderColor: C.line,
-          backgroundColor: C.heroEmpty,
-          paddingHorizontal: 16,
-          paddingTop: 16,
+          backgroundColor: heroBg,
+          paddingHorizontal: 18,
+          paddingTop: 18,
           paddingBottom: 20,
           alignItems: 'center',
           shadowColor: C.berry,
-          shadowOpacity: 0.14,
+          shadowOpacity: 0.12,
           shadowRadius: 18,
           shadowOffset: { width: 0, height: 8 },
-          elevation: 5,
+          elevation: 4,
         }}
       >
         <View
@@ -1188,20 +1461,18 @@ export const Home = React.memo(function Home({
             alignItems: 'center',
             justifyContent: sticker ? 'space-between' : 'center',
             marginBottom: 8,
-            minHeight: 28,
+            minHeight: sticker ? 40 : 28,
           }}
         >
           <View style={{ paddingVertical: 4 }}>
-            <BText size={13.5} weight={700} color={C.soft} tabular>
+            <BText size={13} weight={700} color={C.soft} tabular>
               {s.empty ? PHASE_LABEL.empty : `${PHASE_LABEL[s.phase] || 'Siklus'} · Hari ke-${s.cycleDay}/${s.cycle}`}
             </BText>
           </View>
           {!!sticker && (
-            <View style={{ backgroundColor: C.card, borderRadius: 999, padding: 3 }}>
-              <Pop on>
-                <LiveSticker id={sticker} size={30} />
-              </Pop>
-            </View>
+            <Pop on>
+              <LiveSticker id={sticker} size={40} />
+            </Pop>
           )}
         </View>
 
@@ -1256,7 +1527,110 @@ export const Home = React.memo(function Home({
         </Sketch>
       )}
 
-      {s.ongoing ? (
+      {s.empty ? (
+        <>
+          <Button
+            label="Mulai catat haid"
+            fill={C.berry}
+            color="#FFFFFF"
+            stroke={C.berryHover}
+            size="lg"
+            onPress={() => setHeroSheetOpen(true)}
+          />
+          <Modal
+            visible={heroSheetOpen}
+            transparent
+            animationType="slide"
+            onRequestClose={() => setHeroSheetOpen(false)}
+          >
+            <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(18, 15, 26, 0.45)' }}>
+              <Pressable style={{ flex: 1 }} onPress={() => setHeroSheetOpen(false)} />
+              <View
+                style={{
+                  backgroundColor: C.card,
+                  borderTopLeftRadius: 26,
+                  borderTopRightRadius: 26,
+                  paddingHorizontal: 18,
+                  paddingTop: 18,
+                  paddingBottom: 28,
+                  gap: 14,
+                }}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+                  <View style={{ flex: 1 }}>
+                    <BText title size={20} weight={700}>Mulai catat haid</BText>
+                    <BText size={13.5} color={C.soft} style={{ marginTop: 2 }}>
+                      Pilih cara mulai mencatat siklusmu.
+                    </BText>
+                  </View>
+                  <Pressable
+                    onPress={() => setHeroSheetOpen(false)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Tutup"
+                    style={{
+                      width: 34,
+                      height: 34,
+                      borderRadius: 17,
+                      backgroundColor: C.muted,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    <AppIcon name="x" size={16} color={C.ink} />
+                  </Pressable>
+                </View>
+
+                <View>
+                  <BText size={12} weight={600} color={C.soft} style={{ marginBottom: 6, marginLeft: 4 }}>
+                    Pilih cara mulai
+                  </BText>
+                  <View
+                    style={{
+                      borderRadius: 18,
+                      backgroundColor: C.paper,
+                      borderWidth: 1,
+                      borderColor: C.line,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <SheetOptionRow
+                      icon="droplet"
+                      label="Haid mulai hari ini"
+                      value="Tandai hari ini"
+                      onPress={() => {
+                        setHeroSheetOpen(false);
+                        onStart(today);
+                      }}
+                    />
+                    <SheetOptionRow
+                      icon="calendar"
+                      label="Haid terakhir sudah lewat"
+                      value="Pilih tanggalnya"
+                      last={!(onLoadExample && !data.example)}
+                      onPress={() => {
+                        setHeroSheetOpen(false);
+                        onPickDate();
+                      }}
+                    />
+                    {onLoadExample && !data.example && (
+                      <SheetOptionRow
+                        icon="sparkles"
+                        label="Coba dengan data contoh"
+                        value="Simulasi"
+                        last
+                        onPress={() => {
+                          setHeroSheetOpen(false);
+                          onLoadExample();
+                        }}
+                      />
+                    )}
+                  </View>
+                </View>
+              </View>
+            </View>
+          </Modal>
+        </>
+      ) : s.ongoing ? (
         <Button label="Haid selesai hari ini" fill={C.card} color={C.ink} stroke={C.line} size="lg" onPress={() => onEnd(today)} />
       ) : (
         <Button label="Haid mulai hari ini" fill={C.berry} color="#FFFFFF" stroke={C.berryHover} size="lg" onPress={() => onStart(today)} />
@@ -1296,19 +1670,6 @@ export const Home = React.memo(function Home({
             </View>
           )}
         </Sketch>
-      )}
-
-      {s.empty && (
-        <View style={{ gap: 8 }}>
-          <Button label="Haid terakhir sudah lewat? Pilih tanggalnya" onPress={onPickDate} />
-          {onLoadExample && !data.example && (
-            <Pressable onPress={onLoadExample} style={{ alignItems: 'center', paddingVertical: 6 }}>
-              <BText size={13.5} weight={600} color={C.soft} style={{ textDecorationLine: 'underline' }}>
-                Coba dengan data contoh
-              </BText>
-            </Pressable>
-          )}
-        </View>
       )}
 
       <DayLog date={today} log={data.logs[today]} data={data} gotIds={gotIds} onLog={onLog} onPickSticker={onPickSticker} />

@@ -14,8 +14,8 @@ export interface InitialViewParams {
  * Precedence:
  * 1. Explicit `?autostart=1` bypasses landing & onboarding straight to the app shell.
  * 2. Explicit `?view=landing` / `#landing` opens the landing page.
- * 3. Explicit `?view=onboarding` / `#onboarding` opens onboarding on mobile (or app/QuickSetup on desktop).
- * 4. Explicit `?view=app` / `#app` enters the web app (onboarding on mobile if not done & no data; straight to app/QuickSetup on desktop).
+ * 3. Explicit `?view=onboarding` / `#onboarding` opens onboarding on both mobile and desktop.
+ * 4. Explicit `?view=app` / `#app` enters the web app (onboarding if not done & no existing data; otherwise app).
  * 5. Returning users (existing data or completed onboarding) go straight to the app.
  * 6. First-time visitors start on the landing page.
  */
@@ -28,10 +28,10 @@ export function resolveInitialView(params: InitialViewParams): AppEntryView {
   const viewParam = (qs.get('view') || '').toLowerCase();
   if (viewParam === 'landing' || hashClean === 'landing') return 'landing';
   if (viewParam === 'onboarding' || hashClean === 'onboarding') {
-    return params.isDesktop ? 'app' : 'onboarding';
+    return 'onboarding';
   }
   if (viewParam === 'app' || hashClean === 'app') {
-    return params.onboardingDone || params.hasExistingData || params.isDesktop ? 'app' : 'onboarding';
+    return params.onboardingDone || params.hasExistingData ? 'app' : 'onboarding';
   }
 
   if (params.hasExistingData) return 'app';
@@ -41,10 +41,10 @@ export function resolveInitialView(params: InitialViewParams): AppEntryView {
 
 /**
  * Returns the target view after the user clicks "Masuk dengan web" from the landing page.
- * Desktop skips onboarding and goes straight to QuickSetup inside the app entry flow.
+ * Both mobile and desktop route into the responsive onboarding experience.
  */
-export function viewAfterLandingEnter(isDesktop = false): AppEntryView {
-  return isDesktop ? 'app' : 'onboarding';
+export function viewAfterLandingEnter(_isDesktop = false): AppEntryView {
+  return 'onboarding';
 }
 
 /**

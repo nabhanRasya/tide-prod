@@ -312,6 +312,15 @@ export const Logo = ({ size = 44 }) => (
   </Svg>
 );
 
+export const TideLogo = ({ size = 22 }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <Mascot phase="empty" size={Math.round(size * 1.25)} animate={false} />
+    <BText title size={size} weight={800} color={C.ink} style={{ letterSpacing: -0.6 }}>
+      tide
+    </BText>
+  </View>
+);
+
 export const MOODS = [
   {id: 'senang', label: 'Senang', ...LOOKS.subur},
   {id: 'biasa', label: 'Biasa', ...LOOKS.folikular},

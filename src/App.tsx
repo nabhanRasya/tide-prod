@@ -1,13 +1,26 @@
 import React, {Suspense, useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {HelpCircle, Info, Moon, RotateCcw, Share2, Sun, WifiOff, X} from 'lucide-react';
+import {HelpCircle, Info, Moon, PanelLeft, Plus, RotateCcw, Share2, Sun, WifiOff, X} from 'lucide-react';
 import {unlocked} from './lib/achievements';
+import {
+  type ChatSettings,
+  type ChatThread,
+  createThreadId,
+  DEFAULT_CHAT_SETTINGS,
+  deleteThreadById,
+  loadChatSettings,
+  loadChatThreads,
+  normalizeChatSettings,
+  saveChatSettings,
+  saveChatThreads,
+  upsertThread,
+} from './lib/chatStore';
 import {clearHealth, healthContext, readHealth} from './lib/health';
 import {EMPTY} from './lib/backup';
 import {addStart, BULAN, exampleData, setEnd, summary, todayStr} from './lib/cycle';
 import {loadCloud, type Cloud} from './lib/cloud';
 import {applyConnectorChanges} from './lib/connector';
 import {loadWithRetry} from './lib/lazyRetry';
-import type {User, UserProfile} from './lib/firebase';
+import type {CycleGoal, User, UserProfile} from './lib/firebase';
 import {
   clampWaterMl,
   computeHydrationProgress,
@@ -22,6 +35,7 @@ import {mergeOnLogin} from './lib/sync';
 import {runTool} from './lib/tools';
 import {buildViewUrl, resolveInitialView, viewAfterLandingEnter, type AppEntryView} from './lib/viewRoute';
 import {getPin, readStorage, setPin, shareAppLink, writeStorage} from './lib/web';
+import {normalizeCycleGoal} from './lib/wellness';
 import {
   AppBar,
   BottomNav,
@@ -34,14 +48,13 @@ import {
 } from './components/Header';
 import type {InfoPageId} from './components/InfoPages';
 import {FadeIn} from './components/motion';
+import {PageLoaderOverlay, SuspenseReadyGate} from './components/PageLoader';
 import {
-  AuthSkeleton,
   CalendarSkeleton,
   CardSkeleton,
   ChatSkeleton,
   HistorySkeleton,
   PageSkeleton,
-  ScreenSkeleton,
 } from './components/skeleton';
 import {TabIcon} from './components/doodles';
 import {LiveSticker, STICKERS} from './components/stickers';
@@ -294,6 +307,15 @@ function TideApp() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const [chatSettings, setChatSettings] = useState<ChatSettings>(() =>
+    typeof window !== 'undefined' ? loadChatSettings() : {...DEFAULT_CHAT_SETTINGS},
+  );
+  const [chatThreads, setChatThreads] = useState<ChatThread[]>(() =>
+    typeof window !== 'undefined' ? loadChatThreads() : [],
+  );
+  const [activeThreadId, setActiveThreadId] = useState<string>(() => createThreadId());
+  const [chatSidebarOpen, setChatSidebarOpen] = useState(false);
+  const [chatSidebarTab, setChatSidebarTab] = useState<'history' | 'settings'>('history');
   const [chat, setChat] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
   const [chatError, setChatError] = useState('');
@@ -330,10 +352,30 @@ function TideApp() {
   todayRef.current = today;
   const chatRef = useRef<any[]>(chat);
   chatRef.current = chat;
+  const chatSettingsRef = useRef<ChatSettings>(chatSettings);
+  chatSettingsRef.current = chatSettings;
+  const activeThreadIdRef = useRef<string>(activeThreadId);
+  activeThreadIdRef.current = activeThreadId;
   const busyRef = useRef(busy);
   busyRef.current = busy;
   const chatTimerRef = useRef<number | null>(null);
   const bootLoadedRef = useRef<any>(null);
+
+  const [suspendedGate, setSuspendedGate] = useState<string | null>(null);
+  const [committedGate, setCommittedGate] = useState<string | null>(null);
+  const [landingAssetsReady, setLandingAssetsReady] = useState(false);
+
+  const handleSuspendChange = useCallback((gate: string, suspended: boolean) => {
+    setSuspendedGate((prev) => {
+      if (suspended) return gate;
+      return prev === gate ? null : prev;
+    });
+  }, []);
+
+  const handleGateCommit = useCallback((gate: string) => {
+    setSuspendedGate((prev) => (prev === gate ? null : prev));
+    setCommittedGate(gate);
+  }, []);
 
   const entryActiveName = data ? firstName(data) || profile.displayName : '';
   const hasExistingData =
@@ -344,7 +386,7 @@ function TideApp() {
   const entryView: AppEntryView =
     explicitView === 'landing'
       ? 'landing'
-      : explicitView === 'onboarding' && !isDesktop
+      : explicitView === 'onboarding'
         ? 'onboarding'
         : resolveInitialView({
             search: typeof window !== 'undefined' ? window.location.search : '',
@@ -354,6 +396,12 @@ function TideApp() {
             isDesktop,
           });
   const shouldConnectCloud = Boolean(data && entryView !== 'landing');
+
+  useEffect(() => {
+    if (entryView !== 'landing') {
+      setLandingAssetsReady(false);
+    }
+  }, [entryView]);
 
   const flushLocalStorage = useCallback(() => {
     if (localWriteTimer.current) {
@@ -827,18 +875,12 @@ function TideApp() {
         if (firstUserIdx > 0) recent = recent.slice(firstUserIdx);
         const currentData = dataRef.current;
         const prof = profileRef.current;
+        const cSettings = chatSettingsRef.current;
         const activeUserName = currentData
           ? firstName(currentData) || prof.displayName
           : prof.displayName;
-        const res = await fetch('/api/chat', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            ...(image && !recent.some((m) => m.role === 'tool') ? {image} : {}),
-            messages: recent.map(({image: _image, ...rest}: any) => rest),
-            today: activeToday,
-            name: activeUserName,
-            context: [
+        const contextStr = cSettings.includeCycleContext
+          ? [
               healthContext(readHealth()),
               currentData
                 ? buildProfileContext(currentData, activeToday, {
@@ -848,12 +890,30 @@ function TideApp() {
                 : '',
             ]
               .filter(Boolean)
-              .join(' '),
+              .join(' ')
+          : '';
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            ...(image && !recent.some((m) => m.role === 'tool') ? {image} : {}),
+            messages: recent.map(({image: _image, ...rest}: any) => rest),
+            today: activeToday,
+            name: activeUserName,
+            context: contextStr,
+            preferences: {
+              assistantName: cSettings.assistantName,
+              tone: cSettings.tone,
+              length: cSettings.length,
+              customInstruction: cSettings.customInstruction,
+            },
           }),
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(body?.error || 'Gagal menghubungi Binar. Coba lagi sebentar.');
+          throw new Error(
+            body?.error || `Gagal menghubungi ${cSettings.assistantName || 'Binar'}. Coba lagi sebentar.`,
+          );
         }
         return {
           content: typeof body.content === 'string' ? body.content : '',
@@ -984,10 +1044,20 @@ function TideApp() {
         }
         chatRef.current = history;
         setChat(history);
+        setChatThreads((prev) => {
+          const next = upsertThread(prev, activeThreadIdRef.current, history);
+          saveChatThreads(next);
+          return next;
+        });
         markMilestone('didAi');
       } catch (err: any) {
         chatRef.current = history;
         setChat(history);
+        setChatThreads((prev) => {
+          const next = upsertThread(prev, activeThreadIdRef.current, history);
+          saveChatThreads(next);
+          return next;
+        });
         setChatError(err?.message || 'Gagal mengirim. Coba lagi.');
       } finally {
         busyRef.current = false;
@@ -1031,6 +1101,11 @@ function TideApp() {
       );
       chatRef.current = nextChat;
       setChat(nextChat);
+      setChatThreads((prev) => {
+        const next = upsertThread(prev, activeThreadIdRef.current, nextChat);
+        saveChatThreads(next);
+        return next;
+      });
     },
     [save],
   );
@@ -1043,6 +1118,11 @@ function TideApp() {
     );
     chatRef.current = nextChat;
     setChat(nextChat);
+    setChatThreads((prev) => {
+      const next = upsertThread(prev, activeThreadIdRef.current, nextChat);
+      saveChatThreads(next);
+      return next;
+    });
   }, []);
 
   const onPinChange = useCallback(
@@ -1152,13 +1232,66 @@ function TideApp() {
     setMissionsOpen(false);
   }, []);
   const handleResetChat = useCallback(() => {
+    const nextId = createThreadId();
+    activeThreadIdRef.current = nextId;
+    setActiveThreadId(nextId);
     chatRef.current = [];
     setChat([]);
     setChatError('');
   }, []);
+  const handleSelectThread = useCallback(
+    (id: string) => {
+      const target = chatThreads.find((t) => t.id === id);
+      if (!target) return;
+      activeThreadIdRef.current = target.id;
+      setActiveThreadId(target.id);
+      chatRef.current = target.messages;
+      setChat(target.messages);
+      setChatError('');
+    },
+    [chatThreads],
+  );
+  const handleDeleteThread = useCallback((id: string) => {
+    setChatThreads((prev) => {
+      const next = deleteThreadById(prev, id);
+      saveChatThreads(next);
+      return next;
+    });
+    if (activeThreadIdRef.current === id) {
+      const nextId = createThreadId();
+      activeThreadIdRef.current = nextId;
+      setActiveThreadId(nextId);
+      chatRef.current = [];
+      setChat([]);
+      setChatError('');
+    }
+  }, []);
+  const handleClearAllThreads = useCallback(() => {
+    setChatThreads([]);
+    saveChatThreads([]);
+    const nextId = createThreadId();
+    activeThreadIdRef.current = nextId;
+    setActiveThreadId(nextId);
+    chatRef.current = [];
+    setChat([]);
+    setChatError('');
+  }, []);
+  const handleUpdateChatSettings = useCallback((patch: Partial<ChatSettings>) => {
+    setChatSettings((prev) => {
+      const merged = {...prev, ...patch};
+      const next =
+        patch.assistantName !== undefined
+          ? {...merged, assistantName: patch.assistantName.slice(0, 24)}
+          : normalizeChatSettings(merged);
+      chatSettingsRef.current = next;
+      saveChatSettings(next);
+      return next;
+    });
+  }, []);
   const handleQuickSetup = useCallback(
     (opts: {
       name?: string;
+      cycleGoal?: CycleGoal;
       lastStart?: string;
       cycle: number;
       period: number;
@@ -1170,16 +1303,24 @@ function TideApp() {
       const nextSettings = {
         ...current.settings,
         ...(trimmedName ? {name: trimmedName} : {}),
+        ...(opts.cycleGoal ? {cycleGoal: opts.cycleGoal} : {}),
         cycle: opts.cycle,
         period: opts.period,
         colorMode: opts.colorMode,
         setupDone: true,
       };
-      if (trimmedName) {
-        const nextProf = {...profileRef.current, displayName: trimmedName};
+      if (trimmedName || opts.cycleGoal) {
+        const patch: Partial<UserProfile> = {
+          ...(trimmedName ? {displayName: trimmedName} : {}),
+          ...(opts.cycleGoal ? {cycleGoal: opts.cycleGoal} : {}),
+        };
+        const nextProf = {...profileRef.current, ...patch};
         profileRef.current = nextProf;
         setProfile(nextProf);
         writeLocalProfile(nextProf);
+        if (user?.uid) {
+          void handleSaveProfile(patch).catch(() => {});
+        }
       }
       let nextPeriods = current.periods || [];
       if (opts.lastStart) {
@@ -1191,7 +1332,7 @@ function TideApp() {
       setShowSignInOverride(false);
       save({...current, example: false, periods: nextPeriods, settings: nextSettings});
     },
-    [save],
+    [save, user?.uid, handleSaveProfile],
   );
   const handleLoadExample = useCallback(() => {
     const current = dataRef.current;
@@ -1208,132 +1349,181 @@ function TideApp() {
     });
   }, [save]);
 
-  if (!data) {
-    return <ScreenSkeleton />;
-  }
-  if (locked) {
+  const needsQuickSetup = Boolean(
+    data && !data.settings?.setupDone && !data.example && (data.periods?.length || 0) === 0,
+  );
+  const activeGateKey = !data
+    ? 'boot'
+    : locked
+      ? 'lock'
+      : entryView === 'landing'
+        ? 'landing'
+        : entryView === 'onboarding'
+          ? 'onboarding'
+          : isDesktop && needsQuickSetup && !showSignInOverride
+            ? 'quicksetup'
+            : (showSignInOverride && !user) || (!isDesktop && !activeName && !user)
+              ? 'signin'
+              : needsQuickSetup
+                ? 'quicksetup'
+                : 'main';
+
+  const isPageLoading =
+    activeGateKey === 'boot' ||
+    suspendedGate === activeGateKey ||
+    committedGate !== activeGateKey ||
+    (activeGateKey === 'landing' && !landingAssetsReady);
+
+  const replayOnboarding = () => {
+    setShowSignInOverride(false);
+    writeOnboardingDone(false);
+    setOnboardingDone(false);
+    navigateEntryView('onboarding');
+  };
+
+  if (activeGateKey === 'boot') {
     return (
-      <Suspense fallback={<AuthSkeleton />}>
-        <LazyLock
-          pin={pin}
-          onOpen={() => setLocked(false)}
-          onForget={() => {
-            keep(EMPTY);
-            clearHealth();
-            chatRef.current = [];
-            setChat([]);
-            onPinChange(null);
-          }}
-        />
-      </Suspense>
+      <PageLoaderOverlay
+        loading
+        tone={explicitView === 'landing' ? 'landing' : 'app'}
+      />
     );
   }
 
-  if (entryView === 'landing') {
+  if (activeGateKey === 'lock') {
     return (
-      <Suspense
-        fallback={
-          <div
-            role="status"
-            aria-live="polite"
-            aria-label="Memuat halaman Tide"
-            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white p-6 text-[#24221F]"
-          >
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/tide-mark.webp"
-                alt=""
-                width={52}
-                height={45}
-                className="h-[45px] w-[52px] object-contain drop-shadow-[0_6px_14px_rgba(40,20,80,0.14)]"
-                style={{animation: 'loader-float 2.4s ease-in-out infinite'}}
-              />
-              <span
-                className="text-[2.25rem] font-extrabold leading-none tracking-[-0.025em]"
-                style={{fontFamily: '"Urbanist Variable", ui-sans-serif, system-ui, sans-serif'}}
-              >
-                tide
-              </span>
-            </div>
-          </div>
-        }
-      >
-        <LazyLanding
-          onNavigateLegal={(page, locale) => {
-            // Tandai entri riwayat ini sebagai landing, supaya tombol Back browser tidak membuka web app.
-            window.history.replaceState({view: 'landing'}, '', `${window.location.pathname}?view=landing`);
-            window.location.assign(`/${page}.html?lang=${locale}`);
-          }}
-          onOpenApp={() => {
-            setShowSignInOverride(false);
-            if (isDesktop) {
-              writeOnboardingDone(true);
-              setOnboardingDone(true);
-              navigateEntryView(viewAfterLandingEnter(true));
-            } else {
+      <>
+        <SuspenseReadyGate
+          gateKey="lock"
+          onSuspendChange={handleSuspendChange}
+          onCommit={handleGateCommit}
+        >
+          <LazyLock
+            pin={pin}
+            onOpen={() => setLocked(false)}
+            onForget={() => {
+              keep(EMPTY);
+              clearHealth();
+              chatRef.current = [];
+              setChat([]);
+              onPinChange(null);
+            }}
+          />
+        </SuspenseReadyGate>
+        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+      </>
+    );
+  }
+
+  if (activeGateKey === 'landing') {
+    return (
+      <>
+        <SuspenseReadyGate
+          gateKey="landing"
+          onSuspendChange={handleSuspendChange}
+          onCommit={handleGateCommit}
+        >
+          <LazyLanding
+            onAssetsReady={() => setLandingAssetsReady(true)}
+            onNavigateLegal={(page, locale) => {
+              // Tandai entri riwayat ini sebagai landing, supaya tombol Back browser tidak membuka web app.
+              window.history.replaceState({view: 'landing'}, '', `${window.location.pathname}?view=landing`);
+              window.location.assign(`/${page}.html?lang=${locale}`);
+            }}
+            onOpenApp={() => {
+              setShowSignInOverride(false);
               writeOnboardingDone(false);
               setOnboardingDone(false);
-              navigateEntryView(viewAfterLandingEnter(false));
-            }
-          }}
-        />
-      </Suspense>
+              navigateEntryView(viewAfterLandingEnter(isDesktop));
+            }}
+          />
+        </SuspenseReadyGate>
+        <PageLoaderOverlay loading={isPageLoading} tone="landing" />
+      </>
     );
   }
 
-  if (typeof window !== 'undefined') {
-    const win = window as Window & {__hideTideLoader?: () => void};
-    win.__hideTideLoader?.();
-  }
-
-  if (entryView === 'onboarding' && !isDesktop) {
+  if (activeGateKey === 'onboarding') {
     return (
-      <Suspense fallback={<AuthSkeleton />}>
-        <LazyOnboarding
-          onDone={() => {
-            writeOnboardingDone(true);
-            setOnboardingDone(true);
-            navigateEntryView('app');
-          }}
-          onBackToLanding={() => {
-            navigateEntryView('landing');
-          }}
-        />
-      </Suspense>
+      <>
+        <SuspenseReadyGate
+          gateKey="onboarding"
+          onSuspendChange={handleSuspendChange}
+          onCommit={handleGateCommit}
+        >
+          <LazyOnboarding
+            today={today}
+            initialName={activeName}
+            initialGoal={
+              data.settings?.setupDone
+                ? normalizeCycleGoal(data.settings?.cycleGoal || profile.cycleGoal)
+                : undefined
+            }
+            initialCycle={data.settings?.cycle || 28}
+            initialPeriod={data.settings?.period || 5}
+            initialMode={data.settings?.colorMode || 'light'}
+            onThemeChange={(patch) => handleSettings(patch)}
+            onCompleteSetup={(opts) => {
+              handleQuickSetup(opts);
+              navigateEntryView('app');
+            }}
+            onSignIn={() => {
+              writeOnboardingDone(true);
+              setOnboardingDone(true);
+              setShowSignInOverride(true);
+              navigateEntryView('app');
+            }}
+            onDone={() => {
+              writeOnboardingDone(true);
+              setOnboardingDone(true);
+              navigateEntryView('app');
+            }}
+          />
+        </SuspenseReadyGate>
+        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+      </>
     );
   }
-
-  const needsQuickSetup =
-    !data.settings?.setupDone && !data.example && (data.periods?.length || 0) === 0;
 
   if (isDesktop && needsQuickSetup && !showSignInOverride) {
     return (
-      <Suspense fallback={<AuthSkeleton />}>
-        <LazyQuickSetup
-          name={activeName}
-          today={today}
-          initialCycle={data.settings?.cycle || 28}
-          initialPeriod={data.settings?.period || 5}
-          initialMode={data.settings?.colorMode || 'light'}
-          showNameInput={!activeName && !user}
-          onSwitchToSignIn={!user ? () => setShowSignInOverride(true) : undefined}
-          onThemeChange={(patch) => handleSettings(patch)}
-          onComplete={handleQuickSetup}
-          onSkip={() => {
-            writeOnboardingDone(true);
-            setOnboardingDone(true);
-            setShowSignInOverride(false);
-            handleSettings({setupDone: true});
-          }}
-        />
-      </Suspense>
+      <>
+        <SuspenseReadyGate
+          gateKey="quicksetup"
+          onSuspendChange={handleSuspendChange}
+          onCommit={handleGateCommit}
+        >
+          <LazyQuickSetup
+            name={activeName}
+            today={today}
+            initialCycle={data.settings?.cycle || 28}
+            initialPeriod={data.settings?.period || 5}
+            initialMode={data.settings?.colorMode || 'light'}
+            showNameInput={!activeName && !user}
+            onSwitchToSignIn={!user ? () => setShowSignInOverride(true) : undefined}
+            onThemeChange={(patch) => handleSettings(patch)}
+            onComplete={handleQuickSetup}
+            onSkip={() => {
+              writeOnboardingDone(true);
+              setOnboardingDone(true);
+              setShowSignInOverride(false);
+              handleSettings({setupDone: true});
+            }}
+          />
+        </SuspenseReadyGate>
+        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+      </>
     );
   }
 
   if ((showSignInOverride && !user) || (!isDesktop && !activeName && !user)) {
     return (
       <>
-        <Suspense fallback={<AuthSkeleton />}>
+        <SuspenseReadyGate
+          gateKey="signin"
+          onSuspendChange={handleSuspendChange}
+          onCommit={handleGateCommit}
+        >
           <LazySignIn
             onStart={(n) => {
               writeOnboardingDone(true);
@@ -1353,18 +1543,10 @@ function TideApp() {
               await handleAppleSignIn();
               setShowSignInOverride(false);
             }}
-            onReplayOnboarding={
-              !isDesktop
-                ? () => {
-                    writeOnboardingDone(false);
-                    setOnboardingDone(false);
-                    navigateEntryView('onboarding');
-                  }
-                : undefined
-            }
+            onReplayOnboarding={replayOnboarding}
             onOpenInfo={setInfoPage}
           />
-        </Suspense>
+        </SuspenseReadyGate>
         <Suspense fallback={null}>
           {infoPage && (
             <LazyInfoPageModal
@@ -1374,24 +1556,32 @@ function TideApp() {
             />
           )}
         </Suspense>
+        <PageLoaderOverlay loading={isPageLoading} tone="app" />
       </>
     );
   }
 
   if (needsQuickSetup) {
     return (
-      <Suspense fallback={<AuthSkeleton />}>
-        <LazyQuickSetup
-          name={activeName}
-          today={today}
-          initialCycle={data.settings?.cycle || 28}
-          initialPeriod={data.settings?.period || 5}
-          initialMode={data.settings?.colorMode || 'light'}
-          onThemeChange={(patch) => handleSettings(patch)}
-          onComplete={handleQuickSetup}
-          onSkip={() => handleSettings({setupDone: true})}
-        />
-      </Suspense>
+      <>
+        <SuspenseReadyGate
+          gateKey="quicksetup"
+          onSuspendChange={handleSuspendChange}
+          onCommit={handleGateCommit}
+        >
+          <LazyQuickSetup
+            name={activeName}
+            today={today}
+            initialCycle={data.settings?.cycle || 28}
+            initialPeriod={data.settings?.period || 5}
+            initialMode={data.settings?.colorMode || 'light'}
+            onThemeChange={(patch) => handleSettings(patch)}
+            onComplete={handleQuickSetup}
+            onSkip={() => handleSettings({setupDone: true})}
+          />
+        </SuspenseReadyGate>
+        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+      </>
     );
   }
 
@@ -1559,19 +1749,44 @@ function TideApp() {
             right: rightActions,
           },
           Curhat: {
-            title: 'Binar',
-            subtitle: busy ? 'sedang mengetik…' : 'Curhat · Jurnal · Kontrol Tide',
+            title: chatSettings.assistantName.trim() || 'Binar',
+            subtitle: busy ? 'menyiapkan balasan…' : 'Riwayat tersimpan lokal',
+            left: (
+              <button
+                type="button"
+                aria-label={chatSidebarOpen ? 'Tutup sidebar riwayat & pengaturan' : 'Buka sidebar riwayat & pengaturan'}
+                aria-expanded={chatSidebarOpen}
+                onClick={() => setChatSidebarOpen((v) => !v)}
+                className="bk-press flex shrink-0 items-center justify-center rounded-xl border"
+                style={{
+                  width: 38,
+                  height: 38,
+                  backgroundColor: chatSidebarOpen ? C.muted : C.card,
+                  borderColor: C.line,
+                  color: C.ink,
+                }}
+              >
+                <PanelLeft size={17} strokeWidth={2} />
+              </button>
+            ),
             right: (
               <>
-                {chat.length > 0 && !busy ? (
-                  <IconButton
-                    name="renew"
-                    label="Obrolan baru"
-                    onPress={handleResetChat}
-                  />
-                ) : (
-                  <TrophyButton count={gotIds.length} onPress={openMissions} />
-                )}
+                <button
+                  type="button"
+                  aria-label="Obrolan baru"
+                  title="Obrolan baru"
+                  onClick={handleResetChat}
+                  className="bk-press flex shrink-0 items-center justify-center rounded-xl border md:hidden"
+                  style={{
+                    width: 38,
+                    height: 38,
+                    backgroundColor: C.card,
+                    borderColor: C.line,
+                    color: C.ink,
+                  }}
+                >
+                  <Plus size={18} strokeWidth={2.2} />
+                </button>
                 {menu}
               </>
             ),
@@ -1618,7 +1833,7 @@ function TideApp() {
             borderColor: 'color-mix(in srgb, var(--c-line) 80%, transparent)',
           }}
         >
-          <div className="mx-auto w-full max-w-[1140px] px-4 pt-2 pb-2.5 sm:px-5">
+          <div className="mx-auto w-full max-w-[1040px] px-3.5 pt-1.5 pb-2 sm:px-4">
             <WeekStrip compact data={data} today={today} onPress={handlePickDate} />
           </div>
         </div>
@@ -1635,7 +1850,12 @@ function TideApp() {
         {chatting ? (
           <div className="flex min-h-0 flex-1 flex-col">
             <AppErrorBoundary inline resetKey="Curhat">
-              <Suspense fallback={<ChatSkeleton />}>
+              <SuspenseReadyGate
+                gateKey="main"
+                onSuspendChange={handleSuspendChange}
+                onCommit={handleGateCommit}
+                fallback={committedGate === 'main' ? <ChatSkeleton /> : null}
+              >
                 <LazyCurhat
                   name={activeName}
                   phase={cycleInfo.phase}
@@ -1643,16 +1863,29 @@ function TideApp() {
                   messages={chat}
                   busy={busy}
                   error={chatError}
+                  settings={chatSettings}
+                  threads={chatThreads}
+                  activeThreadId={activeThreadId}
+                  sidebarOpen={chatSidebarOpen}
+                  sidebarTab={chatSidebarTab}
+                  onToggleSidebar={() => setChatSidebarOpen((v) => !v)}
+                  onSetSidebarOpen={setChatSidebarOpen}
+                  onSetSidebarTab={setChatSidebarTab}
+                  onUpdateSettings={handleUpdateChatSettings}
+                  onSelectThread={handleSelectThread}
+                  onNewChat={handleResetChat}
+                  onDeleteThread={handleDeleteThread}
+                  onClearAllThreads={handleClearAllThreads}
                   onSend={sendChat}
                   onResetChat={handleResetChat}
                   onConfirmAction={confirmChatAction}
                   onCancelAction={cancelChatAction}
                 />
-              </Suspense>
+              </SuspenseReadyGate>
             </AppErrorBoundary>
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-[1140px] flex-1 px-4 pt-5 pb-28 sm:px-5 md:px-5 md:pt-5 md:pb-10 lg:px-8 lg:pt-7 lg:pb-12">
+          <div className="mx-auto w-full max-w-[1040px] flex-1 px-3.5 pt-3.5 pb-22 sm:px-4 md:px-5 md:pt-4 md:pb-8 lg:px-6 lg:pt-5 lg:pb-10">
             {isOffline && (
               <div
                 className="mb-4 flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-center"
@@ -1692,17 +1925,22 @@ function TideApp() {
                 inline
                 resetKey={profileOpen ? 'Profil' : missionsOpen ? 'Misi' : tab}
               >
-                <Suspense
+                <SuspenseReadyGate
+                  gateKey="main"
+                  onSuspendChange={handleSuspendChange}
+                  onCommit={handleGateCommit}
                   fallback={
-                    !profileOpen && !missionsOpen && tab === 'Komunitas' ? (
-                      <CardSkeleton count={3} label="Memuat komunitas" />
-                    ) : !profileOpen && !missionsOpen && tab === 'Kalender' ? (
-                      <CalendarSkeleton />
-                    ) : !profileOpen && !missionsOpen && tab === 'Riwayat' ? (
-                      <HistorySkeleton />
-                    ) : (
-                      <PageSkeleton />
-                    )
+                    committedGate === 'main' ? (
+                      !profileOpen && !missionsOpen && tab === 'Komunitas' ? (
+                        <CardSkeleton count={3} label="Memuat komunitas" />
+                      ) : !profileOpen && !missionsOpen && tab === 'Kalender' ? (
+                        <CalendarSkeleton />
+                      ) : !profileOpen && !missionsOpen && tab === 'Riwayat' ? (
+                        <HistorySkeleton />
+                      ) : (
+                        <PageSkeleton />
+                      )
+                    ) : null
                   }
                 >
                 {profileOpen ? (
@@ -1753,6 +1991,7 @@ function TideApp() {
                         user={user}
                         profile={profile}
                         displayName={activeName || profile.displayName}
+                        phase={cycleInfo.phase}
                         onGoogleSignIn={handleGoogleSignIn}
                         onAppleSignIn={handleAppleSignIn}
                         onPostCreated={() => markMilestone('didPost')}
@@ -1837,14 +2076,18 @@ function TideApp() {
                     )}
                   </>
                 )}
-              </Suspense>
+                </SuspenseReadyGate>
               </AppErrorBoundary>
             </FadeIn>
           </div>
         )}
 
         {reward.length > 0 && (
-          <div className="fixed top-20 right-4 left-4 z-40 mx-auto max-w-sm md:right-5 md:left-auto lg:right-6">
+          <div
+            className={`fixed right-4 left-4 z-40 mx-auto max-w-sm md:top-20 md:right-5 md:bottom-auto md:left-auto lg:right-6 ${
+              notice || undo ? 'bottom-40' : 'bottom-24'
+            }`}
+          >
             <FadeIn key={reward.join()} y={-12} scale={0.96}>
               <button
                 type="button"
@@ -1857,9 +2100,7 @@ function TideApp() {
                 style={{
                   borderRadius: 18,
                   padding: '10px 14px',
-                  backgroundColor: 'var(--c-card-glass)',
-                  backdropFilter: 'blur(14px)',
-                  WebkitBackdropFilter: 'blur(14px)',
+                  backgroundColor: C.card,
                   border: `1px solid ${C.line}`,
                   boxShadow: '0 10px 28px -12px var(--c-drop-shadow)',
                 }}
@@ -1992,6 +2233,8 @@ function TideApp() {
           />
         )}
       </Suspense>
+
+      <PageLoaderOverlay loading={isPageLoading} tone="app" />
     </div>
   );
 }

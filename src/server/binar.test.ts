@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {GroqKeyPool} from './groqKeyPool';
 import {isImageDataUrl, parseReading, readImage, visionTargets} from './medicalVision';
 import {openSearch, parseMedlinePlus} from './openSearch';
 
@@ -13,18 +14,38 @@ test('hanya data URL gambar yang diterima', () => {
   assert.ok(!isImageDataUrl(`data:image/png;base64,${'A'.repeat(3_100_000)}`));
 });
 
-test('model medis didahulukan, Groq jadi cadangan', async () => {
-  const targets = visionTargets({MEDICAL_VISION_BASE_URL: 'http://medis.test/v1/'}, groq);
-  assert.deepEqual(targets.map((t) => t.model), ['medgemma', 'qwen/qwen3.8-27b']);
-  const seen: string[] = [];
-  const reading = await readImage(targets, PNG, 'ini apa?', (async (url: any) => {
-    seen.push(String(url));
-    if (String(url).startsWith('http://medis.test')) return new Response('', {status: 500});
-    return Response.json({choices: [{message: {content: '{"deskripsi":"Strip obat","kata_kunci":"ibuprofen","medis":true,"darurat":false}'}}]});
-  }) as typeof fetch);
+test('vision memakai Groq qwen/qwen3.8-27b dan failover API key saat 429', async () => {
+  const targets = visionTargets({}, groq);
+  assert.deepEqual(targets.map((t) => t.model), ['qwen/qwen3.8-27b']);
+  assert.deepEqual(targets[0].extra, {reasoning_effort: 'none'});
+
+  const pool = new GroqKeyPool({
+    staticKeys: [
+      {label: 'k1', key: 'gsk_vision_first_key_11111'},
+      {label: 'k2', key: 'gsk_vision_second_key_22222'},
+    ],
+  });
+  const usedAuth: string[] = [];
+  const reading = await readImage(
+    targets,
+    PNG,
+    'ini apa?',
+    (async (_url: any, init?: RequestInit) => {
+      const auth = String((init?.headers as Record<string, string>)?.Authorization || '');
+      usedAuth.push(auth);
+      if (usedAuth.length === 1) {
+        return new Response('rate limit', {status: 429, headers: {'retry-after': '15'}});
+      }
+      return Response.json({
+        choices: [{message: {content: '{"deskripsi":"Strip obat","kata_kunci":"ibuprofen","medis":true,"darurat":false}'}}],
+      });
+    }) as typeof fetch,
+    {groqPool: pool},
+  );
   assert.equal(reading.description, 'Strip obat');
   assert.equal(reading.searchQuery, 'ibuprofen');
-  assert.equal(seen.length, 2);
+  assert.equal(usedAuth.length, 2);
+  assert.notEqual(usedAuth[0], usedAuth[1]);
 });
 
 test('jawaban non-JSON dan blok berpikir tetap terbaca', () => {

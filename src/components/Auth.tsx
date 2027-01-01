@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 import {formatAuthError, ProviderButton} from './AuthButtons';
 import {type InfoPageId} from './InfoPages';
 import {inputStyle, NumberRow, PrimaryButton, Segmented} from './Sheet';
-import {C} from './theme';
+import {C, TideLogo} from './theme';
 
 function Screen({children}: {children: React.ReactNode}) {
   return (
@@ -11,12 +11,7 @@ function Screen({children}: {children: React.ReactNode}) {
       style={{backgroundColor: C.paper}}
     >
       <main className="bk-fade-in flex w-full max-w-[380px] flex-col">
-        <span
-          className="font-display text-[22px] font-extrabold tracking-[-0.03em] select-none"
-          style={{color: C.ink}}
-        >
-          tide
-        </span>
+        <TideLogo size={22} />
         {children}
       </main>
     </div>

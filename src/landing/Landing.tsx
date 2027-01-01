@@ -87,6 +87,7 @@ export interface LandingProps {
   initialLocale?: Locale;
   onOpenApp?: (context: {locale: Locale; source: string}) => void;
   onNavigateLegal?: (page: 'privasi' | 'ketentuan', locale: Locale) => void;
+  onAssetsReady?: () => void;
 }
 
 interface WaitlistOpenOptions {
@@ -214,7 +215,7 @@ function Cta({
   const content = (
     <span className="relative z-10 flex items-center gap-3">
       {label}
-      <span className={`flex items-center justify-center rounded-full bg-white text-brand transition-transform group-hover:translate-x-0.5 ${small ? 'size-7' : 'size-9'}`}>
+      <span className={`flex items-center justify-center rounded-full bg-white text-[#5B3EC7] shadow-xs transition-transform group-hover:translate-x-0.5 ${small ? 'size-7' : 'size-9'}`}>
         <Panah size={small ? 15 : 19} />
       </span>
     </span>
@@ -231,7 +232,7 @@ function Cta({
 
   return (
     <ShimmerButton
-      background="linear-gradient(135deg, #5a43b8, #3b2787 55%, #261860)"
+      background="linear-gradient(135deg, #6E52DF 0%, #5B3EC7 58%, #472CA8 100%)"
       shimmerDuration="3s"
       className={className}
       onClick={handleClick}
@@ -1449,6 +1450,7 @@ export function Landing({
   initialLocale,
   onOpenApp,
   onNavigateLegal,
+  onAssetsReady,
 }: LandingProps = {}) {
   const config = resolveLandingConfig({appUrl, storeUrl, subscribeUrl, contactEmail});
   const hasAppConnection = Boolean(onOpenApp) || isConfiguredAppUrl(config.appUrl);
@@ -1457,6 +1459,8 @@ export function Landing({
   const [modalOpen, setModalOpen] = useState(false);
   const [modalPlatform, setModalPlatform] = useState<WaitlistPlatform>('both');
   const [modalSource, setModalSource] = useState('hero_cta');
+  const onAssetsReadyRef = useRef(onAssetsReady);
+  onAssetsReadyRef.current = onAssetsReady;
 
   const t = TRANSLATIONS[locale];
 
@@ -1503,13 +1507,13 @@ export function Landing({
 
   useEffect(() => {
     const loader = document.getElementById('page-loader');
-    if (!loader) return;
-
     const win = window as Window & {__hideTideLoader?: () => void};
     let done = false;
     const hideLoader = () => {
       if (done) return;
       done = true;
+      onAssetsReadyRef.current?.();
+      if (!loader) return;
       if (win.__hideTideLoader) {
         win.__hideTideLoader();
         return;

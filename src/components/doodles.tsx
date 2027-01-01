@@ -15,7 +15,7 @@ const LOOKS: Record<string, {name: string; colors: [string, string]; shape: keyo
   telat: {name: 'Tara', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob'},
   komunitas: {name: 'Sora', colors: ['#1EA896', '#9DE7D8'], shape: 'cloud'},
   misi: {name: 'Bintang', colors: ['#F58A2E', '#FFE08A'], shape: 'star'},
-  analisis: {name: 'Nala', colors: ['#8E897E', '#D6D4CF'], shape: 'owl'},
+  analisis: {name: 'Nala', colors: ['#7BA3BE', '#CFE4F2'], shape: 'owl'},
   kunci: {name: 'Raka', colors: ['#6674D6', '#C2CAF8'], shape: 'shield'},
 };
 
@@ -127,10 +127,12 @@ export const Mascot = React.memo(function Mascot({
   phase,
   size = 180,
   animate = true,
+  interactive = true,
 }: {
   phase: string;
   size?: number;
   animate?: boolean;
+  interactive?: boolean;
 }) {
   const [taps, setTaps] = useState(0);
   const [tapped, setTapped] = useState(false);
@@ -139,7 +141,7 @@ export const Mascot = React.memo(function Mascot({
   const {name, colors, shape} = LOOKS[key];
   const [glow] = useState(() => `luna${++glows}`);
 
-  const gaze = useGaze(animate);
+  const gaze = useGaze(animate && interactive);
 
   useEffect(() => {
     return () => {
@@ -213,7 +215,7 @@ export const Mascot = React.memo(function Mascot({
     </svg>
   );
 
-  if (!animate || size < 100) return svg;
+  if (!interactive || !animate || size < 100) return svg;
   return (
     <button
       type="button"
@@ -366,22 +368,22 @@ export const TabIcon = ({name, on}: {name: string; on: boolean}) => {
     return (
       <span
         aria-hidden="true"
-        style={{display: 'flex', width: 28, height: 28, alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0.86}}
+        style={{display: 'flex', width: 24, height: 24, alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0.82}}
       >
         <span style={{flexShrink: 0, display: 'flex'}}>
-          <Mascot phase="empty" size={32} animate={false} />
+          <Mascot phase="empty" size={26} animate={false} />
         </span>
       </span>
     );
   }
 
-  const activeColor = C.berry;
+  const activeColor = C.ink;
   const idleColor = C.soft;
   const strokeW = 1.75;
 
   if (name === 'Beranda') {
     return (
-      <svg width={22} height={22} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
+      <svg width={19} height={19} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
         {on ? (
           <path
             d="M12 3.2 L3.5 10.2 C3.15 10.5 3 10.9 3 11.4 V19.5 C3 20.6 3.9 21.5 5 21.5 H9.4 V15.6 C9.4 14.3 10.5 13.3 12 13.3 C13.5 13.3 14.6 14.3 14.6 15.6 V21.5 H19 C20.1 21.5 21 20.6 21 19.5 V11.4 C21 10.9 20.85 10.5 20.5 10.2 L12 3.2 Z"
@@ -403,7 +405,7 @@ export const TabIcon = ({name, on}: {name: string; on: boolean}) => {
 
   if (name === 'Komunitas') {
     return (
-      <svg width={22} height={22} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
+      <svg width={19} height={19} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
         {on ? (
           <>
             <circle cx={16.8} cy={8.6} r={2.7} fill={activeColor} opacity={0.72} />
@@ -445,7 +447,7 @@ export const TabIcon = ({name, on}: {name: string; on: boolean}) => {
 
   if (name === 'Kalender') {
     return (
-      <svg width={22} height={22} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
+      <svg width={19} height={19} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
         {on ? (
           <>
             <path
@@ -489,7 +491,7 @@ export const TabIcon = ({name, on}: {name: string; on: boolean}) => {
 
   if (name === 'Riwayat') {
     return (
-      <svg width={22} height={22} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
+      <svg width={19} height={19} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
         {on ? (
           <>
             <path
@@ -516,7 +518,7 @@ export const TabIcon = ({name, on}: {name: string; on: boolean}) => {
   }
 
   return (
-    <svg width={22} height={22} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
+    <svg width={19} height={19} viewBox="0 0 24 24" style={{display: 'block'}} aria-hidden="true">
       {on ? (
         <>
           <path d="M4 8 H20 M4 16 H20" stroke={activeColor} strokeWidth={2.3} strokeLinecap="round" />

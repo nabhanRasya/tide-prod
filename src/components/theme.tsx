@@ -64,8 +64,8 @@ export function readCachedTheme(): {palette: 'lilac'; mode: 'light' | 'dark'} {
 // Gradasi netral untuk data suasana hati (dari senang ke sedih), dipakai di halaman Riwayat.
 export const MOOD_RAMP = {senang: '#6D685E', biasa: '#908B80', kesal: '#B1ADA6', sedih: '#CFCCC7'};
 
-export const R = 22;
-export const GAP = 16;
+export const R = 17;
+export const GAP = 12;
 
 // Rounded surface behind cards, buttons and chips.
 export const Rough = React.memo(function Rough({
@@ -129,15 +129,15 @@ export const RoughLine = React.memo(function RoughLine({
 
 // Skala tipografi terkalibrasi agar hirarki antara caption, body, subjudul, dan judul terasa jelas dan nyaman dibaca.
 function resolveTypeSize(size: number): number {
-  if (size >= 38) return 34;
-  if (size >= 32) return 28;
-  if (size >= 26) return 24;
-  if (size >= 22) return 20;
-  if (size >= 19) return 18;
-  if (size >= 17) return 15.5;
-  if (size >= 15) return 14.5;
-  if (size >= 13.5) return 13.5;
-  return 12;
+  if (size >= 38) return 27;
+  if (size >= 32) return 23;
+  if (size >= 26) return 20;
+  if (size >= 22) return 17.5;
+  if (size >= 19) return 15.5;
+  if (size >= 17) return 14;
+  if (size >= 15) return 13;
+  if (size >= 13.5) return 12;
+  return 11.5;
 }
 
 export function BText({
@@ -186,8 +186,8 @@ export const Sketch = React.memo(function Sketch({
   stroke = C.line,
   style,
   className = '',
-  pad = 20,
-  lift = 2,
+  pad = 16,
+  lift = 1.5,
   radius = R,
 }: {
   children: React.ReactNode;
@@ -230,33 +230,41 @@ export function Button({
   className?: string;
   type?: 'button' | 'submit';
 }) {
-  const padY = size === 'sm' ? 7 : size === 'lg' ? 12 : 9;
-  const padX = size === 'sm' ? 14 : size === 'lg' ? 22 : 18;
-  const fontSize = size === 'sm' ? 15 : size === 'lg' ? 18 : 16.5;
+  const padY = size === 'sm' ? 5 : size === 'lg' ? 8 : 7;
+  const padX = size === 'sm' ? 11 : size === 'lg' ? 18 : 14;
+  const fontSize = size === 'sm' ? 13 : size === 'lg' ? 15.5 : 14;
+  const radius = size === 'lg' ? 13 : 11;
+  const isPrimary = fill === C.berry;
+  const isCardSurface = fill === C.card && !stroke;
+  const surfaceClass = isPrimary ? 'bk-btn-primary' : isCardSurface ? 'bk-btn-surface' : '';
   return (
     <button
       type={type}
       disabled={disabled}
       onClick={onPress}
-      className={`bk-press ${className}`}
+      className={`bk-press ${surfaceClass} ${className}`}
       style={{
         position: 'relative',
-        background: 'transparent',
-        border: 'none',
+        background: isPrimary || isCardSurface ? undefined : 'transparent',
+        border: isCardSurface ? `1px solid ${C.stroke}` : 'none',
+        borderRadius: radius,
         padding: 0,
-        minHeight: size === 'sm' ? 38 : size === 'lg' ? 48 : 42,
+        minHeight: size === 'sm' ? 32 : size === 'lg' ? 40 : 36,
         display: 'inline-flex',
         alignItems: 'stretch',
         justifyContent: 'center',
+        boxShadow: isCardSurface ? '0 2px 8px -5px var(--c-drop-shadow)' : undefined,
         ...style,
       }}
     >
-      <Rough
-        fill={fill}
-        stroke={fill === C.berry ? 'none' : (stroke ?? (fill === C.card ? C.line : 'none'))}
-        radius={size === 'lg' ? 16 : 14}
-        shadow={size === 'lg' ? 2.5 : 1.5}
-      />
+      {!isPrimary && !isCardSurface && (
+        <Rough
+          fill={fill}
+          stroke={stroke ?? 'none'}
+          radius={radius}
+          shadow={size === 'lg' ? 2 : 1}
+        />
+      )}
       <span
         style={{
           position: 'relative',
@@ -273,10 +281,10 @@ export function Button({
       >
         <BText
           size={fontSize}
-          color={color}
+          color={isPrimary ? C.onBerry : color}
           weight={700}
-          className={size === 'sm' ? 'text-[13px] lg:text-[14px]' : size === 'lg' ? 'text-[15px] lg:text-[16px]' : 'text-[13.5px] lg:text-[14.5px]'}
-          style={{lineHeight: 1.28}}
+          className={size === 'sm' ? 'text-[12px] lg:text-[12.5px]' : size === 'lg' ? 'text-[13.5px] lg:text-[14px]' : 'text-[12.5px] lg:text-[13px]'}
+          style={{lineHeight: 1.25}}
         >
           {label}
         </BText>
@@ -307,30 +315,30 @@ export function Chip({
         background: 'transparent',
         border: 'none',
         padding: 0,
-        minHeight: 38,
+        minHeight: 31,
         display: 'inline-flex',
         alignItems: 'center',
       }}
     >
       <Rough
         fill={on ? fill : C.card}
-        stroke={on ? C.violet : C.line}
-        width={on ? 1.5 : 1}
-        radius={12}
-        shadow={on ? 1 : 0}
+        stroke={on ? C.ink : C.line}
+        width={on ? 1.25 : 1}
+        radius={10}
+        shadow={on ? 0.5 : 0}
       />
       <span
         style={{
           position: 'relative',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
-          padding: '7px 14px',
+          gap: 5,
+          padding: '5px 11px',
           whiteSpace: 'nowrap',
         }}
       >
-        {on && <Glyph name="check" size={12} color={C.ink} width={3} />}
-        <BText size={15.5} color={on ? C.ink : C.soft} weight={on ? 700 : 600}>
+        {on && <Glyph name="check" size={11} color={C.ink} width={2.8} />}
+        <BText size={13.5} color={on ? C.ink : C.soft} weight={on ? 700 : 600}>
           {label}
         </BText>
       </span>
@@ -384,7 +392,7 @@ export function IconButton({
   fill = C.card,
   color = C.ink,
   badge,
-  size = 40,
+  size = 34,
   disabled = false,
 }: {
   name: string;
@@ -416,9 +424,9 @@ export function IconButton({
         justifyContent: 'center',
       }}
     >
-      <Rough fill={fill} stroke={fill === C.card ? C.line : 'none'} width={1} radius={13} shadow={1} />
+      <Rough fill={fill} stroke={fill === C.card ? C.line : 'none'} width={1} radius={11} shadow={0.5} />
       <span style={{position: 'relative', display: 'flex'}}>
-        <Glyph name={name} size={Math.round(size * 0.45)} color={color} width={2.2} />
+        <Glyph name={name} size={Math.round(size * 0.44)} color={color} width={2.2} />
       </span>
       {badge !== undefined && (
         <span
@@ -427,18 +435,18 @@ export function IconButton({
             position: 'absolute',
             right: -3,
             top: -3,
-            minWidth: 18,
-            height: 18,
-            borderRadius: 9,
+            minWidth: 16,
+            height: 16,
+            borderRadius: 8,
             padding: '0 4px',
-            backgroundColor: C.berry,
+            backgroundColor: C.ink,
             border: `1.5px solid ${C.card}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <BText size={12} color={C.onBerry} weight={700} tabular style={{lineHeight: '14px'}}>
+          <BText size={10.5} color={C.paper} weight={700} tabular style={{lineHeight: '12px'}}>
             {badge}
           </BText>
         </span>
@@ -606,4 +614,28 @@ export function Tabs<T extends string>({
     </div>
   );
 }
+
+export function TideLogo({size = 22}: {size?: number}) {
+  const iconHeight = Math.round(size);
+  const iconWidth = Math.round((size * 26) / 22);
+  return (
+    <div className="inline-flex items-center gap-2 select-none">
+      <img
+        src="/tide-mark.webp"
+        alt=""
+        width={iconWidth}
+        height={iconHeight}
+        style={{width: iconWidth, height: iconHeight}}
+        className="shrink-0 object-contain"
+      />
+      <span
+        className="font-display font-extrabold leading-none tracking-[-0.03em]"
+        style={{color: C.ink, fontSize: size}}
+      >
+        tide
+      </span>
+    </div>
+  );
+}
+
 

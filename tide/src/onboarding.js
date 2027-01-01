@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   PanResponder,
@@ -8,82 +8,481 @@ import {
   StatusBar,
   View,
 } from 'react-native';
-import { Logo, Mascot } from './doodles';
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { fromDay, todayStr, toDay } from './cycle';
+import { Mascot, TideLogo } from './doodles';
 import { AppIcon } from './icons';
-import { LiveSticker } from './stickers';
-import { BText, C } from './theme';
+import { BText, Box, C, Chip, RoughLine } from './theme';
 
-const SLIDES = [
+const INTRO_SLIDES = [
   {
     id: 'welcome',
-    kicker: 'Selamat datang',
-    title: 'Kenali ritme tubuhmu',
-    body: 'Pantau haid, mood, dan keseharian dalam satu ruang yang tenang.',
-    phase: 'empty',
-    tint: '#FFE3EF',
-    accent: '#D83F87',
+    title: 'Kenali ritme\ntubuhmu.',
+    body: 'Catat siklus haid, keluhan harian, dan perkiraan masa subur dengan tenang.',
+    stageBg: '#E8F5EF',
+    darkStageBg: '#1A312C',
   },
   {
-    id: 'cycle',
-    kicker: 'Siklus & kalender',
-    title: 'Prediksi akurat setiap bulan',
-    body: 'Tandai hari pertama haid untuk melihat fase, ovulasi, dan masa subur.',
-    phase: 'haid',
-    tint: '#FFF1DC',
-    accent: '#D83F87',
+    id: 'binar',
+    title: 'Tanya Binar\nkapan saja.',
+    body: 'Ceritakan keluhanmu atau kirim foto label obat untuk penjelasan yang mudah dipahami.',
+    stageBg: '#EAF2FA',
+    darkStageBg: '#1E2940',
   },
   {
-    id: 'daily',
-    kicker: 'Tubuh & hidrasi',
-    title: 'Catatan harian lebih ringan',
-    body: 'Target air minum menyesuaikan fase, lengkap dengan tidur dan energi.',
-    phase: 'folikular',
-    tint: '#FFE8F2',
-    accent: '#D83F87',
-  },
-  {
-    id: 'luna',
-    kicker: 'Binar & privasi',
-    title: 'Curhat ke Binar, aman selalu',
-    body: 'Ceritamu otomatis masuk ke jurnal, didukung riset web dan kunci PIN opsional.',
-    phase: 'empty',
-    tint: '#E7F5EF',
-    accent: '#255D4B',
+    id: 'privacy',
+    title: 'Semua tetap\nprivat di sini.',
+    body: 'Catatanmu tersimpan langsung di perangkat sendiri dan bisa dikunci dengan PIN.',
+    stageBg: '#FCE8F0',
+    darkStageBg: '#3B2231',
   },
 ];
 
-const CYCLE_PHASES = [
-  { label: 'Haid', days: '1–5', color: '#FF6B98', bg: '#FFE4EE' },
-  { label: 'Folikular', days: '6–12', color: '#38A882', bg: '#E4F4EE' },
-  { label: 'Subur', days: '13–17', color: '#E0A11B', bg: '#FFF4DC' },
-  { label: 'Luteal', days: '18–28', color: '#D86BC0', bg: '#FCE8F6' },
+const GOAL_CARDS = [
+  {
+    id: 'pantau',
+    title: 'Pantau rutin',
+    desc: 'Tahu jadwal haid dan fase bulananmu dengan rapi.',
+    focusLine: 'Jadwal haid · Kalender fase · Pengingat lembut',
+    badgePrimary: '#E1F5ED',
+    badgeSecondary: '#36B889',
+    selectedBorder: '#28634F',
+    selectedBgKey: 'heroFolikular',
+  },
+  {
+    id: 'hamil',
+    title: 'Program hamil (TTC)',
+    desc: 'Fokus masa subur, ovulasi, dan pencatatan suhu BBT.',
+    focusLine: 'Masa subur · Suhu basal (BBT) · Cairan serviks',
+    badgePrimary: '#FDE8F1',
+    badgeSecondary: '#EE6C9C',
+    selectedBorder: '#D45787',
+    selectedBgKey: 'heroHaid',
+  },
+  {
+    id: 'sehat',
+    title: 'Jaga kesehatan',
+    desc: 'Pahami pola mood, tidur, hidrasi, dan keluhan harian.',
+    focusLine: 'Mood & energi · Pola tidur · Hidrasi harian',
+    badgePrimary: '#EFEAFB',
+    badgeSecondary: '#7B61E8',
+    selectedBorder: '#6247C9',
+    selectedBgKey: 'heroLuteal',
+  },
+  {
+    id: 'hormon',
+    title: 'Keseimbangan hormon',
+    desc: 'Amati keteraturan siklus dan gejala PMS tiap bulan.',
+    focusLine: 'Keteraturan siklus · Gejala PMS · Tren bulanan',
+    badgePrimary: '#FFF3DA',
+    badgeSecondary: '#E7A538',
+    selectedBorder: '#B97827',
+    selectedBgKey: 'heroSubur',
+  },
 ];
 
-export function Onboarding({ initialMode = 'light', onDone }) {
+function GoalEmblem({ card, active, isDark }) {
+  return (
+    <View
+      style={{
+        width: 48,
+        height: 48,
+        borderRadius: 16,
+        backgroundColor: active ? C.card : (C[card.selectedBgKey] || C.muted),
+        alignItems: 'center',
+        justifyContent: 'center',
+        ...(active
+          ? {
+              shadowColor: '#1C182B',
+              shadowOpacity: 0.1,
+              shadowRadius: 8,
+              shadowOffset: { width: 0, height: 3 },
+              elevation: 2,
+            }
+          : {}),
+      }}
+    >
+      <Svg width={26} height={26} viewBox="0 0 28 28" fill="none">
+        {card.id === 'pantau' && (
+          <G>
+            <Rect x={4} y={6} width={20} height={17} rx={5.5} fill={card.badgeSecondary} fillOpacity={0.18} />
+            <Rect x={4} y={6} width={20} height={6} rx={3} fill={card.badgeSecondary} />
+            <Circle cx={9.5} cy={17} r={2} fill={card.badgeSecondary} />
+            <Circle cx={14.5} cy={17} r={2} fill={card.badgeSecondary} fillOpacity={0.5} />
+            <Circle cx={19.5} cy={17} r={2} fill={card.badgeSecondary} fillOpacity={0.3} />
+          </G>
+        )}
+        {card.id === 'hamil' && (
+          <G>
+            <Circle cx={14} cy={14} r={9.5} fill={card.badgeSecondary} fillOpacity={0.18} />
+            <Circle cx={14} cy={14} r={5} fill={card.badgeSecondary} />
+            <Circle cx={20.5} cy={7.5} r={2.8} fill="#FFAB4A" />
+            <Circle cx={14} cy={14} r={1.8} fill="#FFFFFF" />
+          </G>
+        )}
+        {card.id === 'sehat' && (
+          <G>
+            <Path
+              d="M14 4.5C16.8 9.2 21 12.6 21 17.2C21 21 17.9 23.8 14 23.8C10.1 23.8 7 21 7 17.2C7 12.6 11.2 9.2 14 4.5Z"
+              fill={card.badgeSecondary}
+              fillOpacity={0.24}
+            />
+            <Path
+              d="M14 7.8C15.9 11.1 18.6 13.5 18.6 16.8C18.6 19.4 16.6 21.3 14 21.3C11.4 21.3 9.4 19.4 9.4 16.8C9.4 13.5 12.1 11.1 14 7.8Z"
+              fill={card.badgeSecondary}
+            />
+            <Circle cx={12.2} cy={16.2} r={1.4} fill="#FFFFFF" fillOpacity={0.85} />
+          </G>
+        )}
+        {card.id === 'hormon' && (
+          <G>
+            <Circle cx={14} cy={14} r={9.5} fill={card.badgeSecondary} fillOpacity={0.18} />
+            <Path
+              d="M5.5 15.5C8 15.5 8.8 10.5 11.8 10.5C14.8 10.5 14.5 18 17.5 18C20.1 18 20.8 13.2 22.8 13.2"
+              stroke={card.badgeSecondary}
+              strokeWidth={2.6}
+              strokeLinecap="round"
+            />
+            <Circle cx={11.8} cy={10.5} r={2.2} fill={card.badgeSecondary} />
+            <Circle cx={17.5} cy={18} r={2.2} fill={card.badgeSecondary} />
+          </G>
+        )}
+      </Svg>
+    </View>
+  );
+}
+
+function OnboardingStageArtwork({ step }) {
+  const isPrivacySlide = step >= 2;
+  return (
+    <View style={{ width: '100%', height: 196, alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
+      <Svg
+        viewBox="0 0 360 220"
+        width="100%"
+        height="100%"
+        style={{ position: 'absolute', left: 0, top: 0 }}
+      >
+        <Defs>
+          <RadialGradient id={`ob-coral-${step}`} cx="35%" cy="28%" r="72%">
+            <Stop offset="0.08" stopColor="#FF6B7A" />
+            <Stop offset="1" stopColor="#FFB3A8" />
+          </RadialGradient>
+          <RadialGradient id={`ob-amber-${step}`} cx="35%" cy="28%" r="72%">
+            <Stop offset="0.08" stopColor="#FFAE1F" />
+            <Stop offset="1" stopColor="#FFDF7E" />
+          </RadialGradient>
+          <RadialGradient id={`ob-mint-${step}`} cx="35%" cy="28%" r="72%">
+            <Stop offset="0.08" stopColor="#32C48F" />
+            <Stop offset="1" stopColor="#A8EBC9" />
+          </RadialGradient>
+          <RadialGradient id={`ob-rose-${step}`} cx="35%" cy="28%" r="72%">
+            <Stop offset="0.08" stopColor="#F76FC0" />
+            <Stop offset="1" stopColor="#FFB8CF" />
+          </RadialGradient>
+          <RadialGradient id={`ob-indigo-${step}`} cx="35%" cy="28%" r="72%">
+            <Stop offset="0.08" stopColor="#6674D6" />
+            <Stop offset="1" stopColor="#C2CAF8" />
+          </RadialGradient>
+          <RadialGradient id={`ob-indigo-deep-${step}`} cx="32%" cy="22%" r="78%">
+            <Stop offset="0.06" stopColor="#5D6AD2" />
+            <Stop offset="1" stopColor="#9DA8F0" />
+          </RadialGradient>
+          <RadialGradient id={`ob-sky-${step}`} cx="35%" cy="28%" r="72%">
+            <Stop offset="0.08" stopColor="#3EA6F4" />
+            <Stop offset="1" stopColor="#AEDCF9" />
+          </RadialGradient>
+          <LinearGradient id={`ob-wave-back-${step}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.24" />
+            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.04" />
+          </LinearGradient>
+          <LinearGradient id={`ob-wave-${step}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.46" />
+            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.08" />
+          </LinearGradient>
+          <LinearGradient id={`ob-glass-${step}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.46" />
+            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.16" />
+          </LinearGradient>
+        </Defs>
+
+        {step === 0 && (
+          <G>
+            <Path d="M0 166 Q110 136 215 162 T360 148 L360 220 L0 220 Z" fill={`url(#ob-wave-back-${step})`} />
+            <Path d="M0 178 Q95 150 182 172 T360 160 L360 220 L0 220 Z" fill={`url(#ob-wave-${step})`} />
+            <Ellipse
+              cx={180}
+              cy={112}
+              rx={106}
+              ry={74}
+              fill="none"
+              stroke={`url(#ob-mint-${step})`}
+              strokeWidth={4.5}
+              strokeDasharray="10 12"
+              strokeLinecap="round"
+              opacity={0.45}
+            />
+            <G transform="translate(52 46) rotate(-10)">
+              <Path
+                d="M0 -24 C10 -24 24 0 24 14 C24 28 13 36 0 36 C-13 36 -24 28 -24 14 C-24 0 -10 -24 0 -24 Z"
+                fill={`url(#ob-coral-${step})`}
+              />
+              <Ellipse cx={-7} cy={12} rx={3.5} ry={7} fill="#FFFFFF" fillOpacity={0.42} transform="rotate(-14 -7 12)" />
+            </G>
+            <G transform="translate(306 54)">
+              <Path
+                d="M0 -24 C9 -24 14 -14 10 -6 C18 -10 26 -2 22 7 C26 16 18 24 9 20 C12 29 -12 29 -9 20 C-18 24 -26 16 -22 7 C-26 -2 -18 -10 -10 -6 C-14 -14 -9 -24 0 -24 Z"
+                fill={`url(#ob-amber-${step})`}
+              />
+              <Circle cx={0} cy={3} r={6.8} fill="#FFF7D1" fillOpacity={0.9} />
+            </G>
+            <G transform="translate(46 146) rotate(-7)">
+              <Rect x={-26} y={-20} width={52} height={44} rx={15} fill={`url(#ob-indigo-${step})`} />
+              <Path d="M-26 -6 C-26 -14 -20 -20 -11 -20 H11 C20 -20 26 -14 26 -6 V-5 H-26 Z" fill={`url(#ob-coral-${step})`} />
+              <Circle cx={-12} cy={7} r={3.5} fill="#FFFFFF" fillOpacity={0.78} />
+              <Circle cx={0} cy={7} r={3.5} fill="#FFFFFF" fillOpacity={0.78} />
+              <Circle cx={12} cy={7} r={3.5} fill="#FFFFFF" fillOpacity={0.48} />
+              <Rect x={-3} y={13.5} width={18} height={7} rx={3.5} fill="#FFFFFF" fillOpacity={0.85} />
+            </G>
+            <G transform="translate(302 154) rotate(12)">
+              <Path d="M-18 14 C-18 -6 -2 -22 22 -20 C22 4 4 20 -18 14 Z" fill={`url(#ob-mint-${step})`} />
+              <Circle cx={-22} cy={-16} r={7.5} fill={`url(#ob-sky-${step})`} />
+            </G>
+          </G>
+        )}
+
+        {step === 1 && (
+          <G>
+            <Path d="M0 164 Q100 138 195 162 T360 148 L360 220 L0 220 Z" fill={`url(#ob-wave-back-${step})`} />
+            <Path d="M0 176 Q120 146 210 170 T360 156 L360 220 L0 220 Z" fill={`url(#ob-wave-${step})`} />
+            <G transform="translate(66 56)">
+              <Path
+                d="M-34 -10 C-34 -22 -24 -30 -10 -30 H12 C26 -30 36 -22 36 -10 C36 2 26 10 12 10 H-2 L-16 20 L-13 9 C-26 7 -34 0 -34 -10 Z"
+                fill={`url(#ob-rose-${step})`}
+              />
+              <Circle cx={-12} cy={-10} r={3.6} fill="#FFFFFF" fillOpacity={0.88} />
+              <Circle cx={1} cy={-10} r={3.6} fill="#FFFFFF" fillOpacity={0.88} />
+              <Circle cx={14} cy={-10} r={3.6} fill="#FFFFFF" fillOpacity={0.62} />
+            </G>
+            <G transform="translate(296 54) rotate(8)">
+              <Rect x={-26} y={-20} width={52} height={40} rx={15} fill={`url(#ob-sky-${step})`} />
+              <Circle cx={0} cy={0} r={12} fill="#FFFFFF" fillOpacity={0.34} />
+              <Circle cx={0} cy={0} r={6.8} fill="#FFFFFF" fillOpacity={0.82} />
+            </G>
+            <G transform="translate(64 156) rotate(-5)">
+              <Path
+                d="M-32 -8 C-32 -19 -23 -26 -10 -26 H14 C27 -26 36 -19 36 -8 C36 3 27 10 14 10 H8 L18 19 L-4 10 H-10 C-23 10 -32 3 -32 -8 Z"
+                fill={`url(#ob-indigo-${step})`}
+              />
+              <Rect x={-18} y={-13} width={28} height={5} rx={2.5} fill="#FFFFFF" fillOpacity={0.76} />
+              <Rect x={-18} y={-4} width={18} height={5} rx={2.5} fill="#FFFFFF" fillOpacity={0.5} />
+            </G>
+            <G transform="translate(298 150)">
+              <Path d="M0 -24 Q4 -5 24 0 Q4 5 0 24 Q-4 5 -24 0 Q-4 -5 0 -24 Z" fill={`url(#ob-amber-${step})`} />
+              <Circle cx={-26} cy={-22} r={6} fill={`url(#ob-coral-${step})`} />
+            </G>
+          </G>
+        )}
+
+        {isPrivacySlide && (
+          <G>
+            <Path d="M0 164 Q105 138 205 162 T360 148 L360 220 L0 220 Z" fill={`url(#ob-wave-back-${step})`} />
+            <Path d="M0 176 Q92 152 186 172 T360 160 L360 220 L0 220 Z" fill={`url(#ob-wave-${step})`} />
+            <Circle
+              cx={180}
+              cy={108}
+              r={88}
+              fill="none"
+              stroke={`url(#ob-indigo-${step})`}
+              strokeWidth={3.5}
+              strokeDasharray="12 10"
+              strokeLinecap="round"
+              opacity={0.36}
+            />
+            <Circle cx={180} cy={108} r={68} fill="#FFFFFF" fillOpacity={0.22} />
+            <Ellipse cx={180} cy={182} rx={48} ry={7.5} fill="#1C182B" fillOpacity={0.1} />
+
+            {/* Local Device Vault Centerpiece (no mascot) */}
+            <G transform="translate(180 108)">
+              <Rect x={-48} y={-70} width={96} height={138} rx={26} fill={`url(#ob-indigo-${step})`} />
+              <Rect x={-37} y={-52} width={74} height={108} rx={18} fill={`url(#ob-glass-${step})`} />
+              <Rect x={-12} y={-62} width={24} height={4.2} rx={2.1} fill="#FFFFFF" fillOpacity={0.62} />
+              <G transform="translate(0 -4)">
+                <Path
+                  d="M-12 -10 V-18 C-12 -25.5 -6.5 -30.5 0 -30.5 C6.5 -30.5 12 -25.5 12 -18 V-10"
+                  fill="none"
+                  stroke={`url(#ob-indigo-deep-${step})`}
+                  strokeWidth={7}
+                  strokeLinecap="round"
+                />
+                <Rect x={-22} y={-11} width={44} height={34} rx={13} fill={`url(#ob-indigo-deep-${step})`} />
+                <Circle cx={0} cy={3.5} r={4.2} fill="#FFFFFF" fillOpacity={0.92} />
+                <Path d="M-2 5.5 L2 5.5 L3 13.5 L-3 13.5 Z" fill="#FFFFFF" fillOpacity={0.92} />
+              </G>
+              <Rect x={-24} y={30} width={48} height={14} rx={7} fill="#FFFFFF" fillOpacity={0.55} />
+              <Circle cx={-13.5} cy={37} r={3} fill={`url(#ob-indigo-deep-${step})`} />
+              <Circle cx={-4.5} cy={37} r={3} fill={`url(#ob-indigo-deep-${step})`} />
+              <Circle cx={4.5} cy={37} r={3} fill={`url(#ob-indigo-deep-${step})`} />
+              <Circle cx={13.5} cy={37} r={3} fill={`url(#ob-indigo-deep-${step})`} />
+            </G>
+
+            {/* Mint shield */}
+            <G transform="translate(232 60) rotate(8)">
+              <Path
+                d="M0 -22 C13 -22 23 -15.5 23 -3.5 C23 11 13 22 0 27 C-13 22 -23 11 -23 -3.5 C-23 -15.5 -13 -22 0 -22 Z"
+                fill={`url(#ob-mint-${step})`}
+              />
+              <Path
+                d="M-8 1.5 L-1.5 8 L9.5 -5"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeOpacity={0.92}
+                strokeWidth={4.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </G>
+            {/* Sky cloud */}
+            <G transform="translate(64 62)">
+              <Path
+                d="M-20 12 C-30 12 -36 5 -33 -3 C-36 -11 -28 -19 -18 -18 C-12 -26 3 -26 9 -17 C20 -18 28 -9 25 0 C27 8 21 12 11 12 Z"
+                fill={`url(#ob-sky-${step})`}
+              />
+            </G>
+            {/* Rose heart */}
+            <G transform="translate(66 154) rotate(-10)">
+              <Path
+                d="M0 17 C-13 9 -20 1 -17 -7 C-14 -16 -4 -16 0 -8 C4 -16 14 -16 17 -7 C20 1 13 9 0 17 Z"
+                fill={`url(#ob-rose-${step})`}
+              />
+            </G>
+            {/* Amber sparkle */}
+            <G transform="translate(298 152) rotate(8)">
+              <Path d="M0 -20 Q4.5 -4.5 20 0 Q4.5 4.5 0 20 Q-4.5 4.5 -20 0 Q-4.5 -4.5 0 -20 Z" fill={`url(#ob-amber-${step})`} />
+            </G>
+          </G>
+        )}
+      </Svg>
+
+      {!isPrivacySlide && (
+        <View style={{ alignItems: 'center' }}>
+          <Mascot phase={step === 0 ? 'folikular' : 'empty'} size={98} animate={false} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function StepperRow({ label, value, min, max, onChange }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8 }}>
+      <BText size={14.5} weight={600} color={C.ink}>{label}</BText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <Pressable
+          onPress={() => onChange(Math.max(min, value - 1))}
+          disabled={value <= min}
+          accessibilityRole="button"
+          accessibilityLabel={`Kurangi ${label}`}
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            backgroundColor: C.muted,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: value <= min ? 0.45 : 1,
+          }}
+        >
+          <AppIcon name="minus" size={16} color={C.ink} />
+        </Pressable>
+        <BText size={16} weight={800} tabular style={{ minWidth: 64, textAlign: 'center' }}>
+          {value} hari
+        </BText>
+        <Pressable
+          onPress={() => onChange(Math.min(max, value + 1))}
+          disabled={value >= max}
+          accessibilityRole="button"
+          accessibilityLabel={`Tambah ${label}`}
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            backgroundColor: C.muted,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: value >= max ? 0.45 : 1,
+          }}
+        >
+          <AppIcon name="plus" size={16} color={C.ink} />
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function toIsoDate(text) {
+  const m = /^(\d{2})-(\d{2})-(\d{4})$/.exec(text);
+  if (!m) return undefined;
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  if (fromDay(toDay(iso)) !== iso || toDay(iso) > toDay(todayStr())) return undefined;
+  return iso;
+}
+
+export function Onboarding({
+  initialName = '',
+  initialGoal,
+  initialCycle = 28,
+  initialPeriod = 5,
+  initialMode = 'light',
+  onThemeChange,
+  onCompleteSetup,
+  onSignIn,
+  onDone,
+}) {
   const [step, setStep] = useState(0);
+  const [selectedGoal, setSelectedGoal] = useState(initialGoal || null);
+  const [name, setName] = useState(initialName || '');
+  const [lastStart, setLastStart] = useState('');
+  const [dateError, setDateError] = useState('');
+  const [cycle, setCycle] = useState(initialCycle);
+  const [period, setPeriod] = useState(initialPeriod);
+  const [colorMode, setColorMode] = useState(initialMode === 'dark' ? 'dark' : 'light');
+
   const fade = useRef(new Animated.Value(1)).current;
   const slideX = useRef(new Animated.Value(0)).current;
   const stepRef = useRef(0);
   stepRef.current = step;
 
-  const slide = SLIDES[step];
-  const isLast = step === SLIDES.length - 1;
+  const isIntro = step <= 2;
+  const isGoalStep = step === 3;
+  const isProfileStep = step === 4;
+  const isDark = colorMode === 'dark';
+
+  const next = useCallback(() => {
+    if (step < 3) setStep((s) => s + 1);
+    else if (step === 3 && selectedGoal) setStep(4);
+  }, [step, selectedGoal]);
+
+  const prev = useCallback(() => {
+    if (step > 0) setStep((s) => s - 1);
+  }, [step]);
 
   useEffect(() => {
     fade.setValue(0);
-    slideX.setValue(18);
+    slideX.setValue(16);
     Animated.parallel([
-      Animated.timing(fade, { toValue: 1, duration: 280, useNativeDriver: true }),
-      Animated.spring(slideX, { toValue: 0, friction: 8, tension: 80, useNativeDriver: true }),
+      Animated.timing(fade, { toValue: 1, duration: 240, useNativeDriver: true }),
+      Animated.spring(slideX, { toValue: 0, friction: 9, tension: 85, useNativeDriver: true }),
     ]).start();
   }, [step, fade, slideX]);
 
   const panResponder = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, gs) => Math.abs(gs.dx) > 18 && Math.abs(gs.dx) > Math.abs(gs.dy),
+      onMoveShouldSetPanResponder: (_, gs) =>
+        stepRef.current <= 2 && Math.abs(gs.dx) > 18 && Math.abs(gs.dx) > Math.abs(gs.dy),
       onPanResponderRelease: (_, gs) => {
-        if (gs.dx <= -48 && stepRef.current < SLIDES.length - 1) {
-          setStep((s) => Math.min(SLIDES.length - 1, s + 1));
+        if (stepRef.current > 2) return;
+        if (gs.dx <= -48 && stepRef.current < 2) {
+          setStep((s) => Math.min(2, s + 1));
         } else if (gs.dx >= 48 && stepRef.current > 0) {
           setStep((s) => Math.max(0, s - 1));
         }
@@ -91,304 +490,409 @@ export function Onboarding({ initialMode = 'light', onDone }) {
     }),
   ).current;
 
+  const finishSetup = () => {
+    if (lastStart) {
+      const iso = toIsoDate(lastStart);
+      if (!iso) {
+        setDateError('Tanggal belum pas. Gunakan format HH-BB-TTTT.');
+        return;
+      }
+      if (onCompleteSetup) {
+        onCompleteSetup({
+          ...(name.trim() ? { name: name.trim() } : {}),
+          cycleGoal: selectedGoal || 'pantau',
+          lastStart: iso,
+          cycle,
+          period,
+          colorMode,
+        });
+        return;
+      }
+    }
+    if (onCompleteSetup) {
+      onCompleteSetup({
+        ...(name.trim() ? { name: name.trim() } : {}),
+        cycleGoal: selectedGoal || 'pantau',
+        cycle,
+        period,
+        colorMode,
+      });
+    } else {
+      onDone?.();
+    }
+  };
+
+  const activeIntro = isIntro ? INTRO_SLIDES[step] : null;
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.paper }}>
-      <StatusBar barStyle={initialMode === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={C.paper} />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={C.paper} />
 
-      {/* Top header */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingHorizontal: 18,
-          paddingTop: 10,
-          paddingBottom: 6,
-        }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Logo size={30} />
-          <BText title size={22} weight={800} color={C.berry}>Tide</BText>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <BText size={13} weight={700} color={C.soft} tabular>
-            {step + 1} / {SLIDES.length}
-          </BText>
-          {!isLast && (
-            <Pressable onPress={onDone} hitSlop={10} style={{ paddingHorizontal: 6, paddingVertical: 6 }}>
-              <BText size={13.5} weight={700} color={C.soft}>Lewati</BText>
-            </Pressable>
-          )}
-        </View>
-      </View>
-
-      {/* Main guided slide card */}
       <ScrollView
         contentContainerStyle={{
           flexGrow: 1,
-          justifyContent: 'center',
-          paddingHorizontal: 18,
-          paddingVertical: 12,
+          justifyContent: 'space-between',
+          paddingHorizontal: 20,
+          paddingTop: 14,
+          paddingBottom: 20,
         }}
+        keyboardShouldPersistTaps="handled"
       >
-        <View
-          {...panResponder.panHandlers}
-          style={{
-            borderRadius: 30,
-            backgroundColor: C.card,
-            borderWidth: 1,
-            borderColor: C.line,
-            overflow: 'hidden',
-            shadowColor: '#F76FC0',
-            shadowOpacity: 0.16,
-            shadowRadius: 20,
-            shadowOffset: { width: 0, height: 10 },
-            elevation: 4,
-          }}
-        >
-          {/* Progress bar */}
-          <View style={{ height: 3, backgroundColor: C.line, width: '100%' }}>
-            <View
-              style={{
-                height: '100%',
-                width: `${((step + 1) / SLIDES.length) * 100}%`,
-                backgroundColor: '#F76FC0',
-              }}
-            />
+        {/* Top bar */}
+        {isIntro ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
+            <TideLogo size={22} />
+            {step < 2 ? (
+              <Pressable onPress={() => setStep(3)} hitSlop={10} style={{ paddingHorizontal: 10, paddingVertical: 8 }}>
+                <BText size={14} weight={600} color={C.ink}>Lewati</BText>
+              </Pressable>
+            ) : (
+              <View style={{ width: 48 }} />
+            )}
           </View>
-
-          <Animated.View
-            style={{
-              alignItems: 'center',
-              paddingHorizontal: 22,
-              paddingVertical: 28,
-              minHeight: 332,
-              justifyContent: 'center',
-              opacity: fade,
-              transform: [{ translateX: slideX }],
-            }}
-          >
-            <View
-              pointerEvents="none"
+        ) : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
+            <Pressable
+              onPress={prev}
+              accessibilityRole="button"
+              accessibilityLabel="Kembali"
               style={{
-                width: 140,
-                height: 140,
-                borderRadius: 70,
-                backgroundColor: slide.tint,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: C.muted,
                 alignItems: 'center',
                 justifyContent: 'center',
-                marginBottom: 18,
               }}
             >
-              <Mascot phase={slide.phase} size={114} animate={false} />
-            </View>
-
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-              <AppIcon name="sun" size={13} color={slide.accent} />
-              <BText size={12.5} weight={700} color={slide.accent}>
-                {slide.kicker}
-              </BText>
-            </View>
-
-            <BText title size={24} weight={800} style={{ textAlign: 'center', lineHeight: 30 }}>
-              {slide.title}
+              <AppIcon name="arrow-left" size={18} color={C.ink} />
+            </Pressable>
+            <TideLogo size={20} />
+            <BText size={12.5} weight={600} color={C.soft} tabular>
+              {isGoalStep ? '1 / 2' : '2 / 2'}
             </BText>
-            <BText
-              size={14.5}
-              color={C.soft}
-              style={{ textAlign: 'center', marginTop: 10, lineHeight: 22, maxWidth: 300 }}
-            >
-              {slide.body}
-            </BText>
+          </View>
+        )}
 
-            {slide.id === 'welcome' && (
+        {/* Center stage */}
+        <Animated.View
+          {...panResponder.panHandlers}
+          style={{
+            flexGrow: 1,
+            justifyContent: 'center',
+            paddingVertical: 16,
+            opacity: fade,
+            transform: [{ translateX: slideX }],
+          }}
+        >
+          {isIntro && activeIntro && (
+            <View style={{ alignItems: 'center' }}>
               <View
                 style={{
                   width: '100%',
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  marginTop: 22,
-                  paddingTop: 16,
-                  borderTopWidth: 1,
-                  borderTopColor: C.line,
-                  gap: 6,
+                  height: 242,
+                  borderRadius: 28,
+                  backgroundColor: isDark ? activeIntro.darkStageBg : activeIntro.stageBg,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  overflow: 'hidden',
+                  padding: 16,
                 }}
               >
-                {[
-                  { label: 'Prediksi', sub: 'Siklus & subur' },
-                  { label: 'Harian', sub: 'Mood & air' },
-                  { label: 'Privat', sub: 'Aman di perangkat' },
-                ].map((item) => (
-                  <View key={item.label} style={{ flex: 1, alignItems: 'center' }}>
-                    <BText size={13} weight={700} color={C.ink}>{item.label}</BText>
-                    <BText size={11.5} color={C.soft} style={{ textAlign: 'center', marginTop: 2 }}>
-                      {item.sub}
-                    </BText>
-                  </View>
-                ))}
+                <OnboardingStageArtwork step={step} />
               </View>
-            )}
 
-            {slide.id === 'cycle' && (
-              <View style={{ width: '100%', flexDirection: 'row', gap: 6, marginTop: 22 }}>
-                {CYCLE_PHASES.map((p) => (
-                  <View
-                    key={p.label}
-                    style={{
-                      flex: 1,
-                      alignItems: 'center',
-                      paddingVertical: 9,
-                      paddingHorizontal: 4,
-                      borderRadius: 14,
-                      backgroundColor: p.bg,
-                      borderWidth: 1,
-                      borderColor: `${p.color}33`,
-                      gap: 3,
-                    }}
-                  >
-                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: p.color }} />
-                    <BText size={11.5} weight={700} color={C.ink}>{p.label}</BText>
-                    <BText size={10.5} color={C.soft} tabular>Hr {p.days}</BText>
-                  </View>
-                ))}
+              {/* Segmented pill indicators */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 18 }}>
+                {INTRO_SLIDES.map((s, idx) => {
+                  const active = idx === step;
+                  return (
+                    <Pressable
+                      key={s.id}
+                      onPress={() => setStep(idx)}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: active }}
+                      style={{ paddingVertical: 8, paddingHorizontal: 2 }}
+                    >
+                      <View
+                        style={{
+                          width: active ? 24 : 6,
+                          height: 5,
+                          borderRadius: 99,
+                          backgroundColor: active ? C.ink : C.stroke,
+                        }}
+                      />
+                    </Pressable>
+                  );
+                })}
               </View>
-            )}
 
-            {slide.id === 'daily' && (
-              <View style={{ width: '100%', flexDirection: 'row', gap: 8, marginTop: 22 }}>
-                {[
-                  { icon: 'droplet', label: 'Hidrasi per fase', bg: '#E8EFFA', ink: '#1E5288' },
-                  { icon: 'moon', label: 'Tidur, energi & nyeri', bg: '#FCE8F6', ink: '#B84273' },
-                ].map((item) => (
-                  <View
-                    key={item.label}
-                    style={{
-                      flex: 1,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 8,
-                      paddingHorizontal: 10,
-                      paddingVertical: 10,
-                      borderRadius: 14,
-                      backgroundColor: C.paper,
-                      borderWidth: 1,
-                      borderColor: C.line,
-                    }}
-                  >
-                    <View
+              <BText
+                title
+                size={32}
+                weight={800}
+                style={{ textAlign: 'center', lineHeight: 36, marginTop: 8 }}
+              >
+                {activeIntro.title}
+              </BText>
+              <BText
+                size={14.5}
+                color={C.soft}
+                style={{ textAlign: 'center', marginTop: 12, lineHeight: 22, maxWidth: 310 }}
+              >
+                {activeIntro.body}
+              </BText>
+            </View>
+          )}
+
+          {isGoalStep && (
+            <View>
+              <BText title size={31} weight={800} style={{ lineHeight: 35 }}>
+                Kenali tujuanmu
+              </BText>
+              <BText size={14.5} color={C.soft} style={{ marginTop: 6, marginBottom: 18, lineHeight: 21 }}>
+                Pilih fokus utama agar Tide menyesuaikan ringkasan dan pencatatan harian untukmu.
+              </BText>
+              <View style={{ gap: 11 }}>
+                {GOAL_CARDS.map((card) => {
+                  const active = selectedGoal === card.id;
+                  const activeBg = C[card.selectedBgKey] || C.heroFolikular;
+                  return (
+                    <Pressable
+                      key={card.id}
+                      onPress={() => setSelectedGoal(card.id)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: active }}
                       style={{
-                        width: 30,
-                        height: 30,
-                        borderRadius: 9,
-                        backgroundColor: item.bg,
+                        flexDirection: 'row',
                         alignItems: 'center',
-                        justifyContent: 'center',
+                        gap: 13,
+                        minHeight: 82,
+                        padding: 15,
+                        borderRadius: 22,
+                        backgroundColor: active ? activeBg : C.card,
+                        borderWidth: active ? 1.5 : 1,
+                        borderColor: active ? card.selectedBorder : C.line,
+                        ...(active
+                          ? {
+                              shadowColor: '#1C182B',
+                              shadowOpacity: 0.08,
+                              shadowRadius: 12,
+                              shadowOffset: { width: 0, height: 4 },
+                              elevation: 2,
+                            }
+                          : {}),
                       }}
                     >
-                      <AppIcon name={item.icon} size={15} color={item.ink} />
-                    </View>
-                    <BText size={12} weight={700} color={C.ink} style={{ flex: 1 }}>
-                      {item.label}
-                    </BText>
+                      <GoalEmblem card={card} active={active} isDark={isDark} />
+                      <View style={{ flex: 1 }}>
+                        <BText size={16} weight={800} color={C.ink}>{card.title}</BText>
+                        <BText size={13} color={C.soft} style={{ marginTop: 2, lineHeight: 18 }}>{card.desc}</BText>
+                        {active && (
+                          <BText size={11.5} weight={600} color={C.ink} style={{ marginTop: 7, lineHeight: 16 }}>
+                            {card.focusLine}
+                          </BText>
+                        )}
+                      </View>
+                      <View
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: 12,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: active ? C.ink : 'transparent',
+                          borderWidth: 1.5,
+                          borderColor: active ? C.ink : C.stroke,
+                        }}
+                      >
+                        {active && <AppIcon name="check" size={14} color={C.paper} />}
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <BText size={12.5} color={C.soft} style={{ textAlign: 'center', marginTop: 14 }}>
+                {selectedGoal
+                  ? 'Fokus ini bisa diganti kapan saja di Pengaturan.'
+                  : 'Pilih satu tujuan untuk melanjutkan.'}
+              </BText>
+            </View>
+          )}
+
+          {isProfileStep && (
+            <View>
+              <BText title size={28} weight={800} style={{ lineHeight: 33 }}>
+                Atur profil & siklus
+              </BText>
+              <BText size={14.5} color={C.soft} style={{ marginTop: 6, marginBottom: 18 }}>
+                Semua pengaturan ini bisa diubah kapan saja nanti.
+              </BText>
+
+              <View style={{ gap: 14 }}>
+                <View style={{ gap: 6 }}>
+                  <BText size={13} weight={600} color={C.soft}>Nama panggilan</BText>
+                  <Box
+                    value={name}
+                    onChangeText={setName}
+                    maxLength={30}
+                    placeholder="Contoh: Nadia"
+                  />
+                </View>
+
+                <View style={{ gap: 6 }}>
+                  <BText size={13} weight={600} color={C.soft}>Hari pertama haid terakhir (opsional)</BText>
+                  <Box
+                    value={lastStart}
+                    onChangeText={(v) => {
+                      const d = v.replace(/\D/g, '').slice(0, 8);
+                      setLastStart([d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('-'));
+                      if (dateError) setDateError('');
+                    }}
+                    keyboardType="number-pad"
+                    placeholder="HH-BB-TTTT"
+                  />
+                  {!!dateError && <BText size={12.5} color={C.berry}>{dateError}</BText>}
+                </View>
+
+                <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.line, paddingVertical: 4 }}>
+                  <StepperRow label="Panjang siklus" value={cycle} min={21} max={45} onChange={setCycle} />
+                  <RoughLine />
+                  <StepperRow label="Lama haid" value={period} min={2} max={10} onChange={setPeriod} />
+                </View>
+
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <BText size={13.5} weight={700}>Tampilan</BText>
+                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                    <Chip
+                      label="Terang"
+                      on={colorMode === 'light'}
+                      fill={C.lilac}
+                      onPress={() => {
+                        setColorMode('light');
+                        onThemeChange?.({ colorMode: 'light' });
+                      }}
+                    />
+                    <Chip
+                      label="Gelap"
+                      on={colorMode === 'dark'}
+                      fill={C.lilac}
+                      onPress={() => {
+                        setColorMode('dark');
+                        onThemeChange?.({ colorMode: 'dark' });
+                      }}
+                    />
                   </View>
-                ))}
-              </View>
-            )}
-
-            {slide.id === 'luna' && (
-              <View style={{ width: '100%', alignItems: 'center', gap: 12, marginTop: 20 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 14 }}>
-                  <LiveSticker id="tetes" size={36} />
-                  <LiveSticker id="teh" size={40} />
-                  <LiveSticker id="hati" size={36} />
-                </View>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: 8,
-                    paddingHorizontal: 14,
-                    paddingVertical: 7,
-                    borderRadius: 999,
-                    backgroundColor: C.paper,
-                    borderWidth: 1,
-                    borderColor: C.line,
-                  }}
-                >
-                  <AppIcon name="lock" size={14} color="#255D4B" />
-                  <BText size={12} weight={600} color={C.ink}>
-                    Privasi terjaga · PIN & cadangan
-                  </BText>
                 </View>
               </View>
-            )}
-          </Animated.View>
-        </View>
-      </ScrollView>
+            </View>
+          )}
+        </Animated.View>
 
-      {/* Bottom pagination & action controls */}
-      <View style={{ paddingHorizontal: 18, paddingTop: 6, paddingBottom: 16, gap: 14 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          {SLIDES.map((s, idx) => {
-            const active = idx === step;
-            return (
-              <Pressable
-                key={s.id}
-                onPress={() => setStep(idx)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                style={{
-                  width: active ? 26 : 8,
-                  height: 8,
-                  borderRadius: 99,
-                  backgroundColor: active ? '#E04A95' : C.line,
-                }}
-              />
-            );
-          })}
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          {step > 0 && (
+        {/* Footer actions */}
+        <View style={{ paddingTop: 8 }}>
+          {isIntro && step < 2 && (
             <Pressable
-              onPress={() => setStep((s) => Math.max(0, s - 1))}
+              onPress={next}
               accessibilityRole="button"
-              accessibilityLabel="Slide sebelumnya"
               style={{
-                width: 48,
-                height: 48,
-                borderRadius: 16,
-                borderWidth: 1,
-                borderColor: C.line,
-                backgroundColor: C.card,
+                minHeight: 52,
+                borderRadius: 999,
+                backgroundColor: C.berry,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <AppIcon name="arrow-left" size={19} color={C.ink} />
+              <BText size={15} weight={700} color={C.onBerry}>Lanjut</BText>
             </Pressable>
           )}
-          <Pressable
-            onPress={() => (isLast ? onDone() : setStep((s) => s + 1))}
-            accessibilityRole="button"
-            style={{
-              flex: 1,
-              minHeight: 48,
-              borderRadius: 16,
-              backgroundColor: '#E04A95',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-            }}
-          >
-            <BText size={15.5} weight={700} color="#FFFFFF">
-              {isLast ? 'Mulai sekarang' : 'Lanjut'}
-            </BText>
-            <AppIcon name="arrow-right" size={17} color="#FFFFFF" />
-          </Pressable>
+
+          {isIntro && step === 2 && (
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Pressable
+                onPress={onSignIn || onDone}
+                accessibilityRole="button"
+                style={{
+                  minHeight: 52,
+                  minWidth: 110,
+                  borderRadius: 999,
+                  backgroundColor: C.muted,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingHorizontal: 18,
+                }}
+              >
+                <BText size={15} weight={700} color={C.ink}>Masuk</BText>
+              </Pressable>
+              <Pressable
+                onPress={next}
+                accessibilityRole="button"
+                style={{
+                  flex: 1,
+                  minHeight: 52,
+                  borderRadius: 999,
+                  backgroundColor: C.berry,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingHorizontal: 20,
+                }}
+              >
+                <BText size={15} weight={700} color={C.onBerry}>Mulai sekarang</BText>
+              </Pressable>
+            </View>
+          )}
+
+          {isGoalStep && (
+            <View>
+              <Pressable
+                disabled={!selectedGoal}
+                onPress={next}
+                accessibilityRole="button"
+                style={{
+                  minHeight: 52,
+                  borderRadius: 999,
+                  backgroundColor: selectedGoal ? C.berry : C.muted,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <BText size={15} weight={700} color={selectedGoal ? C.onBerry : C.soft}>
+                  {selectedGoal ? 'Lanjut ke profil' : 'Pilih tujuan dulu'}
+                </BText>
+              </Pressable>
+              {onSignIn && (
+                <Pressable onPress={onSignIn} style={{ alignItems: 'center', paddingTop: 12 }}>
+                  <BText size={13} color={C.soft}>
+                    Sudah punya akun?{' '}
+                    <BText size={13} weight={700} color={C.ink}>Masuk</BText>
+                  </BText>
+                </Pressable>
+              )}
+            </View>
+          )}
+
+          {isProfileStep && (
+            <View>
+              <Pressable
+                onPress={finishSetup}
+                accessibilityRole="button"
+                style={{
+                  minHeight: 52,
+                  borderRadius: 999,
+                  backgroundColor: C.berry,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <BText size={15} weight={700} color={C.onBerry}>Simpan dan mulai</BText>
+              </Pressable>
+              <Pressable onPress={onDone} style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 4 }}>
+                <BText size={13} weight={600} color={C.soft}>Lewati dulu</BText>
+              </Pressable>
+            </View>
+          )}
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

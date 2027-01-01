@@ -6,7 +6,7 @@ import { API_URL } from './config';
 import { makeBackup, readBackup } from './backup';
 import { buildCycleCalendarEvents, buildCycleIcs, buildGoogleCalendarUrl } from './calendarSync';
 import { fmt, fromDay, stats, summary, todayStr, toDay } from './cycle';
-import { Mascot } from './doodles';
+import { Mascot, TideLogo } from './doodles';
 import { CYCLE_GOAL_CHOICES, formatHourMinute, normalizeCycleGoal, normalizeWaterSettings } from './hydration';
 import { AppIcon } from './icons';
 import { report, structuredDoctorSummary, warnings } from './insights';
@@ -846,8 +846,8 @@ export function QuickSetup({
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 20 }}>
         <Sketch pad={22} style={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>
           <View style={{ gap: 14 }}>
-            <View style={{ alignItems: 'center', gap: 4 }}>
-              <Mascot phase="empty" size={74} />
+            <View style={{ alignItems: 'center', gap: 6 }}>
+              <TideLogo size={24} />
               <BText title size={25} style={{ textAlign: 'center' }}>
                 Atur cepat{name ? `, ${name}` : ''}
               </BText>
