@@ -48,7 +48,7 @@ function verdictStyle(verdict?: string): {bg: string; ink: string; border: strin
   if (v.includes('konteks')) {
     return {bg: C.sun, ink: C.amberInk, border: `color-mix(in srgb, ${C.amberInk} 27%, transparent)`};
   }
-  return {bg: C.lilac, ink: C.violet, border: `color-mix(in srgb, ${C.violet} 27%, transparent)`};
+  return {bg: C.line, ink: C.violet, border: `color-mix(in srgb, ${C.violet} 27%, transparent)`};
 }
 
 const Avatar = React.memo(function Avatar({
@@ -386,7 +386,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 6,
-                background: anon ? C.lilac : 'transparent',
+                background: anon ? C.line : 'transparent',
                 border: `1px solid ${anon ? C.violet : C.line}`,
                 borderRadius: 10,
                 padding: '4px 10px',
@@ -866,7 +866,7 @@ const PostCard = React.memo(function PostCard({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 6,
-                    background: expanded ? C.lilac : 'transparent',
+                    background: expanded ? C.line : 'transparent',
                     border: expanded ? `1px solid color-mix(in srgb, ${C.violet} 27%, transparent)` : '1px solid transparent',
                     borderRadius: 12,
                     padding: '4px 10px',
@@ -875,7 +875,7 @@ const PostCard = React.memo(function PostCard({
                 >
                   <MessageCircle
                     size={16}
-                    fill={expanded ? C.lilac : 'none'}
+                    fill={expanded ? C.line : 'none'}
                     color={expanded ? C.violet : C.soft}
                     strokeWidth={2.2}
                   />
@@ -904,7 +904,7 @@ const PostCard = React.memo(function PostCard({
                     gap: 6,
                     borderRadius: 12,
                     border: `1px solid ${showAI || aiResult ? C.violet : C.line}`,
-                    backgroundColor: showAI || aiResult ? C.lilac : C.muted,
+                    backgroundColor: showAI || aiResult ? C.line : C.muted,
                     padding: '4px 12px',
                     color: showAI || aiResult ? C.violet : C.ink,
                   }}
@@ -1107,7 +1107,7 @@ const PostCard = React.memo(function PostCard({
                         minHeight: 34,
                         borderRadius: 10,
                         border: `1px solid color-mix(in srgb, ${C.violet} 27%, transparent)`,
-                        backgroundColor: C.lilac,
+                        backgroundColor: C.line,
                         color: C.violet,
                         padding: '4px 12px',
                         fontSize: 12.5,
@@ -1819,7 +1819,7 @@ export const Community = React.memo(function Community({
                       gap: 6,
                       borderRadius: 10,
                       border: `1px solid ${anonymous ? C.violet : C.line}`,
-                      backgroundColor: anonymous ? C.lilac : C.muted,
+                      backgroundColor: anonymous ? C.line : C.muted,
                       color: anonymous ? C.violet : C.soft,
                       padding: '6px 12px',
                       fontSize: 12.5,

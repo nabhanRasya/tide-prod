@@ -1,116 +1,170 @@
 @import "tailwindcss";
 
+
 @theme inline {
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #1c182b;
-  --color-soft: #5f5a6f;
-  --color-brand: #6247c9;
-  --color-accent: #e0248f;
-  --color-pink: #ff5cc0;
-  --color-mist: #fbf5fd;
-  --color-background: #fff;
-  --color-border: #ebe6f8;
+
+  --color-ink: #211B32;
+  --color-soft: #706A80;
+  --color-brand: #6247C9;
+  --color-accent: #E6539C;
+  --color-pink: #F477B8;
+  --color-mist: #FAF9FE;
+  --color-background: #FAF9FE;
+  --color-border: #E9E5F1;
+
   --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
   --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
   --animate-float: float 7s ease-in-out infinite;
 
-  @keyframes shimmer-slide { to { transform: translate(calc(100cqw - 100%), 0); } }
+  @keyframes shimmer-slide {
+    to { transform: translate(calc(100cqw - 100%), 0); }
+  }
+
   @keyframes spin-around {
     0% { transform: translateZ(0) rotate(0); }
     15%, 35% { transform: translateZ(0) rotate(90deg); }
     65%, 85% { transform: translateZ(0) rotate(270deg); }
     100% { transform: translateZ(0) rotate(360deg); }
   }
-  @keyframes float { 50% { translate: 0 -10px; } }
+
+  @keyframes float {
+    50% { translate: 0 -10px; }
+  }
 }
 
 :root,
 :root[data-theme="light"] {
-  /* Tide "candy stationery": dotted paper, plum ink, berry and bright pastels */
-  --c-paper: #F6F5F2;
+  /* Core surfaces */
+  --c-paper: #FAF9FE;
   --c-card: #FFFFFF;
-  --c-card-glass: rgba(255, 255, 255, 0.84);
-  --c-nav-glass: rgba(255, 255, 255, 0.94);
-  --c-nav-fade: rgba(246, 245, 242, 0.94);
-  --c-surface-muted: #F1EFEB;
-  --c-ink: #1F1D1A;
-  --c-soft: #65615A;
-  --c-stroke: #57534C;
-  --c-dot: #E6E3DD;
-  --c-line: #E5E2DC;
-  --c-berry: #24211D;
-  --c-berry-hover: #3D3933;
+  --c-card-glass: rgba(255, 255, 255, 0.88);
+  --c-nav-glass: rgba(255, 255, 255, 0.96);
+  --c-nav-fade: rgba(250, 249, 254, 0.96);
+
+  /* Surface hierarchy */
+  --c-surface-muted: #EEEAF6;
+
+  /* Typography */
+  --c-ink: #211B32;
+  --c-soft: #706A80;
+
+  /* Borders and separators */
+  --c-stroke: #DCD6E9;
+  --c-dot: #E8E3F0;
+  --c-line: #E9E5F1;
+
+  /* Brand */
+  --c-berry: #6247C9;
+  --c-berry-hover: #4F36AE;
   --c-on-berry: #FFFFFF;
-  --c-violet: #4A463F;
-  --c-blush: #FBEAF2;
-  --c-mint: #E4F4EE;
-  --c-leaf: #255D4B;
-  --c-sun: #FAF2DF;
-  --c-amber-ink: #6B5119;
-  --c-lilac: #EDEBE6;
-  --c-peach: #F8EEEC;
-  --c-sky: #E9EEF1;
-  --c-shadow: #E2DFD9;
-  --c-ambient-a: rgba(120, 112, 98, 0.05);
-  --c-ambient-b: rgba(150, 140, 120, 0.04);
-  --c-ambient-c: rgba(120, 112, 98, 0.03);
-  --c-hero-haid: #FFE4EE;
-  --c-hero-folikular: #E8F8F2;
-  --c-hero-subur: #FFF4DC;
-  --c-hero-luteal: #ECEAE5;
-  --c-hero-telat: #FFE9E3;
-  --c-hero-empty: #F0EEE9;
-  --c-bone: #E9E6E0;
-  --c-bone-shine: rgba(255, 255, 255, 0.75);
-  --c-drop-shadow: rgba(40, 34, 24, 0.12);
+  --c-violet: #3F2B87;
+
+  /* Semantic colors */
+  --c-blush: #FCEBF3;
+  --c-mint: #E8F5EF;
+  --c-leaf: #28634F;
+  --c-sun: #FFF4DE;
+  --c-amber-ink: #795719;
+
+  /* Supporting surfaces */
+  --c-lilac: #E8E2F5;
+  --c-peach: #FCEDE8;
+  --c-sky: #EAF2FA;
+
+  /* Shadows */
+  --c-shadow: #E6E1EF;
+  --c-ambient-a: rgba(98, 71, 201, 0.045);
+  --c-ambient-b: rgba(230, 83, 156, 0.035);
+  --c-ambient-c: rgba(98, 71, 201, 0.025);
+
+  /* Cycle / hero states */
+  --c-hero-haid: #FCE8F0;
+  --c-hero-folikular: #E8F5EF;
+  --c-hero-subur: #FFF3DC;
+  --c-hero-luteal: #EEEAF8;
+  --c-hero-telat: #FCEAE5;
+  --c-hero-empty: #F1EEFA;
+
+  /* Illustration */
+  --c-bone: #E8E3F0;
+  --c-bone-shine: rgba(255, 255, 255, 0.9);
+  --c-drop-shadow: rgba(40, 30, 65, 0.10);
+
+  /* Feedback */
+  --c-danger: #B83D4D;
+
   --font-body: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-title: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
-  --c-danger: #A83A2C;
+
   color-scheme: light;
 }
 
-/* Dark mode base */
+/* Dark mode */
 :root[data-theme="dark"] {
-  --c-paper: #131211;
-  --c-card: #1C1B19;
-  --c-card-glass: rgba(28, 27, 25, 0.86);
-  --c-nav-glass: rgba(28, 27, 25, 0.94);
-  --c-nav-fade: rgba(19, 18, 17, 0.95);
-  --c-surface-muted: #272522;
-  --c-ink: #F1EFEA;
-  --c-soft: #ADA89F;
-  --c-stroke: #8B867D;
-  --c-dot: #2B2926;
-  --c-line: #34322E;
-  --c-berry: #ECE9E2;
-  --c-berry-hover: #FFFFFF;
-  --c-on-berry: #191816;
-  --c-violet: #C9C4BA;
-  --c-blush: #3A2233;
-  --c-mint: #1B332C;
-  --c-leaf: #7FD6B6;
-  --c-sun: #3A2F1B;
-  --c-amber-ink: #F2CB74;
-  --c-lilac: #302E2A;
-  --c-peach: #352427;
-  --c-sky: #1F272B;
-  --c-shadow: #0A0A09;
-  --c-ambient-a: rgba(150, 140, 120, 0.06);
-  --c-ambient-b: rgba(150, 140, 120, 0.04);
-  --c-ambient-c: rgba(150, 140, 120, 0.04);
-  --c-hero-haid: #3B2231;
-  --c-hero-folikular: #1A312C;
-  --c-hero-subur: #352B19;
-  --c-hero-luteal: #2A2825;
-  --c-hero-telat: #3A2522;
-  --c-hero-empty: #262421;
-  --c-bone: #33302C;
-  --c-bone-shine: rgba(255, 255, 255, 0.12);
-  --c-drop-shadow: rgba(0, 0, 0, 0.34);
-  --c-danger: #F09A8A;
+  /* Core surfaces */
+  --c-paper: #15121F;
+  --c-card: #201B2D;
+  --c-card-glass: rgba(32, 27, 45, 0.90);
+  --c-nav-glass: rgba(32, 27, 45, 0.96);
+  --c-nav-fade: rgba(21, 18, 31, 0.97);
+
+  /* Surface hierarchy */
+  --c-surface-muted: #302A40;
+
+  /* Typography */
+  --c-ink: #F5F1FF;
+  --c-soft: #B9B1CB;
+
+  /* Borders */
+  --c-stroke: #514766;
+  --c-dot: #352E45;
+  --c-line: #3C354D;
+
+  /* Brand */
+  --c-berry: #B7A5FF;
+  --c-berry-hover: #C9BBFF;
+  --c-on-berry: #211833;
+  --c-violet: #D0C4FF;
+
+  /* Semantic colors */
+  --c-blush: #3A2637;
+  --c-mint: #20372F;
+  --c-leaf: #86D9B7;
+  --c-sun: #3C321F;
+  --c-amber-ink: #F1CD81;
+
+  /* Supporting surfaces */
+  --c-lilac: #342D45;
+  --c-peach: #3B292D;
+  --c-sky: #25313D;
+
+  /* Shadows */
+  --c-shadow: #0B0911;
+  --c-ambient-a: rgba(183, 165, 255, 0.055);
+  --c-ambient-b: rgba(230, 83, 156, 0.035);
+  --c-ambient-c: rgba(183, 165, 255, 0.025);
+
+  /* Cycle / hero states */
+  --c-hero-haid: #3C2737;
+  --c-hero-folikular: #20372F;
+  --c-hero-subur: #3C321F;
+  --c-hero-luteal: #302A40;
+  --c-hero-telat: #3D292C;
+  --c-hero-empty: #302A40;
+
+  /* Illustration */
+  --c-bone: #352E45;
+  --c-bone-shine: rgba(183, 165, 255, 0.22);
+  --c-drop-shadow: rgba(0, 0, 0, 0.32);
+
+  /* Feedback */
+  --c-danger: #F28B9A;
+
   color-scheme: dark;
 }
+
 
 @layer base {
   html,
@@ -478,12 +532,12 @@
 
 @keyframes mu-hero-glow-breathe {
   0%, 100% {
-    opacity: 0.72;
-    transform: scale(0.985);
+    opacity: 0.58;
+    transform: scale(0.99);
   }
   50% {
-    opacity: 1;
-    transform: scale(1.015);
+    opacity: 0.82;
+    transform: scale(1.005);
   }
 }
 .mu-hero-glow {
@@ -495,14 +549,14 @@
   filter: blur(18px);
   background: radial-gradient(
       48% 40% at 50% 44%,
-      rgba(247, 111, 192, 0.24) 0%,
-      rgba(255, 180, 206, 0.11) 46%,
+      rgba(255, 182, 222, 0.22) 0%,
+      rgba(218, 202, 255, 0.13) 46%,
       transparent 70%
     ),
     radial-gradient(
       50% 40% at 50% 58%,
-      rgba(255, 158, 196, 0.18) 0%,
-      rgba(255, 214, 194, 0.08) 46%,
+      rgba(255, 196, 216, 0.18) 0%,
+      rgba(255, 231, 211, 0.09) 46%,
       transparent 70%
     );
   animation: mu-hero-glow-breathe 5.6s ease-in-out infinite;
@@ -516,35 +570,35 @@
 .mu-hero-glow--subur {
   background: radial-gradient(
       48% 40% at 50% 44%,
-      rgba(255, 148, 178, 0.22) 0%,
-      rgba(255, 204, 148, 0.14) 48%,
+      rgba(255, 202, 211, 0.18) 0%,
+      rgba(255, 231, 188, 0.11) 48%,
       transparent 70%
     ),
     radial-gradient(
       50% 40% at 50% 58%,
-      rgba(255, 190, 158, 0.16) 0%,
-      rgba(255, 224, 190, 0.08) 46%,
+      rgba(255, 218, 192, 0.13) 0%,
+      rgba(255, 239, 213, 0.07) 46%,
       transparent 70%
     );
 }
 :root[data-theme="dark"] .mu-hero-glow {
   background: radial-gradient(
       48% 40% at 50% 44%,
-      rgba(247, 111, 192, 0.2) 0%,
-      rgba(235, 128, 168, 0.09) 48%,
+      rgba(255, 180, 225, 0.21) 0%,
+      rgba(211, 193, 255, 0.13) 48%,
       transparent 70%
     ),
     radial-gradient(
       50% 40% at 50% 58%,
-      rgba(245, 150, 178, 0.14) 0%,
+      rgba(255, 190, 215, 0.17) 0%,
       transparent 68%
     );
 }
 :root[data-theme="dark"] .mu-hero-glow--subur {
   background: radial-gradient(
       48% 40% at 50% 44%,
-      rgba(255, 156, 172, 0.18) 0%,
-      rgba(240, 190, 120, 0.1) 48%,
+      rgba(255, 204, 208, 0.15) 0%,
+      rgba(255, 229, 187, 0.09) 48%,
       transparent 70%
     );
 }

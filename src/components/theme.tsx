@@ -18,7 +18,7 @@ export const C = {
   leaf: 'var(--c-leaf)',
   sun: 'var(--c-sun)',
   amberInk: 'var(--c-amber-ink)',
-  lilac: 'var(--c-lilac)',
+  lilac: 'var(--c-line)',
   shadow: 'var(--c-shadow)',
   violet: 'var(--c-violet)',
   peach: 'var(--c-peach)',
@@ -288,7 +288,7 @@ export function Button({
 export function Chip({
   label,
   on,
-  fill = C.lilac,
+  fill = C.line,
   onPress,
 }: {
   label: string;
@@ -510,7 +510,7 @@ export function Tabs<T extends string>({
   }, [items.length]);
 
   return (
-    <div style={{position: 'relative', borderRadius: 15, background: C.lilac, overflow: 'hidden'}}>
+    <div style={{position: 'relative', borderRadius: 15, background: C.line, overflow: 'hidden'}}>
       <div
         ref={scrollRef}
         role="tablist"
@@ -578,7 +578,7 @@ export function Tabs<T extends string>({
           bottom: 0,
           left: 0,
           width: 26,
-          background: `linear-gradient(90deg, ${C.lilac} 15%, transparent 100%)`,
+          background: `linear-gradient(90deg, ${C.line} 15%, transparent 100%)`,
           backdropFilter: 'blur(2px)',
           WebkitMaskImage: 'linear-gradient(90deg, #000 0%, transparent 100%)',
           maskImage: 'linear-gradient(90deg, #000 0%, transparent 100%)',
@@ -595,7 +595,7 @@ export function Tabs<T extends string>({
           bottom: 0,
           right: 0,
           width: 26,
-          background: `linear-gradient(270deg, ${C.lilac} 15%, transparent 100%)`,
+          background: `linear-gradient(270deg, ${C.line} 15%, transparent 100%)`,
           backdropFilter: 'blur(2px)',
           WebkitMaskImage: 'linear-gradient(270deg, #000 0%, transparent 100%)',
           maskImage: 'linear-gradient(270deg, #000 0%, transparent 100%)',

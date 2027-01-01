@@ -12,12 +12,12 @@ export const TABS: Tab[] = ['Beranda', 'Komunitas', 'Curhat', 'Kalender', 'Riway
 const NAV_TABS = TABS.filter((t) => t !== 'Atur');
 
 export const TAB_TINT: Record<Tab, string> = {
-  Beranda: C.lilac,
-  Komunitas: C.lilac,
-  Curhat: C.lilac,
-  Kalender: C.lilac,
-  Riwayat: C.lilac,
-  Atur: C.lilac,
+  Beranda: C.line,
+  Komunitas: C.line,
+  Curhat: C.line,
+  Kalender: C.line,
+  Riwayat: C.line,
+  Atur: C.line,
 };
 
 export const PageBadge = ({name}: {name: Tab}) => (
@@ -155,7 +155,7 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
                   padding: '9px 10px',
                   border: 'none',
                   borderRadius: 14,
-                  background: it.active ? C.lilac : 'transparent',
+                  background: it.active ? C.line : 'transparent',
                   textAlign: 'left',
                 }}
               >
@@ -239,7 +239,7 @@ export const ProfileButton = ({
         borderRadius: 99,
         padding: 0,
         border: `1.5px solid ${active ? C.berry : C.line}`,
-        backgroundColor: active ? C.lilac : C.card,
+        backgroundColor: active ? C.line : C.card,
         overflow: 'hidden',
         flexShrink: 0,
         display: 'flex',
@@ -328,7 +328,7 @@ export function AppBar({
                 className="bk-press relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border-none px-2.5 whitespace-nowrap lg:gap-[7px] lg:px-[14px]"
                 style={{
                   minHeight: 36,
-                  background: active ? C.lilac : 'transparent',
+                  background: active ? C.line : 'transparent',
                 }}
               >
                 <span className="hidden lg:flex">
@@ -485,7 +485,7 @@ export function BottomNav({
                   width: 46,
                   height: 34,
                   borderRadius: 13,
-                  background: active ? C.lilac : 'transparent',
+                  background: active ? C.line : 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

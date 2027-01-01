@@ -8,11 +8,11 @@ const line = {strokeWidth: 3.2, strokeLinecap: 'round' as const, strokeLinejoin:
 // Daftar tetap maskot: satu karakter = satu bentuk + satu warna + detail ekspresi khas.
 const LOOKS: Record<string, {name: string; colors: [string, string]; shape: keyof typeof SHAPES}> = {
   empty: {name: 'Binar', colors: ['#F76FC0', '#FFB8CF'], shape: 'clover'}, // Binar: Curhat AI & ikon menu Curhat
-  haid: {name: 'Binar', colors: ['#FF6B7A', '#FFB3A8'], shape: 'drop'},
-  folikular: {name: 'Binar', colors: ['#32C48F', '#A8EBC9'], shape: 'round'},
-  subur: {name: 'Binar', colors: ['#FFAE1F', '#FFDF7E'], shape: 'sun'},
-  luteal: {name: 'Binar', colors: ['#6674D6', '#C2CAF8'], shape: 'squircle'},
-  telat: {name: 'Binar', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob'},
+  haid: {name: 'Rara', colors: ['#FF6B7A', '#FFB3A8'], shape: 'drop'},
+  folikular: {name: 'Lumi', colors: ['#32C48F', '#A8EBC9'], shape: 'round'},
+  subur: {name: 'Suri', colors: ['#FFAE1F', '#FFDF7E'], shape: 'sun'},
+  luteal: {name: 'Mika', colors: ['#6674D6', '#C2CAF8'], shape: 'squircle'},
+  telat: {name: 'Tara', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob'},
   komunitas: {name: 'Sora', colors: ['#1EA896', '#9DE7D8'], shape: 'cloud'},
   misi: {name: 'Bintang', colors: ['#F58A2E', '#FFE08A'], shape: 'star'},
   analisis: {name: 'Nala', colors: ['#8E897E', '#D6D4CF'], shape: 'owl'},

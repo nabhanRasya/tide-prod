@@ -845,7 +845,7 @@ export function Curhat({
           )}
 
           {!!voiceHint && (
-            <div className="mx-4 mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 sm:mx-5" style={{backgroundColor: C.lilac}}>
+            <div className="mx-4 mt-2 flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 sm:mx-5" style={{backgroundColor: C.line}}>
               <BText size={12} weight={600} color={C.violet}>
                 {voiceHint}
               </BText>

@@ -187,7 +187,7 @@ class AppErrorBoundary extends React.Component<
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             <Button
               label="Coba lagi"
-              fill={C.lilac}
+              fill={C.line}
               color={C.berry}
               onPress={() => this.setState({error: null})}
             />

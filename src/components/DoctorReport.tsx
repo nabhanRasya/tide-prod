@@ -356,7 +356,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
                         style={{
                           left: `${normMinPct}%`,
                           width: `${normMaxPct - normMinPct}%`,
-                          backgroundColor: C.lilac,
+                          backgroundColor: C.line,
                           borderColor: 'color-mix(in srgb, var(--c-berry) 30%, transparent)',
                         }}
                         aria-hidden="true"

@@ -95,7 +95,7 @@ export default function ConnectorConsent() {
               <BText size={12.5} color={C.soft}>
                 Masuk sebagai {user.email || user.displayName}
               </BText>
-              <Button label={busy ? 'Menyambungkan…' : 'Izinkan'} disabled={busy} fill={C.lilac} color={C.violet} onPress={() => void approve()} />
+              <Button label={busy ? 'Menyambungkan…' : 'Izinkan'} disabled={busy} fill={C.line} color={C.violet} onPress={() => void approve()} />
               <Button label="Ganti akun" size="sm" onPress={() => void cloud?.signOutAccount()} />
             </>
           ) : (

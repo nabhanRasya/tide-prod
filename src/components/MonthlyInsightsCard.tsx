@@ -35,7 +35,7 @@ type CacheMap = Record<string, CachedEntry>;
 const CACHE_KEY = 'bulanku_ai_insights_v1';
 
 const TONE_STYLE: Record<InsightTone, {bg: string; ink: string; border: string}> = {
-  positive: {bg: C.lilac, ink: C.berryHover, border: `color-mix(in srgb, ${C.violet} 24%, transparent)`},
+  positive: {bg: C.line, ink: C.berryHover, border: `color-mix(in srgb, ${C.violet} 24%, transparent)`},
   neutral: {bg: C.paper, ink: C.ink, border: C.line},
   // Kuning hanya untuk hal yang perlu diperhatikan.
   attention: {bg: C.sun, ink: C.amberInk, border: `color-mix(in srgb, ${C.amberInk} 24%, transparent)`},
@@ -371,13 +371,13 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
           <Chip
             label="30 hari"
             on={rangeDays === 30}
-            fill={C.lilac}
+            fill={C.line}
             onPress={() => setRangeDays(30)}
           />
           <Chip
             label="90 hari"
             on={rangeDays === 90}
-            fill={C.lilac}
+            fill={C.line}
             onPress={() => setRangeDays(90)}
           />
         </div>
@@ -820,7 +820,7 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                         style={{
                           height: 8,
                           borderRadius: 999,
-                          backgroundColor: C.lilac,
+                          backgroundColor: C.line,
                           overflow: 'hidden',
                         }}
                       >
@@ -937,7 +937,7 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({
                         style={{
                           height: 8,
                           borderRadius: 999,
-                          backgroundColor: C.lilac,
+                          backgroundColor: C.line,
                           overflow: 'hidden',
                         }}
                       >

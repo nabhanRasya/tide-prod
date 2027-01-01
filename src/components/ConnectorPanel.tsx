@@ -160,7 +160,7 @@ export function ConnectorPanel({uid}: {uid: string}) {
               {isGuideOpen && (
                 <div
                   className="rounded-lg p-2.5"
-                  style={{backgroundColor: C.lilac, display: 'flex', flexDirection: 'column', gap: 4}}
+                  style={{backgroundColor: C.line, display: 'flex', flexDirection: 'column', gap: 4}}
                 >
                   {PLATFORM_GUIDES[item.id].map((line, i) => (
                     <BText key={line} size={11.5} color={C.ink} style={{lineHeight: 1.4}}>

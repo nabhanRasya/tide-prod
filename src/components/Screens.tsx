@@ -391,7 +391,7 @@ const DayLog = React.memo(function DayLog({
                       key={med}
                       label={med}
                       on={on}
-                      fill={C.lilac}
+                      fill={C.line}
                       onPress={() => {
                         flushNote();
                         const nextMeds = normalizeMeds(
@@ -512,7 +512,6 @@ const PHASE_LABEL: Record<string, string> = {
   subur: 'Masa subur',
   luteal: 'Fase luteal',
   telat: 'Terlambat',
-  empty: 'Selamat datang',
 };
 
 export const Home = React.memo(function Home({
@@ -614,6 +613,10 @@ export const Home = React.memo(function Home({
         <div className="flex flex-col gap-3 md:col-span-5 lg:gap-3.5">
           <div style={{position: 'relative'}}>
             <div
+              aria-hidden="true"
+              className={`mu-hero-glow${s.phase === 'subur' ? ' mu-hero-glow--subur' : ''}`}
+            />
+            <div
               style={{
                 borderRadius: 26,
                 position: 'relative',
@@ -644,15 +647,15 @@ export const Home = React.memo(function Home({
                     minHeight: 26,
                   }}
                 >
-                  <AnimatedShinyText
-                    baseColor={C.soft}
-                    glintColor={heroAccent}
-                    style={{fontSize: 12.5, fontWeight: 700, letterSpacing: '0.015em', fontVariantNumeric: 'tabular-nums'}}
-                  >
-                    {s.empty
-                      ? PHASE_LABEL.empty
-                      : `${PHASE_LABEL[s.phase] || 'Siklus'} · Hari ke-${s.cycleDay}/${s.cycle}`}
-                  </AnimatedShinyText>
+                  {!s.empty && (
+                    <AnimatedShinyText
+                      baseColor={C.soft}
+                      glintColor={heroAccent}
+                      style={{fontSize: 12.5, fontWeight: 700, letterSpacing: '0.015em', fontVariantNumeric: 'tabular-nums'}}
+                    >
+                      {`${PHASE_LABEL[s.phase] || 'Siklus'} · Hari ke-${s.cycleDay}/${s.cycle}`}
+                    </AnimatedShinyText>
+                  )}
 
                   {!!sticker && (
                     <div

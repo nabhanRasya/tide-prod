@@ -29,7 +29,7 @@
   --kabut: #fff 0%, rgb(255 255 255 / .98) 8%, rgb(255 255 255 / .9) 20%, rgb(255 255 255 / .73) 34%, rgb(255 255 255 / .5) 50%, rgb(255 255 255 / .28) 66%, rgb(255 255 255 / .11) 82%, rgb(255 255 255 / 0) 100%;
   --c-ink: #1c182b;
   --c-card: #fff;
-  --c-line: #e8e5ef;
+  --c-line: #E5E2DC;
   --c-drop-shadow: rgba(31, 27, 46, 0.12);
   --font-body: var(--font-sans);
   min-height: 100vh;
@@ -126,7 +126,6 @@ body:has(.tide-landing)::-webkit-scrollbar {
 .tide-landing header nav a[aria-current="location"] { color: #3b2787; font-weight: 700; }
 @media (min-width: 48rem) {
   .tide-landing header nav > div:first-child > div:nth-child(2) a { padding: .3rem .75rem; margin-inline: -.75rem; border-radius: 999px; }
-  .tide-landing header nav > div:first-child > div:nth-child(2) a[aria-current="location"] { background: #f1ecff; }
 }
 .tide-landing header nav > div:nth-child(2) {
   margin-top: .5rem;
@@ -174,7 +173,8 @@ body:has(.tide-landing)::-webkit-scrollbar {
     color: #1c182b;
   }
   .tide-landing header nav > div:nth-child(2) a::after { content: ""; width: .4rem; height: .4rem; border-top: 2px solid #8a7fb5; border-right: 2px solid #8a7fb5; rotate: 45deg; }
-  .tide-landing header nav > div:nth-child(2) a:hover, .tide-landing header nav > div:nth-child(2) a:active { background: #f1ecff; color: #4a2fae; }
+  .tide-landing header nav > div:nth-child(2) a:hover { background: #f1ecff; color: #4a2fae; }
+  .tide-landing header nav > div:nth-child(2) a:active { background: transparent; color: #4a2fae; }
 }
 .nav-lang-row {
   display: flex;
@@ -193,7 +193,7 @@ body:has(.tide-landing)::-webkit-scrollbar {
   gap: .125rem;
   padding: .1875rem;
   border-radius: 999px;
-  background: #f3efff;
+  background: #F1EFEB;
   border: 1px solid #e1d8fb;
 }
 .lang-switch button {
@@ -305,7 +305,7 @@ body:has(.tide-landing)::-webkit-scrollbar {
   width: 3.25rem;
   height: 3.25rem;
   border-radius: 1.1rem;
-  background: linear-gradient(145deg, #fff, #f3efff);
+  background: linear-gradient(145deg, #fff, #F1EFEB);
   border: 1px solid rgb(98 71 201 / .1);
 }
 
@@ -457,7 +457,7 @@ html:has(dialog.pilih[open]) { overflow: hidden; }
   display: inline-block;
   padding: .25rem .7rem;
   border-radius: 999px;
-  background: #f3efff;
+  background: #F1EFEB;
   color: #3b2787;
   font-size: .72rem;
   font-weight: 700;

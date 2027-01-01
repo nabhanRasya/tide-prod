@@ -55,7 +55,7 @@ const SYMPTOM_LINE_MARGIN = {top: 10, right: 14, left: -10, bottom: 4};
 const SYMPTOM_BAR_MARGIN = {top: 6, right: 18, left: 4, bottom: 6};
 const LINE_AXIS_STYLE = {stroke: C.line};
 const LINE_CURSOR_STYLE = {stroke: C.line, strokeDasharray: '4 4'};
-const BAR_CURSOR_STYLE = {fill: 'color-mix(in srgb, var(--c-lilac) 65%, transparent)'};
+const BAR_CURSOR_STYLE = {fill: 'color-mix(in srgb, var(--c-line) 65%, transparent)'};
 const MOOD_ACTIVE_DOT = {r: 7, fill: C.berry, stroke: C.card, strokeWidth: 2};
 const SYMPTOM_DOT = {r: 4, fill: C.violet, stroke: C.card, strokeWidth: 1.5};
 const SYMPTOM_ACTIVE_DOT = {r: 6.5, fill: C.violet, stroke: C.card, strokeWidth: 2};
@@ -386,7 +386,7 @@ export const HistoryCharts = React.memo(function HistoryCharts({
               key={r}
               label={`${r} hari`}
               on={range === r}
-              fill={C.lilac}
+              fill={C.line}
               onPress={() => setRange(r)}
             />
           ))}
@@ -396,13 +396,13 @@ export const HistoryCharts = React.memo(function HistoryCharts({
           <Chip
             label="Garis"
             on={chartType === 'line'}
-            fill={C.lilac}
+            fill={C.line}
             onPress={() => setChartType('line')}
           />
           <Chip
             label="Batang"
             on={chartType === 'bar'}
-            fill={C.lilac}
+            fill={C.line}
             onPress={() => setChartType('bar')}
           />
         </div>

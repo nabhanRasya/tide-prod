@@ -248,7 +248,7 @@ export const DotPattern = React.memo(function DotPattern({
  * Soft drifting pastel aurora orbs for Onboarding / SignIn / QuickSetup backdrops.
  */
 export const AuroraBackdrop = React.memo(function AuroraBackdrop({
-  tintA = C.lilac,
+  tintA = C.line,
   tintB = C.blush,
   tintC = C.sky,
 }: {
