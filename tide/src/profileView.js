@@ -37,7 +37,7 @@ const inputStyle = () => ({
   paddingVertical: 9,
   minHeight: 44,
   fontSize: 14.5,
-  fontFamily: 'Figtree_600SemiBold',
+  fontFamily: 'Manrope_600SemiBold',
   color: C.ink,
 });
 
@@ -468,7 +468,7 @@ export const ProfileView = React.memo(function ProfileView({
                 placeholder="Nama panggilan..."
                 placeholderTextColor="#5F5A6F"
                 accessibilityLabel="Edit nama panggilan"
-                style={{ flex: 1, minWidth: 0, minHeight: 40, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: glass(0.95), color: '#1C182B', fontSize: 16, fontFamily: 'Figtree_600SemiBold', textAlign: 'center' }}
+                style={{ flex: 1, minWidth: 0, minHeight: 40, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: glass(0.95), color: '#1C182B', fontSize: 16, fontFamily: 'Manrope_600SemiBold', textAlign: 'center' }}
               />
               <Pressable disabled={inlineBusy} onPress={saveInlineName} accessibilityLabel="Simpan nama" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
                 <Glyph name="check" size={16} color="#255D4B" width={3} />
@@ -497,7 +497,7 @@ export const ProfileView = React.memo(function ProfileView({
                 placeholder="Tulis kalimat pendek yang bikin tenang bulan ini..."
                 placeholderTextColor="#5F5A6F"
                 accessibilityLabel="Edit bio atau afirmasi"
-                style={{ minHeight: 64, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: glass(0.95), color: '#1C182B', fontSize: 14.5, fontFamily: 'Figtree_600SemiBold', textAlign: 'center', textAlignVertical: 'top' }}
+                style={{ minHeight: 64, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: glass(0.95), color: '#1C182B', fontSize: 14.5, fontFamily: 'Manrope_600SemiBold', textAlign: 'center', textAlignVertical: 'top' }}
               />
               <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
                 <HeroPill icon="check" label="Simpan bio" active strong disabled={inlineBusy} onPress={saveInlineBio} />

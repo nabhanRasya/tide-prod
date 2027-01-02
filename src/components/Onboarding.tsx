@@ -324,10 +324,17 @@ export function Onboarding({
                   {/* Pastel Square-ish Stage */}
                   <div
                     aria-hidden="true"
+<<<<<<< HEAD
                     className="pointer-events-none flex h-[242px] w-full items-center justify-center overflow-hidden rounded-[28px] p-4 select-none sm:h-[268px]"
                     style={{backgroundColor: activeIntro.stageBg}}
                   >
                     <OnboardingIllustration step={step} compact />
+=======
+                    className="pointer-events-none flex h-[clamp(232px,37svh,340px)] w-full items-center justify-center overflow-hidden rounded-[28px] p-2 select-none"
+                    style={{backgroundColor: activeIntro.stageBg}}
+                  >
+                    <OnboardingIllustration step={step} />
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                   </div>
 
                   {/* Pill Pagination Indicators */}

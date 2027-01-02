@@ -284,6 +284,7 @@
     radial-gradient(52% 46% at 50% 42%, var(--c-ambient-e), transparent 70%),
     radial-gradient(58% 52% at 16% 92%, var(--c-ambient-c), transparent 68%),
     radial-gradient(56% 50% at 88% 88%, var(--c-ambient-d), transparent 70%);
+<<<<<<< HEAD
   will-change: transform;
 }
 
@@ -304,6 +305,8 @@
   100% {
     transform: translate3d(-1.2%, 1.4%, 0) scale(1.015);
   }
+=======
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
 }
 
 [data-app] {
@@ -414,6 +417,17 @@
   animation: bk-luna-float 3.8s ease-in-out infinite;
   transform-origin: center;
   will-change: transform;
+}
+
+/* Hiasan onboarding muncul bergantian */
+@keyframes bk-onb-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.6); }
+}
+.bk-onb-in {
+  animation: bk-onb-in 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-onb-in, .bk-onb-in .bk-luna-float { animation: none; }
 }
 
 @keyframes bk-luna-hop {

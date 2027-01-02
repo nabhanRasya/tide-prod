@@ -6,13 +6,22 @@ import {
   SafeAreaView,
   ScrollView,
   StatusBar,
+  useWindowDimensions,
   View,
 } from 'react-native';
+<<<<<<< HEAD
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { fromDay, todayStr, toDay } from './cycle';
 import { Mascot, TideLogo } from './doodles';
 import { AppIcon } from './icons';
 import { BText, Box, C, Chip, RoughLine } from './theme';
+=======
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import { fromDay, todayStr, toDay } from './cycle';
+import { Mascot, MascotArt, TideLogo } from './doodles';
+import { AppIcon } from './icons';
+import { Ambient, BText, Box, C, Chip, RoughLine } from './theme';
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
 
 const INTRO_SLIDES = [
   {
@@ -152,6 +161,7 @@ function GoalEmblem({ card, active, isDark }) {
   );
 }
 
+<<<<<<< HEAD
 function OnboardingStageArtwork({ step }) {
   const isPrivacySlide = step >= 2;
   return (
@@ -369,6 +379,179 @@ function OnboardingStageArtwork({ step }) {
         </View>
       )}
     </View>
+=======
+const ART_INK = '#2D243B';
+
+const star = (r) =>
+  `M0 ${-r} Q${r * 0.18} ${-r * 0.18} ${r} 0 Q${r * 0.18} ${r * 0.18} 0 ${r} Q${-r * 0.18} ${r * 0.18} ${-r} 0 Q${-r * 0.18} ${-r * 0.18} 0 ${-r} Z`;
+
+const ArtChip = ({ w, text, dot }) => (
+  <G>
+    <Rect x={-w / 2} y={-8} width={w} height={22} rx={11} fill="#3B2A7A" opacity={0.08} />
+    <Rect x={-w / 2} y={-11} width={w} height={22} rx={11} fill="#FFFFFF" />
+    <Circle cx={-w / 2 + 12} cy={0} r={4} fill={dot} />
+    <SvgText x={-w / 2 + 21} y={3.8} fontSize={10.5} fontFamily="Manrope_700Bold" fill={ART_INK}>
+      {text}
+    </SvgText>
+  </G>
+);
+
+// Sama dengan ilustrasi web (src/components/EntryIllustrations.tsx), tanpa animasi.
+function OnboardingStageArtwork({ step }) {
+  const slide = Math.min(step, 2);
+  const tint = ['#32C48F', '#3EA6F4', '#F76FC0'][slide];
+  const url = (name) => `url(#ob-${name})`;
+  const INK = ART_INK;
+
+  return (
+    <Svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMax meet" width="100%" height="100%">
+      <Defs>
+        {[
+          ['coral', '#FF6B7A', '#FFB3A8'],
+          ['amber', '#FFAE1F', '#FFDF7E'],
+          ['mint', '#32C48F', '#A8EBC9'],
+          ['rose', '#F76FC0', '#FFB8CF'],
+          ['indigo', '#6674D6', '#C2CAF8'],
+          ['sky', '#3EA6F4', '#AEDCF9'],
+        ].map(([name, from, to]) => (
+          <RadialGradient key={name} id={`ob-${name}`} cx="35%" cy="28%" r="75%">
+            <Stop offset="0.08" stopColor={from} />
+            <Stop offset="1" stopColor={to} />
+          </RadialGradient>
+        ))}
+        <RadialGradient id="ob-halo">
+          <Stop offset="0.25" stopColor="#FFFFFF" stopOpacity="0.95" />
+          <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+        </RadialGradient>
+      </Defs>
+      {/* Latar: pendar, awan, kilau, dan dua lapis bukit sampai ke tepi panggung */}
+      <Circle cx={180} cy={118} r={150} fill={url('halo')} />
+      <G fill="#FFFFFF">
+        <Path d="M22 58 q2 -15 18 -13 q6 -13 22 -8 q12 3 12 15 q12 1 11 10 H20 z" opacity={0.75} />
+        <Path d="M262 30 q2 -11 13 -10 q5 -10 16 -6 q9 2 9 11 q9 1 8 8 H261 z" opacity={0.6} />
+        {[[128, 22, 7], [336, 96, 6], [24, 128, 5], [236, 214, 5]].map(([x, y, r], i) => (
+          <G key={i} transform={`translate(${x} ${y})`}>
+            <Path d={star(r)} style={{animationDelay: `${-i * 0.6}s`, transformBox: 'fill-box', transformOrigin: 'center'}} />
+          </G>
+        ))}
+      </G>
+      <Path d="M-120 212 Q40 166 170 204 T480 184 V340 H-120 Z" fill={tint} opacity={0.2} />
+      <Path d="M-120 232 Q70 192 210 228 T480 212 V340 H-120 Z" fill={tint} opacity={0.34} />
+
+      {slide === 0 && (
+        <G>
+          {/* Cincin siklus 28 hari */}
+          <Circle cx={180} cy={120} r={88} fill="none" stroke="#FFFFFF" strokeWidth={15} opacity={0.85} />
+          {Array.from({length: 28}, (_, i) => {
+            const a = (i / 28) * Math.PI * 2 - Math.PI / 2;
+            const color = i < 5 ? '#FF6B7A' : i < 12 ? '#32C48F' : i < 17 ? '#FFAE1F' : '#6674D6';
+            return <Circle key={i} cx={180 + 88 * Math.cos(a)} cy={120 + 88 * Math.sin(a)} r={i === 11 ? 7 : 4} fill={color} stroke={i === 11 ? '#FFFFFF' : 'none'} strokeWidth={3} />;
+          })}
+          <Ellipse cx={180} cy={174} rx={36} ry={6} fill="#3B2A7A" opacity={0.1} />
+          <MascotArt phase="folikular" x={180} y={118} size={116} />
+
+          {/* Tiga maskot fase lain menempel di cincin */}
+          <MascotArt phase="haid" x={92} y={66} size={54} />
+          <MascotArt phase="subur" x={272} y={84} size={56} />
+          <MascotArt phase="luteal" x={112} y={190} size={52} />
+
+          <G transform="translate(56 106) rotate(0)"><ArtChip w={54} text="Haid" dot="#FF6B7A" /></G>
+          <G transform="translate(310 126) rotate(0)"><ArtChip w={58} text="Subur" dot="#FFAE1F" /></G>
+          <G transform="translate(58 206) rotate(0)"><ArtChip w={62} text="Luteal" dot="#6674D6" /></G>
+          <G transform="translate(270 200) rotate(0)"><ArtChip w={72} text="Hari ke-12" dot="#32C48F" /></G>
+        </G>
+      )}
+
+      {slide === 1 && (
+        <G>
+          <Ellipse cx={180} cy={194} rx={42} ry={7} fill="#3B2A7A" opacity={0.1} />
+          <MascotArt phase="empty" x={180} y={136} size={132} />
+
+          {/* Pertanyaan pengguna */}
+          <G transform="translate(90 52) rotate(-3)">
+            <G>
+              <Path d="M-62 -6 C-62 -17 -53 -22 -42 -22 H44 C56 -22 64 -16 64 -6 C64 5 56 12 44 12 H-34 L-52 22 L-50 10 C-58 7 -62 2 -62 -6 Z" fill={url('indigo')} />
+              <SvgText x={1} y={-1} textAnchor="middle" fontSize={11} fontFamily="Manrope_700Bold" fill="#FFFFFF">Perutku kram…</SvgText>
+            </G>
+          </G>
+          {/* Jawaban Binar */}
+          <G transform="translate(278 82) rotate(3)">
+            <G>
+              <Path d="M-56 -8 C-56 -20 -46 -24 -34 -24 H36 C50 -24 58 -17 58 -7 V2 C58 13 50 18 38 18 H-30 L-50 30 L-46 15 C-53 11 -56 6 -56 -2 Z" fill="#FFFFFF" />
+              <SvgText x={1} y={-7} textAnchor="middle" fontSize={11} fontFamily="Manrope_700Bold" fill={INK}>Aku temani ya.</SvgText>
+              <SvgText x={1} y={8} textAnchor="middle" fontSize={10} fontFamily="Manrope_600SemiBold" fill="#6B6480">Kompres hangat</SvgText>
+            </G>
+          </G>
+          {/* Foto label obat yang sedang dipindai */}
+          <G transform="translate(72 152) rotate(-9)">
+            <G>
+              <Rect x={-31} y={-36} width={62} height={74} rx={14} fill="#FFFFFF" />
+              <Rect x={-11} y={-25} width={22} height={9} rx={3} fill={url('indigo')} />
+              <Rect x={-18} y={-17} width={36} height={43} rx={9} fill={url('sky')} />
+              <Rect x={-18} y={-4} width={36} height={19} fill="#FFFFFF" fillOpacity={0.92} />
+              <Path d="M-3 0 h6 v3.500 h3.500 v6 h-3.500 v3.500 h-6 v-3.500 h-3.500 v-6 h3.500 Z" fill="#FF6B7A" />
+              <Path d="M-25 -20 v-9 h9 M25 -20 v-9 h-9 M-25 22 v9 h9 M25 22 v9 h-9" fill="none" stroke="#3EA6F4" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+            </G>
+          </G>
+          {/* Sedang mengetik */}
+          <G transform="translate(284 170) rotate(0)">
+            <G>
+              <Rect x={-30} y={-15} width={60} height={30} rx={15} fill={url('rose')} />
+              {[-13, 0, 13].map((x, i) => (
+                <Circle key={x} cx={x} cy={0} r={4} fill="#FFFFFF" style={{animationDelay: `${i * 0.18}s`}} />
+              ))}
+            </G>
+          </G>
+          <G transform="translate(248 36) rotate(0)"><Path d={star(13)} fill={url('amber')} /></G>
+        </G>
+      )}
+
+      {/* Slide privasi sengaja tanpa maskot */}
+      {slide === 2 && (
+        <G>
+          <Circle cx={180} cy={122} r={98} fill="none" stroke={url('indigo')} strokeWidth={3} strokeDasharray="2 13" strokeLinecap="round" opacity={0.7} />
+          <Circle cx={180} cy={122} r={76} fill="#FFFFFF" opacity={0.45} />
+          <Ellipse cx={180} cy={212} rx={54} ry={8} fill="#3B2A7A" opacity={0.14} />
+
+          {/* Ponsel sebagai brankas catatan */}
+          <G transform="translate(180 122) rotate(0)">
+            <G>
+              <Rect x={-52} y={-86} width={104} height={170} rx={24} fill={url('indigo')} />
+              <Rect x={-44} y={-76} width={88} height={150} rx={17} fill="#FFFFFF" />
+              <Rect x={-15} y={-71} width={30} height={7} rx={3.500} fill={INK} opacity={0.85} />
+              <Path d="M-14 -24 V-33 C-14 -52 14 -52 14 -33 V-24" fill="none" stroke="#8B97E6" strokeWidth={8} strokeLinecap="round" />
+              <Rect x={-25} y={-27} width={50} height={40} rx={13} fill={url('indigo')} />
+              <Circle cx={0} cy={-11} r={5} fill="#FFFFFF" />
+              <Path d="M-2.500 -9 h5 l1.500 12 h-8 Z" fill="#FFFFFF" />
+              {/* Titik PIN */}
+              {[-21, -7, 7, 21].map((x, i) => (
+                <Circle key={x} cx={x} cy={33} r={4.500} fill={i < 3 ? '#6674D6' : '#DAD7EE'} />
+              ))}
+              <Rect x={-30} y={50} width={60} height={11} rx={5.500} fill="#ECEAF8" />
+            </G>
+          </G>
+
+          <G transform="translate(246 62) rotate(8)">
+            <G>
+              <Path d="M0 -27 C16 -27 28 -19 28 -5 C28 13 16 27 0 33 C-16 27 -28 13 -28 -5 C-28 -19 -16 -27 0 -27 Z" fill={url('mint')} />
+              <Path d="M-11 2 L-3 10 L13 -8" fill="none" stroke="#FFFFFF" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+            </G>
+          </G>
+          {/* Kunci */}
+          <G transform="translate(82 84) rotate(-24)">
+            <G fill={url('amber')}>
+              <Path d="M-18 -17 a17 17 0 1 0 0.100 0 Z M-18 -7 a7 7 0 1 1 -0.100 0 Z" fillRule="evenodd" />
+              <Path d="M-4 -5 H30 Q35 -5 35 0 V13 H25 V5 H19 V11 H10 V5 H-4 Z" />
+            </G>
+          </G>
+          <G transform="translate(82 178) rotate(0)"><ArtChip w={104} text="Hanya di HP-mu" dot="#32C48F" /></G>
+          <G transform="translate(284 160) rotate(0)"><ArtChip w={80} text="Kunci PIN" dot="#6674D6" /></G>
+          <G transform="translate(300 214) rotate(0)"><Path d={star(12)} fill={url('amber')} /></G>
+          <G transform="translate(58 36) rotate(0)"><Path d={star(9)} fill={url('rose')} /></G>
+        </G>
+      )}
+    </Svg>
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
   );
 }
 
@@ -438,6 +621,10 @@ export function Onboarding({
   onSignIn,
   onDone,
 }) {
+<<<<<<< HEAD
+=======
+  const { height: screenHeight } = useWindowDimensions();
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
   const [step, setStep] = useState(0);
   const [selectedGoal, setSelectedGoal] = useState(initialGoal || null);
   const [name, setName] = useState(initialName || '');
@@ -527,6 +714,10 @@ export function Onboarding({
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.paper }}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={C.paper} />
+<<<<<<< HEAD
+=======
+      <Ambient dark={isDark} />
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
 
       <ScrollView
         contentContainerStyle={{
@@ -590,13 +781,21 @@ export function Onboarding({
               <View
                 style={{
                   width: '100%',
+<<<<<<< HEAD
                   height: 242,
+=======
+                  height: Math.max(232, Math.min(340, Math.round(screenHeight * 0.37))),
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                   borderRadius: 28,
                   backgroundColor: isDark ? activeIntro.darkStageBg : activeIntro.stageBg,
                   alignItems: 'center',
                   justifyContent: 'center',
                   overflow: 'hidden',
+<<<<<<< HEAD
                   padding: 16,
+=======
+                  padding: 0,
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                 }}
               >
                 <OnboardingStageArtwork step={step} />

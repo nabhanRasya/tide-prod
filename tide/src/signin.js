@@ -3,7 +3,7 @@ import { Platform, Pressable, SafeAreaView, View } from 'react-native';
 import { TideLogo } from './doodles';
 import { formatAuthError, signInWithApple, signInWithEmail, signInWithGoogle, signUpWithEmail } from './firebase';
 import { KeyboardAwareScrollView } from './keyboard';
-import { BText, Box, Button, C, Glyph, RoughLine, Sketch } from './theme';
+import { Ambient, BText, Box, Button, C, Glyph, RoughLine } from './theme';
 
 export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
   const [name, setName] = useState('');
@@ -58,29 +58,40 @@ export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.paper }}>
+      <Ambient dark={C.paper === '#15121F'} />
       <KeyboardAwareScrollView
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 24 }}
       >
-        <Sketch pad={20} style={{ width: '100%', maxWidth: 380 }}>
+        <View style={{ width: '100%', maxWidth: 380 }}>
             <View style={{ gap: 10 }}>
+<<<<<<< HEAD
               <View style={{ alignItems: 'center', gap: 8, marginBottom: 4 }}>
                 <TideLogo size={26} />
                 <BText size={15.5} color={C.soft} style={{ textAlign: 'center' }}>
                   Kenali siklusmu, satu bulan demi satu bulan.
+=======
+              <View style={{ alignItems: 'flex-start', gap: 8, marginBottom: 12 }}>
+                <TideLogo size={26} />
+                <BText title size={26} weight={800} style={{ marginTop: 14 }}>
+                  Selamat datang
+                </BText>
+                <BText size={15.5} color={C.soft}>
+                  Masuk untuk sinkronisasi, atau mulai tanpa akun.
+>>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                 </BText>
               </View>
 
               {Platform.OS === 'web' && (
                 <View style={{ gap: 8 }}>
                   <Button
-                    label={busy === 'google' ? 'Menghubungkan…' : 'Masuk dengan Google'}
+                    label={busy === 'google' ? 'Menghubungkan…' : 'Lanjut dengan Google'}
                     fill={C.card}
                     color={C.ink}
                     disabled={busy !== null}
                     onPress={() => void handleProvider('google')}
                   />
                   <Button
-                    label={busy === 'apple' ? 'Menghubungkan…' : 'Masuk dengan Apple'}
+                    label={busy === 'apple' ? 'Menghubungkan…' : 'Lanjut dengan Apple'}
                     fill="#1F1B2E"
                     color="#FFFFFF"
                     disabled={busy !== null}
@@ -145,7 +156,7 @@ export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
 
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 2 }}>
                 <RoughLine style={{ flex: 1 }} />
-                <BText size={13.5} color={C.soft}>atau lanjut dengan nama</BText>
+                <BText size={13.5} color={C.soft}>atau</BText>
                 <RoughLine style={{ flex: 1 }} />
               </View>
 
@@ -161,9 +172,9 @@ export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
                   onSubmitEditing={submitName}
                 />
                 <Button
-                  label="Mulai"
-                  fill={C.mint}
-                  color={C.leaf}
+                  label="Mulai tanpa akun"
+                  fill={C.berry}
+                  color={C.onBerry}
                   size="lg"
                   disabled={busy !== null}
                   onPress={submitName}
@@ -179,7 +190,7 @@ export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
               {onReplayOnboarding && (
                 <Pressable onPress={onReplayOnboarding} style={{ alignItems: 'center', paddingTop: 6 }}>
                   <BText size={13} weight={600} color={C.soft}>
-                    Lihat panduan lagi
+                    Panduan
                   </BText>
                 </Pressable>
               )}
@@ -211,7 +222,7 @@ export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
                 </View>
               )}
             </View>
-          </Sketch>
+          </View>
       </KeyboardAwareScrollView>
     </SafeAreaView>
   );

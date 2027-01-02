@@ -14,7 +14,7 @@ const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const dayName = (d) => HARI[new Date(toDay(d) * 864e5).getUTCDay()];
 
 export const TrophyButton = ({ count, onPress }) => (
-  <IconButton name="trophy" label={`Misi pencapaian, ${count} selesai`} fill={C.card} badge={count} onPress={onPress} />
+  <IconButton name="trophy" label={`Misi pencapaian, ${count} selesai`} fill={C.card} size={34} badge={count} onPress={onPress} />
 );
 
 export const ProfileButton = ({ name, photoURL, active, onPress }) => {
@@ -26,12 +26,12 @@ export const ProfileButton = ({ name, photoURL, active, onPress }) => {
       accessibilityRole="button"
       accessibilityLabel="Buka profil"
       style={{
-        width: 38,
-        height: 38,
+        width: 34,
+        height: 34,
         borderRadius: 99,
         borderWidth: 1.5,
-        borderColor: active ? C.berry : C.line,
-        backgroundColor: active ? C.lilac : C.card,
+        borderColor: active ? C.ink : C.line,
+        backgroundColor: active ? C.muted : C.card,
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
@@ -40,7 +40,7 @@ export const ProfileButton = ({ name, photoURL, active, onPress }) => {
       {safeUrl ? (
         <Image source={{ uri: safeUrl }} style={{ width: '100%', height: '100%' }} />
       ) : (
-        <BText title size={18} color={active ? C.berry : C.ink}>
+        <BText title size={15} color={C.ink}>
           {initial}
         </BText>
       )}
@@ -57,30 +57,30 @@ export function MoreMenu({ items }) {
         accessibilityRole="button"
         accessibilityLabel="Lainnya"
         style={{
-          width: 38,
-          height: 38,
-          borderRadius: 13,
+          width: 34,
+          height: 34,
+          borderRadius: 11,
           borderWidth: 1,
-          borderColor: open ? C.berry : C.line,
-          backgroundColor: open ? C.berry : C.card,
+          borderColor: open ? C.ink : C.line,
+          backgroundColor: open ? C.ink : C.card,
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <Svg width={18} height={18} viewBox="0 0 20 20">
+        <Svg width={16} height={16} viewBox="0 0 20 20">
           {[
             [6, 6],
             [14, 6],
             [6, 14],
             [14, 14],
           ].map(([x, y]) => (
-            <Circle key={`${x}-${y}`} cx={x} cy={y} r={2.7} fill={open ? '#FFFFFF' : C.ink} />
+            <Circle key={`${x}-${y}`} cx={x} cy={y} r={2.7} fill={open ? C.paper : C.ink} />
           ))}
         </Svg>
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable onPress={() => setOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(30,18,48,0.28)', alignItems: 'flex-end', paddingTop: 94, paddingHorizontal: 14, paddingBottom: 24 }}>
+        <Pressable onPress={() => setOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(30,18,48,0.28)', alignItems: 'flex-end', paddingTop: 84, paddingHorizontal: 14, paddingBottom: 24 }}>
           <Pressable
             onPress={(e) => e.stopPropagation()}
             style={{
@@ -122,11 +122,11 @@ export function MoreMenu({ items }) {
                       backgroundColor: it.active ? C.lilac : 'transparent',
                     }}
                   >
-                    <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: it.tint, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: it.tint, alignItems: 'center', justifyContent: 'center' }}>
                       {it.icon}
                     </View>
                     <View style={{ flex: 1 }}>
-                      <BText size={15.5} weight={800}>{it.label}</BText>
+                      <BText size={15} weight={700}>{it.label}</BText>
                       <BText size={12.5} color={C.soft}>{it.hint}</BText>
                     </View>
                   </Pressable>
@@ -146,16 +146,16 @@ export function MoreMenu({ items }) {
 export function AppBar({ left, title, subtitle, right, lines = 1 }) {
   return (
     <View style={{ backgroundColor: 'transparent', paddingBottom: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 6, minHeight: 50 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 6, minHeight: 48 }}>
         {left}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <BText title size={lines > 1 ? 20 : 23} numberOfLines={lines > 1 ? 2 : 1}>
+          <BText title size={lines > 1 ? 16 : 18} numberOfLines={lines > 1 ? 2 : 1}>
             {title}
           </BText>
           {!!subtitle && (
             <BText
-              size={lines > 1 ? 15.5 : 14}
-              weight={lines > 1 ? 800 : 600}
+              size={12}
+              weight={lines > 1 ? 700 : 500}
               color={lines > 1 ? C.ink : C.soft}
               numberOfLines={1}
             >
@@ -175,12 +175,15 @@ export function BottomNav({ activeTab, missionsOpen, onSelectTab }) {
       <View
         style={{
           flexDirection: 'row',
-          paddingHorizontal: 8,
-          paddingVertical: 6,
+          width: '100%',
+          maxWidth: 332,
+          alignSelf: 'center',
+          paddingHorizontal: 6,
+          paddingVertical: 4,
           backgroundColor: C.card,
           borderWidth: 1,
           borderColor: C.line,
-          borderRadius: 24,
+          borderRadius: 20,
           shadowColor: '#1F1B2E',
           shadowOpacity: 0.08,
           shadowRadius: 14,
@@ -197,14 +200,14 @@ export function BottomNav({ activeTab, missionsOpen, onSelectTab }) {
               accessibilityRole="tab"
               accessibilityLabel={t}
               accessibilityState={{ selected: active }}
-              style={{ flex: 1, minHeight: 46, alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center' }}
             >
               <View
                 style={{
-                  width: 46,
-                  height: 34,
-                  borderRadius: 13,
-                  backgroundColor: active ? C.lilac : 'transparent',
+                  width: 40,
+                  height: 30,
+                  borderRadius: 11,
+                  backgroundColor: active ? C.muted : 'transparent',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
@@ -218,10 +221,10 @@ export function BottomNav({ activeTab, missionsOpen, onSelectTab }) {
                   style={{
                     position: 'absolute',
                     bottom: 2,
-                    width: 12,
-                    height: 2.5,
+                    width: 10,
+                    height: 2,
                     borderRadius: 99,
-                    backgroundColor: C.berry,
+                    backgroundColor: C.ink,
                   }}
                 />
               )}
@@ -273,24 +276,24 @@ export const WeekStrip = React.memo(function WeekStrip({ data, today, onPress, c
                 flex: 1,
                 position: 'relative',
                 alignItems: 'center',
-                paddingVertical: 6,
+                paddingVertical: 4,
                 gap: 1,
                 opacity: pressed ? 0.85 : 1,
               })}
             >
-              <Rough fill={now ? C.berry : C.paper} stroke={now ? 'none' : C.line} radius={16} shadow={now ? 1.8 : 0} />
-              <BText size={13} color={now ? C.onBerry : C.soft}>
+              <Rough fill={now ? C.ink : C.card} stroke={now ? 'none' : C.line} radius={11} shadow={now ? 1 : 0} />
+              <BText size={10.5} color={now ? C.paper : C.soft}>
                 {dayName(d).slice(0, 3)}
               </BText>
-              <BText size={18} tabular weight={800} color={now ? C.onBerry : C.ink}>
+              <BText size={14} tabular weight={700} color={now ? C.paper : C.ink}>
                 {Number(d.slice(8))}
               </BText>
               <View
                 style={{
-                  width: 6,
-                  height: 6,
+                  width: 4,
+                  height: 4,
                   borderRadius: 3,
-                  backgroundColor: now && kind ? C.onBerry : (kind && DOT[kind]) || 'transparent',
+                  backgroundColor: now && kind ? C.paper : (kind && DOT[kind]) || 'transparent',
                 }}
               />
             </Pressable>

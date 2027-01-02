@@ -1,67 +1,67 @@
 import React from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 import { usePress } from './motion';
 
 // Nilai warna disalin dari src/index.css (versi web).
 const LIGHT_BASE = {
-  paper: '#F6F5F9',
+  paper: '#FAF9FE',
   card: '#FFFFFF',
-  muted: '#F7F6FA',
-  ink: '#1C182B',
-  soft: '#5F5A6F',
-  stroke: '#514C63',
-  dot: '#E7E5EC',
-  line: '#E8E5EF',
-  berry: '#6247C9',
-  berryHover: '#4C35A8',
+  muted: '#EEEAF6',
+  ink: '#211B32',
+  soft: '#706A80',
+  stroke: '#DCD6E9',
+  dot: '#E8E3F0',
+  line: '#E9E5F1',
+  berry: '#5E42C8',
+  berryHover: '#4A2FB1',
   onBerry: '#FFFFFF',
-  blush: '#FBEAF2',
-  mint: '#E4F4EE',
-  leaf: '#255D4B',
-  sun: '#FAF2DF',
-  amberInk: '#6B5119',
-  lilac: '#EFEBFB',
-  shadow: '#E4E2E9',
-  violet: '#6247C9',
-  peach: '#F8EEEC',
-  sky: '#E8EFFA',
-  heroHaid: '#FFE4EE',
-  heroFolikular: '#E8F8F2',
-  heroSubur: '#FFF4DC',
-  heroLuteal: '#EEE8FF',
-  heroTelat: '#FFE9E3',
-  heroEmpty: '#F2EEFF',
+  blush: '#FCEBF3',
+  mint: '#E8F5EF',
+  leaf: '#28634F',
+  sun: '#FFF4DE',
+  amberInk: '#795719',
+  lilac: '#E9E5F1',
+  shadow: '#E6E1EF',
+  violet: '#3F2B87',
+  peach: '#FCEDE8',
+  sky: '#EAF2FA',
+  heroHaid: '#FCE8F0',
+  heroFolikular: '#E8F5EF',
+  heroSubur: '#FFF3DC',
+  heroLuteal: '#EEEAF8',
+  heroTelat: '#FCEAE5',
+  heroEmpty: '#F1EEFA',
 };
 
 const DARK_BASE = {
-  paper: '#14111D',
-  card: '#1E1A2B',
-  muted: '#262136',
-  ink: '#F2EFFA',
-  soft: '#B4ACC8',
-  stroke: '#8A81A3',
-  dot: '#2E2840',
-  line: '#342E47',
-  berry: '#9378FF',
-  berryHover: '#A690FF',
-  onBerry: '#151124',
-  blush: '#3A2233',
-  mint: '#1B332C',
-  leaf: '#7FD6B6',
-  sun: '#3A2F1B',
-  amberInk: '#F2CB74',
-  lilac: '#2A2442',
-  shadow: '#0B0912',
-  violet: '#9B83FF',
-  peach: '#352427',
-  sky: '#1E2940',
-  heroHaid: '#3B2231',
-  heroFolikular: '#1A312C',
-  heroSubur: '#352B19',
-  heroLuteal: '#2B2246',
-  heroTelat: '#3A2522',
-  heroEmpty: '#27213E',
+  paper: '#15121F',
+  card: '#201B2D',
+  muted: '#302A40',
+  ink: '#F5F1FF',
+  soft: '#B9B1CB',
+  stroke: '#514766',
+  dot: '#352E45',
+  line: '#3C354D',
+  berry: '#BAA8FF',
+  berryHover: '#CEC0FF',
+  onBerry: '#1D1433',
+  blush: '#3A2637',
+  mint: '#20372F',
+  leaf: '#86D9B7',
+  sun: '#3C321F',
+  amberInk: '#F1CD81',
+  lilac: '#3C354D',
+  shadow: '#0B0911',
+  violet: '#D4C8FF',
+  peach: '#3B292D',
+  sky: '#25313D',
+  heroHaid: '#3C2737',
+  heroFolikular: '#20372F',
+  heroSubur: '#3C321F',
+  heroLuteal: '#302A40',
+  heroTelat: '#3D292C',
+  heroEmpty: '#302A40',
 };
 
 const PALETTE_OVERRIDES = {
@@ -204,8 +204,36 @@ export const CARD_THEMES = {
   },
 };
 
-export const R = 22;
-export const GAP = 16;
+export const R = 17;
+export const GAP = 12;
+
+// Kabut pastel lima lapis, sama dengan latar web.
+const AMBIENT = {
+  light: [['196,178,245', 0.25], ['252,198,222', 0.24], ['195,218,250', 0.17], ['182,228,220', 0.21], ['255,224,198', 0.2]],
+  dark: [['154,130,232', 0.14], ['226,138,178', 0.11], ['128,162,220', 0.09], ['112,192,180', 0.09], ['214,170,138', 0.08]],
+};
+const SPOTS = [[10, 8, 58, 52], [90, 12, 54, 48], [50, 42, 52, 46], [16, 92, 58, 52], [88, 88, 56, 50]];
+
+export function Ambient({ dark = false }) {
+  const tones = AMBIENT[dark ? 'dark' : 'light'];
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+      <Svg width="100%" height="100%">
+        <Defs>
+          {tones.map(([rgb, alpha], i) => (
+            <RadialGradient key={i} id={`amb-${i}`}>
+              <Stop offset="0" stopColor={`rgb(${rgb})`} stopOpacity={alpha} />
+              <Stop offset="1" stopColor={`rgb(${rgb})`} stopOpacity={0} />
+            </RadialGradient>
+          ))}
+        </Defs>
+        {SPOTS.map(([x, y, w, h], i) => (
+          <Ellipse key={i} cx={`${x}%`} cy={`${y}%`} rx={`${w * 0.68}%`} ry={`${h * 0.68}%`} fill={`url(#amb-${i})`} />
+        ))}
+      </Svg>
+    </View>
+  );
+}
 
 export const Rough = React.memo(function Rough({
   fill = 'none',
@@ -250,16 +278,17 @@ export const RoughLine = React.memo(function RoughLine({ color = C.line, opacity
   );
 });
 
+// Skala tipografi sama dengan web (src/components/theme.tsx).
 function resolveTypeSize(size) {
-  if (size >= 38) return 34;
-  if (size >= 32) return 28;
-  if (size >= 26) return 24;
-  if (size >= 22) return 20;
-  if (size >= 19) return 18;
-  if (size >= 17) return 15.5;
-  if (size >= 15) return 14.5;
-  if (size >= 13.5) return 13.5;
-  return 12;
+  if (size >= 38) return 27;
+  if (size >= 32) return 23;
+  if (size >= 26) return 20;
+  if (size >= 22) return 17.5;
+  if (size >= 19) return 15.5;
+  if (size >= 17) return 14;
+  if (size >= 15) return 13;
+  if (size >= 13.5) return 12;
+  return 11.5;
 }
 
 export function BText({
@@ -276,14 +305,9 @@ export function BText({
 }) {
   const scaled = resolveTypeSize(size);
   const w = weight ?? (title ? 700 : 500);
-  const fontFamily =
-    w >= 800
-      ? 'Figtree_800ExtraBold'
-      : w >= 700
-        ? 'Figtree_700Bold'
-        : w >= 600
-          ? 'Figtree_600SemiBold'
-          : 'Figtree_500Medium';
+  const weightName = w >= 800 ? '800ExtraBold' : w >= 700 ? '700Bold' : w >= 600 ? '600SemiBold' : '500Medium';
+  // Judul memakai Urbanist, teks isi Manrope, sama seperti web.
+  const fontFamily = title ? `Urbanist_${weightName}` : `Manrope_${weightName}`;
 
   return (
     <Text
@@ -335,10 +359,10 @@ export function Button({
   style,
 }) {
   const press = usePress();
-  const padY = size === 'sm' ? 8 : size === 'lg' ? 12 : 10;
-  const padX = size === 'sm' ? 15 : size === 'lg' ? 22 : 18;
-  const fontSize = size === 'sm' ? 15 : size === 'lg' ? 18 : 16.5;
-  const minHeight = size === 'sm' ? 40 : size === 'lg' ? 48 : 44;
+  const padY = size === 'sm' ? 5 : size === 'lg' ? 8 : 7;
+  const padX = size === 'sm' ? 11 : size === 'lg' ? 18 : 14;
+  const fontSize = size === 'sm' ? 13 : size === 'lg' ? 15.5 : 14;
+  const minHeight = size === 'sm' ? 32 : size === 'lg' ? 40 : 36;
   const resolvedStroke = fill === C.berry ? 'none' : stroke ?? (fill === C.card ? C.line : 'none');
 
   return (
@@ -362,7 +386,7 @@ export function Button({
         <Rough
           fill={fill}
           stroke={resolvedStroke}
-          radius={size === 'lg' ? 16 : 14}
+          radius={size === 'lg' ? 13 : 11}
           shadow={size === 'lg' ? 2.5 : 1.5}
         />
         <BText size={fontSize} color={color} weight={700}>
@@ -671,7 +695,7 @@ export function Box({
             paddingVertical: multiline ? 10 : 9,
             minHeight: multiline ? 76 : 42,
             fontSize: 14.5,
-            fontFamily: 'Figtree_600SemiBold',
+            fontFamily: 'Manrope_600SemiBold',
             color: C.ink,
             textAlignVertical: multiline ? 'top' : 'center',
           },

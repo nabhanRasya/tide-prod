@@ -339,6 +339,32 @@ body:has(.tide-landing)::-webkit-scrollbar {
   background: url(./images/rumput.webp) center bottom / 100% auto no-repeat;
 }
 
+/* Layar lebar: hero pas satu layar agar rumput langsung terlihat; ponsel mengintip dari baliknya */
+@media (min-width: 64rem) {
+  .tide-landing #atas { display: flex; flex-direction: column; height: max(100svh, 45rem); padding-bottom: 0; }
+  .tide-landing #atas h1 { max-width: 20ch; font-size: clamp(3rem, min(6.4vw, 8.4svh), 4.75rem); }
+  .tide-landing #atas > div:has(h1) { max-width: 60rem; }
+  .tide-landing #atas > .hero-panggung { width: 100%; max-width: 36rem; min-height: 0; flex: 1; margin-top: 1.75rem; }
+}
+/* Layar laptop yang pendek: bukit diturunkan supaya ponsel tidak tertutup */
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .tide-landing #atas { height: max(100svh, 48rem); }
+}
+/* Desktop: rumput lebih rendah agar ponsel lebih terlihat (HP dan tablet tetap) */
+@media (min-width: 64rem) {
+  .hero-rumput { bottom: -15rem; height: max(16rem, 35vw); }
+}
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .hero-rumput { bottom: -14rem; }
+}
+@media (min-width: 64rem) and (max-height: 44rem) {
+  .hero-rumput { bottom: -12.5rem; }
+}
+/* Ponsel: gambar diperbesar dan ditempel di dasar hero (sebelumnya seluruh rumput jatuh di bawah batas potong) */
+@media (max-width: 39.99rem) {
+  .hero-rumput { inset: auto 0 0; height: 12rem; background-size: 150% auto; }
+}
+
 /* Seksi & kartu */
 #tentang { padding-top: 7.5rem; padding-bottom: 7rem; background: #fff; }
 #lainnya { background: #fff; }

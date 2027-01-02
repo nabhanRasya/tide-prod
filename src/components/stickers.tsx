@@ -1,210 +1,145 @@
-import React from 'react';
+import React, {useId} from 'react';
 import {STICKER_IDS} from '../lib/stickerIds';
 import {Pop} from './motion';
 import {BText, C, Rough} from './theme';
 
 export {STICKER_IDS};
 
-const INK = '#2D243B';
-const BLUSH = '#FF8FB3';
+// Gaya stiker mengikuti maskot: badan gradasi lembut tanpa garis tinta, mata kapsul putih miring,
+// kilap di kiri atas, dan tepi die-cut putih.
+const TONES = {
+  coral: ['#FF6B7A', '#FFB3A8'],
+  amber: ['#FFAE1F', '#FFDF7E'],
+  mint: ['#32C48F', '#A8EBC9'],
+  rose: ['#F76FC0', '#FFB8CF'],
+  indigo: ['#6674D6', '#C2CAF8'],
+  sky: ['#3EA6F4', '#AEDCF9'],
+  teal: ['#1EA896', '#9DE7D8'],
+  orange: ['#F58A2E', '#FFD08A'],
+  cocoa: ['#8A5A48', '#C99A7E'],
+} as const;
 
-const face = (x: number, y: number) =>
-  `M${x - 6} ${y} h.3 M${x + 5.7} ${y} h.3 M${x - 3} ${y + 3} q3 3 6 0`;
+type Layer =
+  | ['g', string, keyof typeof TONES] // badan bergradasi
+  | ['f', string, string, number?] // detail isi datar
+  | ['l', string, string, number?] // garis membulat
+  | ['e', number, number]; // sepasang mata maskot
 
-export const STICKERS: Record<string, [string, Array<[string, string?]>]> = {
-  hati: [
-    'Hati',
-    [
-      ['M20 34 C8 26 3 18 7 11 C11 5 18 7 20 13 C23 6 31 5 34 11 C37 19 30 27 20 34 Z', '#FF7BA3'],
-      ['M11 13 q2 -3 5 -2'],
-      [face(20, 19)],
-    ],
-  ],
-  bunga: [
-    'Bunga',
-    [
-      [
-        'M20 14 C16 2 30 3 25 15 C37 10 39 24 26 23 C35 32 22 40 20 27 C17 39 5 32 14 23 C1 25 2 10 15 16 C10 3 23 2 20 14 Z',
-        '#FFB7CF',
-      ],
-      ['M20 14 a6.5 6.5 0 1 0 .1 0 Z', '#FFD966'],
-      ['M17.5 19.5 h.3 M22.5 19.5 h.3 M18 22.5 q2 2 4 0'],
-    ],
-  ],
-  bintang: [
-    'Bintang',
-    [
-      ['M20 4 L25 14 L36 15 L28 23 L31 35 L20 29 L9 35 L12 23 L4 15 L15 14 Z', '#FFD45E'],
-      [face(20, 21)],
-    ],
-  ],
-  teh: [
-    'Teh hangat',
-    [
-      ['M29 21 q8 0 5 6 q-2 3 -7 2 M15 13 q-3 -4 0 -8 M23 13 q-3 -4 0 -8'],
-      ['M8 18 H29 Q29 34 18.5 34 Q8 34 8 18 Z', '#7FD4B0'],
-      ['M10 18 H27 V21 H10 Z', '#E9FFF5'],
-      [face(18.5, 24.5)],
-    ],
-  ],
-  mahkota: [
-    'Mahkota',
-    [
-      ['M6 31 L4 11 L13 19 L20 7 L27 19 L36 11 L34 31 Z', '#FFD666'],
-      ['M7 26 H33'],
-      ['M20 17 l3.2 4 -3.2 4 -3.2 -4 Z', '#FF78A5'],
-    ],
-  ],
-  permata: [
-    'Permata',
-    [
-      ['M11 8 H29 L36 17 L20 35 L4 17 Z', '#7AD0FF'],
-      ['M4 17 H36 M11 8 L15 17 L20 35 L25 17 L29 8 M15 17 L20 8 L25 17'],
-    ],
-  ],
-  matahari: [
-    'Matahari',
-    [
-      ['M20 2 v5 M20 33 v5 M2 20 h5 M33 20 h5 M7 7 l4 4 M29 29 l4 4 M33 7 l-4 4 M11 29 l-4 4'],
-      ['M20 10 a10 10 0 1 0 .1 0 Z', '#FFCC4D'],
-      [face(20, 19)],
-    ],
-  ],
-  pelangi: [
-    'Pelangi',
-    [
-      ['M3 29 C3 6 37 6 37 29 H30 C30 16 10 16 10 29 Z', '#FF8BA7'],
-      ['M7 29 C7 11 33 11 33 29 H29 C29 17 11 17 11 29 Z', '#FFD966'],
-      ['M11 29 C11 16 29 16 29 29 H25 C25 20 15 20 15 29 Z', '#7ED9B8'],
-      ['M2 32 q-1 -7 6 -6 q4 -4 7 2 q4 6 -4 7 Z M38 32 q1 -7 -6 -6 q-4 -4 -7 2 q-4 6 4 7 Z', '#FFFFFF'],
-    ],
-  ],
-  roket: [
-    'Roket',
-    [
-      ['M14 26 L7 33 L9 23 Z M26 26 L33 33 L31 23 Z', '#FF789F'],
-      ['M16 31 Q20 40 24 31 Z', '#FFB84D'],
-      ['M20 3 C29 10 30 22 26 30 H14 C10 22 11 10 20 3 Z', '#F7F5FC'],
-      ['M20 12 a4.5 4.5 0 1 0 .1 0 Z', '#7FD0FF'],
-    ],
-  ],
-  kompres: [
-    'Kompres',
-    [
-      ['M15 5 h10 v5 q7 3 7 10 v10 q0 6 -12 6 q-12 0 -12 -6 v-10 q0 -7 7 -10 Z', '#FF99B8'],
-      ['M20 30 c-7 -4.5 -3.5 -9.5 0 -5.5 c3.5 -4 7 1 0 5.5 Z', '#FFE3EC'],
-      [face(20, 15.5)],
-    ],
-  ],
-  tidur: [
-    'Tidur',
-    [
-      ['M24 5 C6 8 3 30 20 35 C27 37 33 33 35 28 C22 31 15 16 24 5 Z', '#FFD96B'],
-      ['M27 8 h6 l-6 7 h6'],
-      ['M11 22 q2 2 4 0 M15 28 q3 2 5 -1'],
-    ],
-  ],
-  stroberi: [
-    'Stroberi',
-    [
-      ['M20 36 C8 30 3 18 8 13 C12 9 17 11 20 13 C23 11 28 9 32 13 C37 18 32 30 20 36 Z', '#FF6F91'],
-      ['M20 13 L11 9 L18 9 L20 3 L22 9 L29 9 Z', '#62C78B'],
-      ['M13 18 h.3 M27 18 h.3 M20 30 h.3'],
-      [face(20, 21.5)],
-    ],
-  ],
-  cokelat: [
-    'Cokelat',
-    [
-      ['M9 6 L31 5 L32 34 L8 35 Z', '#9E6B4F'],
-      ['M9 14 L31 13 M20 6 L20 14'],
-      ['M8 22 L32 21 L32 34 L8 35 Z', '#A78BFA'],
-      [face(20, 27)],
-    ],
-  ],
-  daun: [
-    'Daun',
-    [
-      ['M7 33 C5 14 18 4 35 5 C36 24 24 36 7 33 Z', '#74D39B'],
-      ['M7 33 L27 13 M15 25 v-7 M21 19 h7'],
-    ],
-  ],
-  kucing: [
-    'Kucing',
-    [
-      ['M7 6 L15 12 Q20 10 26 12 L33 6 L34 22 Q33 34 20 34 Q7 34 6 22 Z', '#FFF9F5'],
-      ['M9.5 10 L13 13 L10 15 Z M30.5 10 L27 13 L30 15 Z', '#FFB3C9'],
-      [face(20, 21)],
-      ['M3 23 l7 1 M3 29 l7 -2 M37 23 l-7 1 M37 29 l-7 -2'],
-    ],
-  ],
-  balon: [
-    'Balon',
-    [
-      ['M20 32 q-4 3 0 5'],
-      ['M20 28 l-3 4 h6 Z', '#B79DFF'],
-      ['M20 3 C32 3 35 16 28 23 C25 27 22 28 20 28 C18 28 15 27 12 23 C5 16 8 3 20 3 Z', '#B79DFF'],
-      ['M13 10 q2 -3 4 -2'],
-      [face(20, 16)],
-    ],
-  ],
-  awan: [
-    'Awan',
-    [
-      ['M13 31 l-2 5 M21 31 l-2 5 M29 31 l-2 5'],
-      ['M11 28 C3 28 3 16 12 16 C13 6 27 6 29 15 C39 14 39 28 30 28 Z', '#DCEEFF'],
-      [face(20, 20)],
-    ],
-  ],
-  buku: [
-    'Buku',
-    [
-      ['M8 5 H31 V35 H8 Q5 35 5 31 V8 Q5 5 8 5 Z', '#7CD6AF'],
-      ['M11 5 V35'],
-      ['M24 5 v13 l-3 -3 -3 3 V5 Z', '#FF7FA8'],
-      [face(21, 25)],
-    ],
-  ],
-  donat: [
-    'Donat',
-    [
-      ['M20 5 C29 5 35 12 35 20 C35 29 28 35 20 35 C11 35 5 29 5 20 C5 11 12 5 20 5 Z', '#E8AE74'],
-      [
-        'M20 7 C29 7 33 13 33 20 q-3 4 -6 1 q-3 5 -7 2 q-4 4 -7 0 q-4 2 -6 -3 C7 12 12 7 20 7 Z',
-        '#FFA6C4',
-      ],
-      ['M20 15 a4.5 4.5 0 1 0 .1 0 Z', '#FFFFFF'],
-      ['M12 14 l2 2 M28 13 l-2 2 M28 20 h-2 M13 22 v-2'],
-    ],
-  ],
-  tetes: [
-    'Tetes',
-    [
-      ['M20 4 C28 14 33 19 33 25 C33 32 27 36 20 36 C13 36 7 32 7 25 C7 19 12 14 20 4 Z', '#73C2FB'],
-      ['M13 22 q-1 -4 3 -6'],
-      [face(20, 24.5)],
-    ],
-  ],
-  botol: [
-    'Botol',
-    [
-      ['M16 4 H24 V9 H16 Z', '#55B3F3'],
-      ['M14 9 H26 Q30 11 30 16 V31 Q30 35 26 35 H14 Q10 35 10 31 V16 Q10 11 14 9 Z', '#DCF2FF'],
-      ['M11 22 H29 V31 Q29 34 26 34 H14 Q11 34 11 31 Z', '#6BC2FA'],
-      [face(20, 25.5)],
-    ],
-  ],
-  samudra: [
-    'Samudra',
-    [
-      ['M5 24 C10 16 18 16 22 21 C26 26 31 24 35 18 C36 28 31 35 20 35 C9 35 4 30 5 24 Z', '#5FB8F5'],
-      ['M9 12 L11 8 L13 12 L17 13 L13 15 L11 19 L9 15 L5 13 Z', '#FFD866'],
-      [face(20, 27)],
-    ],
-  ],
+export const STICKERS: Record<string, [string, Layer[]]> = {
+  hati: ['Hati', [
+    ['g', 'M20 35 C9 28 3 20 5 13 C8 4 17 5 20 11 C23 5 32 4 35 13 C37 20 31 28 20 35 Z', 'rose'],
+    ['e', 20, 19],
+  ]],
+  bunga: ['Bunga', [
+    ['g', 'M20 10 C22 3 34 4 32 14 C39 15 39 26 32 27 C33 35 23 37 20 30 C17 37 7 35 8 27 C1 26 1 15 8 14 C6 4 18 3 20 10 Z', 'rose'],
+    ['e', 20, 20],
+  ]],
+  bintang: ['Bintang', [
+    ['g', 'M16.4 9 Q20 2 23.600 9 Q25.500 13 30 13.600 Q36 15.400 32 21 Q29.700 24.500 30.200 29.500 Q30.800 35.500 24.400 33 Q20 31.400 15.600 33 Q9.200 35.500 9.800 29.500 Q10.300 24.500 8 21 Q4 15.400 10 13.600 Q14.500 13 16.400 9 Z', 'amber'],
+    ['e', 20, 22],
+  ]],
+  teh: ['Teh hangat', [
+    ['l', 'M30 20 q8 0 5 7 q-2 4 -8 3', '#32C48F', 3.4],
+    ['l', 'M15 11 q-3 -4 0 -8 M24 11 q-3 -4 0 -8', '#A8EBC9', 2.6],
+    ['g', 'M7 16 H31 C32 29 27 36 19 36 C11 36 6 29 7 16 Z', 'mint'],
+    ['e', 19, 25],
+  ]],
+  mahkota: ['Mahkota', [
+    ['g', 'M8 33 C6 26 4 15 5 11 C6 8 9 10 13 17 L18 8 C19 6 21 6 22 8 L27 17 C31 10 34 8 35 11 C36 15 34 26 32 33 C24 36 16 36 8 33 Z', 'amber'],
+    ['e', 20, 25],
+  ]],
+  permata: ['Permata', [
+    ['g', 'M12 7 H28 Q30 7 32 10 L36 16 Q37 18 35 20 L23 34 Q20 37 17 34 L5 20 Q3 18 4 16 L8 10 Q10 7 12 7 Z', 'sky'],
+    ['f', 'M12 7 H28 L33 15 H7 Z', '#FFFFFF', 0.3],
+    ['e', 20, 21],
+  ]],
+  matahari: ['Matahari', [
+    ['g', 'M33.600 20 Q35.600 26.400 29.600 29.600 Q26.400 35.600 20 33.600 Q13.600 35.600 10.400 29.600 Q4.400 26.400 6.400 20 Q4.400 13.600 10.400 10.400 Q13.600 4.400 20 6.400 Q26.400 4.400 29.600 10.400 Q35.600 13.600 33.600 20 Z', 'amber'],
+    ['e', 20, 20],
+  ]],
+  pelangi: ['Pelangi', [
+    ['g', 'M3 30 C3 2 37 2 37 30 H30 C30 14 10 14 10 30 Z', 'coral'],
+    ['g', 'M8 30 C8 9 32 9 32 30 H27 C27 17 13 17 13 30 Z', 'amber'],
+    ['g', 'M12 30 C12 13 28 13 28 30 Z', 'mint'],
+    ['e', 20, 25],
+  ]],
+  roket: ['Roket', [
+    ['g', 'M13 22 C7 25 6 30 7 34 C11 33 14 31 15 29 Z M27 22 C33 25 34 30 33 34 C29 33 26 31 25 29 Z', 'coral'],
+    ['g', 'M16 31 Q20 40 24 31 Z', 'orange'],
+    ['g', 'M20 3 C29 9 31 22 26 32 H14 C9 22 11 9 20 3 Z', 'indigo'],
+    ['e', 20, 19],
+  ]],
+  kompres: ['Kompres', [
+    ['g', 'M15 4 H25 Q26 4 26 6 V10 Q33 13 33 20 V29 Q33 36 20 36 Q7 36 7 29 V20 Q7 13 14 10 V6 Q14 4 15 4 Z', 'coral'],
+    ['f', 'M20 33 c-7 -4 -3.500 -9 0 -5 c3.500 -4 7 1 0 5 Z', '#FFFFFF', 0.75],
+    ['e', 20, 20],
+  ]],
+  tidur: ['Tidur', [
+    ['g', 'M24 5 C12 4 4 13 5 22 C6 31 13 36 21 36 C28 36 33 32 35 26 C24 29 15 20 24 5 Z', 'indigo'],
+    ['l', 'M28 8 h6 l-6 7 h6', '#6674D6', 2.4],
+    ['l', 'M9 22 q2.500 2.500 5 0 M17 26 q2.500 2.500 5 0', '#FFFFFF', 2],
+  ]],
+  stroberi: ['Stroberi', [
+    ['g', 'M20 36 C9 31 4 20 7 14 C10 9 16 10 20 12 C24 10 30 9 33 14 C36 20 31 31 20 36 Z', 'coral'],
+    ['g', 'M20 14 C15 14 12 12 10 9 C14 8 16 8 18 9 C18 6 19 4 20 3 C21 4 22 6 22 9 C24 8 26 8 30 9 C28 12 25 14 20 14 Z', 'mint'],
+    ['e', 20, 22],
+  ]],
+  cokelat: ['Cokelat', [
+    ['g', 'M12 4 H28 Q32 4 32 8 V32 Q32 36 28 36 H12 Q8 36 8 32 V8 Q8 4 12 4 Z', 'cocoa'],
+    ['l', 'M20 7 V15 M12 12 H28', '#E8C9B5', 1.6],
+    ['g', 'M8 19 Q20 16 32 19 V32 Q32 36 28 36 H12 Q8 36 8 32 Z', 'indigo'],
+    ['e', 20, 27],
+  ]],
+  daun: ['Daun', [
+    ['g', 'M7 33 C3 17 15 4 35 5 C37 24 24 38 7 33 Z', 'mint'],
+    ['l', 'M7 33 Q11 29 13 27', '#32C48F', 2.6],
+    ['e', 21, 19],
+  ]],
+  kucing: ['Kucing', [
+    ['g', 'M7 8 Q7 4 11 6 L16 11 Q20 10 24 11 L29 6 Q33 4 33 8 L34 22 Q34 35 20 35 Q6 35 6 22 Z', 'orange'],
+    ['f', 'M9.500 10 L13 13 L10 15 Z M30.500 10 L27 13 L30 15 Z', '#FFFFFF', 0.55],
+    ['e', 20, 22],
+    ['l', 'M8 25 l5 1 M8 30 l5 -2 M32 25 l-5 1 M32 30 l-5 -2', '#FFFFFF', 1.2],
+  ]],
+  balon: ['Balon', [
+    ['l', 'M20 31 q-4 3 0 6', '#6674D6', 1.8],
+    ['g', 'M20 3 C32 3 35 16 28 24 C25 28 22 29 20 29 C18 29 15 28 12 24 C5 16 8 3 20 3 Z', 'indigo'],
+    ['g', 'M20 28 l-3 4 h6 Z', 'indigo'],
+    ['e', 20, 16],
+  ]],
+  awan: ['Awan', [
+    ['l', 'M13 33 l-1.500 3 M21 33 l-1.500 3 M29 33 l-1.500 3', '#3EA6F4', 2.6],
+    ['g', 'M11 29 C3 29 2 17 11 16 C12 5 28 4 30 15 C39 14 40 29 30 29 Z', 'sky'],
+    ['e', 20, 20],
+  ]],
+  buku: ['Buku', [
+    ['g', 'M10 5 H30 Q34 5 34 9 V31 Q34 35 30 35 H10 Q6 35 6 31 V9 Q6 5 10 5 Z', 'teal'],
+    ['l', 'M11 7 V33', '#FFFFFF', 1.8],
+    ['g', 'M24 5 v12 l-3 -3 -3 3 V5 Z', 'rose'],
+    ['e', 22, 25],
+  ]],
+  donat: ['Donat', [
+    ['g', 'M20 5 C29 5 35 12 35 20 C35 29 28 35 20 35 C11 35 5 29 5 20 C5 11 12 5 20 5 Z', 'orange'],
+    ['g', 'M20 6 C29 6 34 12 34 20 q-3 5 -7 1 q-3 5 -7 2 q-4 4 -7 0 q-4 2 -7 -3 C6 12 11 6 20 6 Z', 'rose'],
+    ['l', 'M10 14 l2 2 M30 14 l-2 2 M19 9 h3', '#FFFFFF', 1.8],
+    ['e', 20, 16],
+  ]],
+  tetes: ['Tetes', [
+    ['g', 'M20 4 C25 4 34 17 34 24 C34 31 28 36 20 36 C12 36 6 31 6 24 C6 17 15 4 20 4 Z', 'sky'],
+    ['e', 20, 24],
+  ]],
+  botol: ['Botol', [
+    ['g', 'M15 3 H25 V9 H15 Z', 'indigo'],
+    ['g', 'M15 8 H25 Q31 10 31 16 V31 Q31 36 26 36 H14 Q9 36 9 31 V16 Q9 10 15 8 Z', 'sky'],
+    ['f', 'M11 12 H29 V18 H11 Z', '#FFFFFF', 0.4],
+    ['e', 20, 26],
+  ]],
+  samudra: ['Samudra', [
+    ['g', 'M5 22 C10 13 18 15 22 20 C26 24 30 22 35 16 C38 28 32 36 20 36 C9 36 3 30 5 22 Z', 'sky'],
+    ['g', 'M11 4 Q12 9 17 10 Q12 11 11 16 Q10 11 5 10 Q10 9 11 4 Z', 'amber'],
+    ['e', 20, 27],
+  ]],
 };
-
-const EYES = /^M([\d.]+) ([\d.]+) h\.3 M([\d.]+) [\d.]+ h\.3 M([\d.]+) ([\d.]+) q([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)$/;
 
 export const Sticker = React.memo(function Sticker({
   id,
@@ -215,8 +150,11 @@ export const Sticker = React.memo(function Sticker({
   size?: number;
   locked?: boolean;
 }) {
+  const uid = useId().replace(/:/g, '');
   const def = STICKERS[id];
   if (!def) return null;
+  const layers = def[1];
+  const tones = Array.from(new Set(layers.flatMap((l) => (l[0] === 'g' ? [l[2]] : []))));
 
   return (
     <svg
@@ -224,77 +162,54 @@ export const Sticker = React.memo(function Sticker({
       height={size}
       viewBox="-4 -4 48 48"
       aria-label={`Stiker ${def[0]}${locked ? ', terkunci' : ''}`}
-      style={{
-        display: 'block',
-        filter: locked
-          ? 'none'
-          : 'drop-shadow(0 2px 3px rgba(34, 24, 52, 0.2))',
-      }}
+      style={{display: 'block', filter: locked ? 'none' : 'drop-shadow(0 2px 3px rgba(60, 30, 120, 0.22))'}}
     >
-      {/* Classic thick white die-cut sticker border */}
-      {def[1].map(([d, fill], i) => (
-        <path
-          key={`die-${i}`}
-          d={d}
-          fill={fill ? '#FFFFFF' : 'none'}
-          stroke="#FFFFFF"
-          strokeWidth={fill ? 6.5 : 5.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ))}
+      {!locked && (
+        <defs>
+          {tones.map((t) => (
+            <radialGradient key={t} id={`stk-${uid}-${t}`} cx="15" cy="11" r="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0.1" stopColor={TONES[t][0]} />
+              <stop offset="1" stopColor={TONES[t][1]} />
+            </radialGradient>
+          ))}
+        </defs>
+      )}
 
-      {/* Clean illustrated sticker fills & dark ink outlines */}
-      {def[1].map(([d, fill], i) => {
-        const faceMatch = d.match(EYES);
-        if (faceMatch) {
-          const lx = Number(faceMatch[1]) + 0.15;
-          const ey = Number(faceMatch[2]);
-          const rx = Number(faceMatch[3]) + 0.15;
-          const mx = Number(faceMatch[4]);
-          const my = Number(faceMatch[5]);
-          const qx = Number(faceMatch[6]);
-          const qy = Number(faceMatch[7]);
-          const ex = Number(faceMatch[8]);
-          const ey2 = Number(faceMatch[9]);
-          const mouthPath = `M${mx} ${my} q${qx} ${qy} ${ex} ${ey2}`;
-          return (
-            <g key={`face-${i}`}>
-              {!locked && (
-                <>
-                  <ellipse cx={lx - 1.8} cy={ey + 2.4} rx={2.2} ry={1.3} fill={BLUSH} opacity={0.72} />
-                  <ellipse cx={rx + 1.8} cy={ey + 2.4} rx={2.2} ry={1.3} fill={BLUSH} opacity={0.72} />
-                </>
-              )}
-              <circle cx={lx} cy={ey} r={1.85} fill={locked ? '#ABA0BE' : INK} />
-              <circle cx={rx} cy={ey} r={1.85} fill={locked ? '#ABA0BE' : INK} />
-              {!locked && (
-                <>
-                  <circle cx={lx - 0.55} cy={ey - 0.65} r={0.6} fill="#FFFFFF" />
-                  <circle cx={rx - 0.55} cy={ey - 0.65} r={0.6} fill="#FFFFFF" />
-                </>
-              )}
-              <path
-                d={mouthPath}
-                fill="none"
-                stroke={locked ? '#ABA0BE' : INK}
-                strokeWidth={1.45}
-                strokeLinecap="round"
-              />
-            </g>
-          );
-        }
-
-        return (
+      {/* Tepi die-cut putih */}
+      {layers.map((l, i) =>
+        l[0] === 'g' || l[0] === 'l' ? (
           <path
-            key={`layer-${i}`}
-            d={d}
-            fill={fill ? (locked ? '#E6E1F0' : fill) : 'none'}
-            stroke={locked ? '#ABA0BE' : INK}
-            strokeWidth={fill ? 1.5 : 1.45}
+            key={i}
+            d={l[1]}
+            fill={l[0] === 'g' ? '#FFFFFF' : 'none'}
+            stroke="#FFFFFF"
+            strokeWidth={l[0] === 'g' ? 5 : (l[3] ?? 2) + 3.6}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
+        ) : null,
+      )}
+
+      {layers.map((l, i) => {
+        if (l[0] === 'e') {
+          return (
+            <g key={i} fill="#FFFFFF">
+              {[l[1] - 4, l[1] + 4].map((x) => (
+                <rect key={x} x={-1.6} y={-3.4} width={3.2} height={6.8} rx={1.6} transform={`translate(${x} ${l[2]}) rotate(-14)`} />
+              ))}
+            </g>
+          );
+        }
+        if (l[0] === 'g') {
+          return <path key={i} d={l[1]} fill={locked ? '#CFC9DF' : `url(#stk-${uid}-${l[2]})`} />;
+        }
+        if (l[0] === 'f') {
+          return <path key={i} d={l[1]} fill={l[2]} fillOpacity={l[3] ?? 1} />;
+        }
+        // Garis putih tetap putih saat terkunci; garis berwarna ikut abu.
+        const color = locked && l[2] !== '#FFFFFF' ? '#BDB5D1' : l[2];
+        return (
+          <path key={i} d={l[1]} fill="none" stroke={color} strokeWidth={l[3] ?? 2} strokeLinecap="round" strokeLinejoin="round" />
         );
       })}
     </svg>

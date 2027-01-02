@@ -209,7 +209,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
               borderWidth: 1.5,
               borderColor: C.line,
               fontSize: 13.5,
-              fontFamily: 'Figtree_600SemiBold',
+              fontFamily: 'Manrope_600SemiBold',
               color: C.ink,
             }}
           />
@@ -588,7 +588,7 @@ const PostCard = React.memo(function PostCard({
                     borderWidth: 1,
                     borderColor: C.line,
                     fontSize: 13,
-                    fontFamily: 'Figtree_600SemiBold',
+                    fontFamily: 'Manrope_600SemiBold',
                     color: C.ink,
                   }}
                 />
@@ -873,7 +873,7 @@ export const Community = React.memo(function Community({
                 style={{
                   minHeight: 58,
                   fontSize: 15,
-                  fontFamily: 'Figtree_600SemiBold',
+                  fontFamily: 'Manrope_600SemiBold',
                   color: C.ink,
                   padding: 0,
                   textAlignVertical: 'top',
@@ -992,7 +992,7 @@ export const Community = React.memo(function Community({
             onChangeText={setQueryText}
             placeholder="Cari cerita, topik, atau tips…"
             placeholderTextColor={C.soft}
-            style={{ flex: 1, fontSize: 13.5, fontFamily: 'Figtree_600SemiBold', color: C.ink, padding: 0 }}
+            style={{ flex: 1, fontSize: 13.5, fontFamily: 'Manrope_600SemiBold', color: C.ink, padding: 0 }}
           />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

@@ -2,12 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WEB_URL } from './src/config';
 import {
-  Figtree_500Medium,
-  Figtree_600SemiBold,
-  Figtree_700Bold,
-  Figtree_800ExtraBold,
+  Manrope_500Medium,
+  Manrope_600SemiBold,
+  Manrope_700Bold,
+  Manrope_800ExtraBold,
   useFonts,
-} from '@expo-google-fonts/figtree';
+} from '@expo-google-fonts/manrope';
+import { Urbanist_500Medium, Urbanist_600SemiBold, Urbanist_700Bold, Urbanist_800ExtraBold } from '@expo-google-fonts/urbanist';
 import { ActivityIndicator, AppState, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, View } from 'react-native';
 import { BG_EFFECTS, unlocked, unlockedBgEffects } from './src/achievements';
 import { askBinarChat } from './src/ai';
@@ -53,7 +54,7 @@ import { LiveSticker, STICKERS } from './src/stickers';
 import { mergeOnLogin } from './src/sync';
 import { applyConnectorChanges } from './src/connector';
 import { clampWaterMl } from './src/hydration';
-import { applyPalette, BText, Button, C, Glyph, Sketch, Tabs } from './src/theme';
+import { Ambient, applyPalette, BText, Button, C, Glyph, IconButton, Sketch, Tabs } from './src/theme';
 import { runTool } from './src/tools';
 
 const KEY = 'tide:v1';
@@ -81,10 +82,14 @@ async function writeLocalProfile(p) {
 
 export default function App() {
   const [fontsLoaded] = useFonts({
-    Figtree_500Medium,
-    Figtree_600SemiBold,
-    Figtree_700Bold,
-    Figtree_800ExtraBold,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+    Urbanist_500Medium,
+    Urbanist_600SemiBold,
+    Urbanist_700Bold,
+    Urbanist_800ExtraBold,
   });
 
   const [data, setData] = useState(null);
@@ -962,7 +967,22 @@ export default function App() {
           Curhat: {
             title: 'Binar',
             subtitle: busy ? 'sedang mengetik…' : 'Curhat · Jurnal · Kontrol Tide',
-            right: rightActions,
+            right: (
+              <>
+                <IconButton
+                  name="plus"
+                  label="Obrolan baru"
+                  size={34}
+                  disabled={busy}
+                  onPress={() => {
+                    chatRef.current = [];
+                    setChat([]);
+                    setChatError('');
+                  }}
+                />
+                {menu}
+              </>
+            ),
           },
           Kalender: { title: 'Kalender', subtitle: `Hari ini ${Number(today.slice(8))} ${BULAN[Number(today.slice(5, 7)) - 1]}`, right: rightActions },
           Riwayat: { title: 'Riwayat', subtitle: data.periods.length ? `${data.periods.length} haid tercatat` : 'Belum ada catatan', right: rightActions },
@@ -973,6 +993,7 @@ export default function App() {
     <KeyboardProvider>
       <SafeAreaView key={activeThemeKey} style={{ flex: 1, backgroundColor: C.paper }}>
         <StatusBar barStyle={data.settings?.colorMode === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={C.paper} />
+        <Ambient dark={data.settings?.colorMode === 'dark'} />
 
       <AppBar {...bar} />
 

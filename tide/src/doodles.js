@@ -12,11 +12,11 @@ const LOOKS = {
   haid: { name: 'Rara', colors: ['#FF6B7A', '#FFB3A8'], shape: 'drop' },
   folikular: { name: 'Lumi', colors: ['#32C48F', '#A8EBC9'], shape: 'round' },
   subur: { name: 'Suri', colors: ['#FFAE1F', '#FFDF7E'], shape: 'sun' },
-  luteal: { name: 'Mika', colors: ['#8A72FF', '#CFC4FF'], shape: 'squircle' },
+  luteal: { name: 'Mika', colors: ['#6674D6', '#C2CAF8'], shape: 'squircle' },
   telat: { name: 'Tara', colors: ['#3EA6F4', '#AEDCF9'], shape: 'blob' },
   komunitas: { name: 'Sora', colors: ['#1EA896', '#9DE7D8'], shape: 'cloud' },
   misi: { name: 'Bintang', colors: ['#F58A2E', '#FFE08A'], shape: 'star' },
-  analisis: { name: 'Nala', colors: ['#5F44C8', '#B8A6FF'], shape: 'owl' },
+  analisis: { name: 'Nala', colors: ['#7BA3BE', '#CFE4F2'], shape: 'owl' },
   kunci: { name: 'Raka', colors: ['#6674D6', '#C2CAF8'], shape: 'shield' },
 };
 
@@ -392,22 +392,46 @@ export function CycleRing({ kinds, current, children, size = 216 }) {
   );
 }
 
+/** Maskot sebagai elemen SVG, untuk ditempel di dalam ilustrasi. */
+export function MascotArt({ phase, x, y, size }) {
+  const key = LOOKS[phase] ? phase : 'empty';
+  const { colors, shape } = LOOKS[key];
+  const id = `art-${key}-${size}`;
+  const short = key === 'haid';
+  return (
+    <G transform={`translate(${x - size / 2}, ${y - size / 2}) scale(${size / 200})`}>
+      <Defs>
+        <RadialGradient id={id} cx="82" cy="55" r="135" gradientUnits="userSpaceOnUse">
+          <Stop offset="0.1" stopColor={colors[0]} />
+          <Stop offset="1" stopColor={colors[1]} />
+        </RadialGradient>
+      </Defs>
+      <Path d={SHAPES[shape]} fill={`url(#${id})`} />
+      {[82, 118].map((ex) => (
+        <G key={ex} transform={`translate(${ex}, 96) rotate(-14)`}>
+          <Rect x={-8.5} y={short ? -12 : -17} width={15} height={short ? 25 : 34} rx={7.5} fill="#FFFFFF" />
+        </G>
+      ))}
+    </G>
+  );
+}
+
 export const TabIcon = ({ name, on }) => {
   if (name === 'Curhat') {
     return (
-      <View style={{ width: 28, height: 28, alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0.86 }}>
-        <Mascot phase="empty" size={32} animate={false} />
+      <View style={{ width: 24, height: 24, alignItems: 'center', justifyContent: 'center', opacity: on ? 1 : 0.86 }}>
+        <Mascot phase="empty" size={26} animate={false} />
       </View>
     );
   }
 
-  const activeColor = C.berry;
+  const activeColor = C.ink;
   const idleColor = C.soft;
   const strokeW = 1.75;
 
   if (name === 'Beranda') {
     return (
-      <Svg width={22} height={22} viewBox="0 0 24 24">
+      <Svg width={19} height={19} viewBox="0 0 24 24">
         {on ? (
           <Path
             d="M12 3.2 L3.5 10.2 C3.15 10.5 3 10.9 3 11.4 V19.5 C3 20.6 3.9 21.5 5 21.5 H9.4 V15.6 C9.4 14.3 10.5 13.3 12 13.3 C13.5 13.3 14.6 14.3 14.6 15.6 V21.5 H19 C20.1 21.5 21 20.6 21 19.5 V11.4 C21 10.9 20.85 10.5 20.5 10.2 L12 3.2 Z"
@@ -429,7 +453,7 @@ export const TabIcon = ({ name, on }) => {
 
   if (name === 'Komunitas') {
     return (
-      <Svg width={22} height={22} viewBox="0 0 24 24">
+      <Svg width={19} height={19} viewBox="0 0 24 24">
         {on ? (
           <>
             <Circle cx={16.8} cy={8.6} r={2.7} fill={activeColor} opacity={0.72} />
@@ -471,7 +495,7 @@ export const TabIcon = ({ name, on }) => {
 
   if (name === 'Kalender') {
     return (
-      <Svg width={22} height={22} viewBox="0 0 24 24">
+      <Svg width={19} height={19} viewBox="0 0 24 24">
         {on ? (
           <>
             <Path d="M8 2.8 V5.6 M16 2.8 V5.6" stroke={activeColor} strokeWidth={2.2} strokeLinecap="round" />
@@ -496,7 +520,7 @@ export const TabIcon = ({ name, on }) => {
 
   if (name === 'Riwayat') {
     return (
-      <Svg width={22} height={22} viewBox="0 0 24 24">
+      <Svg width={19} height={19} viewBox="0 0 24 24">
         {on ? (
           <>
             <Path
@@ -523,7 +547,7 @@ export const TabIcon = ({ name, on }) => {
   }
 
   return (
-    <Svg width={22} height={22} viewBox="0 0 24 24">
+    <Svg width={19} height={19} viewBox="0 0 24 24">
       {on ? (
         <>
           <Path d="M4 8 H20 M4 16 H20" stroke={activeColor} strokeWidth={2.3} strokeLinecap="round" />

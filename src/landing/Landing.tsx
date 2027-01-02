@@ -730,7 +730,7 @@ function Hero({
           <p className="hero-catatan">{t.hero.note}</p>
         </BlurFade>
       </motion.div>
-      <div className="relative mx-auto mt-10 max-w-xl">
+      <div className="hero-panggung relative mx-auto mt-10 max-w-xl">
         <Mascot className="maskot-kiri hero-muncul absolute bottom-6 left-1 z-20 w-24 -rotate-12 sm:-left-3 sm:w-40" />
         <Buddy phase="subur" className="hp-sembunyi hero-muncul top-0 -left-3 z-20 w-12 -rotate-12 sm:-left-28 sm:w-20" delay={1} />
         <Buddy phase="telat" className="hp-sembunyi hero-muncul -right-2 bottom-4 z-20 w-16 rotate-12 sm:-right-24 sm:w-28" delay={2} />

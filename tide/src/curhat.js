@@ -705,7 +705,7 @@ export function Curhat({
               style={{
                 flex: 1,
                 fontSize: 14.5,
-                fontFamily: 'Figtree_600SemiBold',
+                fontFamily: 'Manrope_600SemiBold',
                 color: C.ink,
                 minHeight: 22,
                 maxHeight: 96,
