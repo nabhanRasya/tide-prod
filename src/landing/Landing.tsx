@@ -51,7 +51,6 @@ import {
 } from './i18n';
 import {ImageSlot} from './ImageSlot';
 import {BlurFade} from './magicui/blur-fade';
-import {InteractiveHoverButton} from './magicui/interactive-hover-button';
 import {ProgressiveBlur} from './magicui/progressive-blur';
 import {Iphone} from './magicui/iphone';
 import {ShimmerButton} from './magicui/shimmer-button';
@@ -190,7 +189,7 @@ function CheckGlyph({size = 24}: {size?: number}) {
 function Cta({
   label,
   small = false,
-  interactive = false,
+  tone = 'brand',
   source,
   hasAppConnection,
   onLaunchApp,
@@ -198,7 +197,7 @@ function Cta({
 }: {
   label: string;
   small?: boolean;
-  interactive?: boolean;
+  tone?: 'brand' | 'pink';
   source: string;
   hasAppConnection: boolean;
   onLaunchApp: (source: string) => void;
@@ -215,24 +214,18 @@ function Cta({
   const content = (
     <span className="relative z-10 flex items-center gap-3">
       {label}
-      <span className={`flex items-center justify-center rounded-full bg-white text-[#5B3EC7] shadow-xs transition-transform group-hover:translate-x-0.5 ${small ? 'size-7' : 'size-9'}`}>
+      <span className={`flex items-center justify-center rounded-full bg-white shadow-xs transition-transform group-hover:translate-x-0.5 ${tone === 'pink' ? 'text-[#E6539C]' : 'text-[#5B3EC7]'} ${small ? 'size-7' : 'size-9'}`}>
         <Panah size={small ? 15 : 19} />
       </span>
     </span>
   );
   const className = `group font-semibold ${small ? 'py-1 pr-1 pl-4 text-caption1' : 'py-1.5 pr-1.5 pl-6 text-footnote'}`;
 
-  if (interactive) {
-    return (
-      <InteractiveHoverButton className="font-semibold" onClick={handleClick}>
-        {label}
-      </InteractiveHoverButton>
-    );
-  }
-
   return (
     <ShimmerButton
-      background="linear-gradient(135deg, #6E52DF 0%, #5B3EC7 58%, #472CA8 100%)"
+      background={tone === 'pink'
+        ? 'linear-gradient(135deg, #F477B8 0%, #E6539C 58%, #C9367C 100%)'
+        : 'linear-gradient(135deg, #6E52DF 0%, #5B3EC7 58%, #472CA8 100%)'}
       shimmerDuration="3s"
       className={className}
       onClick={handleClick}
@@ -719,7 +712,7 @@ function Hero({
         <BlurFade delay={0.2} className="mt-6 flex justify-center">
           <Cta
             label={t.hero.cta}
-            interactive
+            tone="pink"
             source="hero_cta"
             hasAppConnection={hasAppConnection}
             onLaunchApp={onLaunchApp}

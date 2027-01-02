@@ -1,4 +1,4 @@
-import React, {Suspense, useEffect, useLayoutEffect, useState} from 'react';
+import React, {Suspense, useEffect, useId, useLayoutEffect, useState} from 'react';
 
 function FallbackSignal({
   gateKey,
@@ -76,13 +76,11 @@ export function SuspenseReadyGate({
  */
 export function PageLoaderOverlay({
   loading,
-  tone = 'app',
 }: {
   loading: boolean;
-  tone?: 'landing' | 'app';
 }) {
   const [rendered, setRendered] = useState(loading);
-  const [showRetry, setShowRetry] = useState(false);
+  const shapeId = useId().replace(/:/g, '');
 
   // Immediately hand off from the static #page-loader in index.html once React paints.
   useLayoutEffect(() => {
@@ -94,17 +92,13 @@ export function PageLoaderOverlay({
   useEffect(() => {
     if (loading) {
       setRendered(true);
-      const timer = window.setTimeout(() => setShowRetry(true), 7500);
-      return () => window.clearTimeout(timer);
+      return;
     }
-    setShowRetry(false);
     const hideTimer = window.setTimeout(() => setRendered(false), 320);
     return () => window.clearTimeout(hideTimer);
   }, [loading]);
 
   if (!rendered) return null;
-
-  const isLanding = tone === 'landing';
 
   return (
     <div
@@ -112,61 +106,36 @@ export function PageLoaderOverlay({
       aria-live="polite"
       aria-busy={loading}
       aria-label="Memuat halaman Tide"
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-4 p-6 text-center transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none ${
+      className={`fixed inset-0 z-[9999] grid place-content-center justify-items-center transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none ${
         loading ? 'pointer-events-auto visible opacity-100' : 'pointer-events-none invisible opacity-0'
       }`}
-      style={{
-        backgroundColor: isLanding ? '#FFFFFF' : 'var(--c-paper)',
-        color: isLanding ? '#1C182B' : 'var(--c-ink)',
-      }}
+      style={{backgroundColor: 'var(--c-paper, #FAF9FE)'}}
     >
-      <div className="flex items-center gap-3">
-        <img
-          src="/tide-mark.webp"
-          alt=""
-          width={52}
-          height={45}
-          decoding="async"
-          fetchPriority="high"
-          className="h-[45px] w-[52px] object-contain drop-shadow-[0_6px_14px_rgba(40,20,80,0.14)] motion-reduce:animate-none"
-          style={{animation: 'loader-float 2.4s ease-in-out infinite'}}
-        />
-        <span
-          className="font-logo text-[2.25rem] font-extrabold leading-none tracking-[-0.025em]"
-        >
-          tide
-        </span>
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="h-1 w-28 overflow-hidden rounded-full"
-        style={{
-          backgroundColor: isLanding ? '#EEEAF8' : 'var(--c-line)',
-        }}
-      >
-        <div
-          className="h-full w-1/2 rounded-full motion-reduce:w-full motion-reduce:animate-none"
-          style={{
-            backgroundColor: isLanding ? '#6247C9' : 'var(--c-berry)',
-            animation: 'tide-loader-slide 1.25s ease-in-out infinite',
-          }}
-        />
-      </div>
-
-      {showRetry && loading && (
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="mt-1 rounded-full border-0 px-5 py-3 text-footnote font-semibold shadow-sm"
-          style={{
-            backgroundColor: isLanding ? '#5B3FC4' : 'var(--c-berry)',
-            color: isLanding ? '#FFFFFF' : 'var(--c-on-berry)',
-          }}
-        >
-          Muat ulang
-        </button>
-      )}
+      <svg className="tide-loading-mascot" viewBox="0 0 240 240" aria-hidden="true">
+        <g className="tide-loading-body">
+          <defs>
+            <path id={`${shapeId}-shape`} d="M120 57C166 57 198 100 198 143C198 184 170 200 120 200C70 200 42 184 42 143C42 100 74 57 120 57Z" />
+            <clipPath id={`${shapeId}-clip`}><use href={`#${shapeId}-shape`} /></clipPath>
+            <radialGradient id={`${shapeId}-color`} cx=".35" cy=".28" r=".8">
+              <stop offset="0" stopColor="#ff85c0" />
+              <stop offset=".55" stopColor="#ff66ae" />
+              <stop offset="1" stopColor="#fb5ca6" />
+            </radialGradient>
+          </defs>
+          <use href={`#${shapeId}-shape`} fill="#ee529a" />
+          <g clipPath={`url(#${shapeId}-clip)`}>
+            <use href={`#${shapeId}-shape`} fill={`url(#${shapeId}-color)`} transform="translate(-12 -11)" />
+          </g>
+          <path d="M68 103Q76 83 95 74" fill="none" stroke="#ffc2df" strokeWidth="10" strokeLinecap="round" />
+          <circle cx="62" cy="121" r="4.5" fill="#ffc2df" />
+          <g className="tide-loading-face">
+            <g className="tide-loading-eyes" fill="#fff">
+              <rect x="95" y="108" width="13" height="32" rx="6.5" transform="rotate(-12 101.5 124)" />
+              <rect x="129" y="108" width="13" height="32" rx="6.5" transform="rotate(-12 135.5 124)" />
+            </g>
+          </g>
+        </g>
+      </svg>
     </div>
   );
 }

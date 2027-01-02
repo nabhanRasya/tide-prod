@@ -1,7 +1,7 @@
 import React, {useId} from 'react';
 import {Mascot} from './doodles';
 
-// Ilustrasi onboarding: satu SVG per slide (viewBox 360x260) supaya maskot dan hiasan selalu sejajar
+// Ilustrasi onboarding (latar dreamy): satu SVG per slide (viewBox 360x260) supaya maskot dan hiasan selalu sejajar
 // di semua ukuran. Gerak dipisah: <g> luar untuk posisi, <g> dalam untuk animasi, karena animasi CSS
 // menimpa atribut transform SVG.
 
@@ -28,13 +28,25 @@ const Buddy = ({phase, size}: {phase: string; size: number}) => (
 
 const Chip = ({w, text, dot, shadow}: {w: number; text: string; dot: string; shadow: string}) => (
   <g filter={shadow}>
-    <rect x={-w / 2} y={-11} width={w} height={22} rx={11} fill="#FFFFFF" />
-    <circle cx={-w / 2 + 12} cy={0} r={4} fill={dot} />
-    <text x={-w / 2 + 21} y={3.8} fontSize={10.5} fontWeight={700} fill={INK}>
+    <rect x={-w / 2} y={-11} width={w} height={22} rx={11} fill="#FFFFFF" fillOpacity={0.86} stroke="#FFFFFF" strokeWidth={1} />
+    <circle cx={-w / 2 + 12} cy={0} r={3.2} fill={dot} />
+    <text x={-w / 2 + 20} y={3.6} fontSize={10} fontWeight={600} letterSpacing={0.2} fill={INK}>
       {text}
     </text>
   </g>
 );
+
+// Posisi hari ke-i (0..27) pada cincin siklus.
+const onRing = (i: number, r = 92): [number, number] => {
+  const a = (i / 28) * Math.PI * 2 - Math.PI / 2;
+  return [180 + r * Math.cos(a), 128 + r * Math.sin(a)];
+};
+
+const arc = (from: number, to: number) => {
+  const [x1, y1] = onRing(from);
+  const [x2, y2] = onRing(to);
+  return `M${x1} ${y1} A92 92 0 ${to - from > 14 ? 1 : 0} 1 ${x2} ${y2}`;
+};
 
 const star = (r: number) =>
   `M0 ${-r} Q${r * 0.18} ${-r * 0.18} ${r} 0 Q${r * 0.18} ${r * 0.18} 0 ${r} Q${-r * 0.18} ${r * 0.18} ${-r} 0 Q${-r * 0.18} ${-r * 0.18} 0 ${-r} Z`;
@@ -45,7 +57,12 @@ export function OnboardingIllustration({step}: {step: number}) {
   const url = (name: string) => `url(#${id(name)})`;
   const lift = url('lift');
   const slide = Math.min(step, 2);
-  const tint = ['#32C48F', '#3EA6F4', '#F76FC0'][slide];
+  // Warna langit tiap slide: fajar (siklus), senja merah muda (curhat), malam lavender (privasi).
+  const sky = [
+    ['#FFC7DD', '#C9F1E1', '#FFE6B8'],
+    ['#FFC3E4', '#D9CCFF', '#BFE3FF'],
+    ['#C9C4FF', '#BFE0FF', '#F6C9EE'],
+  ][slide];
 
   return (
     <svg viewBox="0 0 360 260" className="h-full w-full overflow-visible" aria-hidden="true">
@@ -64,65 +81,77 @@ export function OnboardingIllustration({step}: {step: number}) {
           </radialGradient>
         ))}
         <radialGradient id={id('halo')}>
-          <stop offset="0.25" stopColor="#FFFFFF" stopOpacity="0.95" />
+          <stop offset="0.2" stopColor="#FFFFFF" stopOpacity="0.95" />
           <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
         </radialGradient>
+        {sky.map((color, i) => (
+          <radialGradient key={i} id={id(`sky${i}`)}>
+            <stop offset="0" stopColor={color} stopOpacity="0.9" />
+            <stop offset="0.55" stopColor={color} stopOpacity="0.45" />
+            <stop offset="1" stopColor={color} stopOpacity="0" />
+          </radialGradient>
+        ))}
         <filter id={id('lift')} x="-40%" y="-40%" width="180%" height="200%">
-          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#3B2A7A" floodOpacity="0.2" />
+          <feDropShadow dx="0" dy="6" stdDeviation="5" floodColor="#6A4FA8" floodOpacity="0.14" />
         </filter>
       </defs>
 
-      {/* Latar: pendar, awan, kilau, dan dua lapis bukit sampai ke tepi panggung */}
-      <circle cx={180} cy={118} r={150} fill={url('halo')} />
+      {/* Latar dreamy sederhana: dua pendar pastel dan beberapa kilau */}
+      <ellipse cx={118} cy={96} rx={185} ry={155} fill={url('sky0')} opacity={0.75} />
+      <ellipse cx={248} cy={160} rx={185} ry={150} fill={url('sky1')} opacity={0.75} />
+      <circle cx={180} cy={126} r={112} fill={url('halo')} />
       <g fill="#FFFFFF">
-        <path d="M22 58 q2 -15 18 -13 q6 -13 22 -8 q12 3 12 15 q12 1 11 10 H20 z" opacity={0.75} />
-        <path d="M262 30 q2 -11 13 -10 q5 -10 16 -6 q9 2 9 11 q9 1 8 8 H261 z" opacity={0.6} />
-        {[[128, 22, 7], [336, 96, 6], [24, 128, 5], [236, 214, 5]].map(([x, y, r], i) => (
+        {[[34, 40, 5], [322, 30, 6], [340, 232, 3.5], [30, 220, 3.5]].map(([x, y, r], i) => (
           <g key={i} transform={`translate(${x} ${y})`}>
             <path className="bk-twinkle" d={star(r)} style={{animationDelay: `${-i * 0.6}s`, transformBox: 'fill-box', transformOrigin: 'center'}} />
           </g>
         ))}
       </g>
-      <path d="M-120 212 Q40 166 170 204 T480 184 V340 H-120 Z" fill={tint} opacity={0.2} />
-      <path d="M-120 232 Q70 192 210 228 T480 212 V340 H-120 Z" fill={tint} opacity={0.34} />
 
       {slide === 0 && (
         <g>
-          {/* Cincin siklus 28 hari */}
-          <circle cx={180} cy={120} r={88} fill="none" stroke="#FFFFFF" strokeWidth={15} opacity={0.85} />
-          {Array.from({length: 28}, (_, i) => {
-            const a = (i / 28) * Math.PI * 2 - Math.PI / 2;
-            const color = i < 5 ? '#FF6B7A' : i < 12 ? '#32C48F' : i < 17 ? '#FFAE1F' : '#6674D6';
-            return <circle key={i} cx={180 + 88 * Math.cos(a)} cy={120 + 88 * Math.sin(a)} r={i === 11 ? 7 : 4} fill={color} stroke={i === 11 ? '#FFFFFF' : 'none'} strokeWidth={3} />;
-          })}
-          <ellipse cx={180} cy={174} rx={36} ry={6} fill="#3B2A7A" opacity={0.1} />
-          <Float x={180} y={118} delay={0.05}>
-            <Buddy phase="folikular" size={116} />
+          {/* Cincin 28 hari: tiap maskot duduk tepat di busur fasenya */}
+          <circle cx={180} cy={128} r={92} fill="none" stroke="#FFFFFF" strokeWidth={16} opacity={0.65} />
+          <g fill="none" strokeWidth={5} strokeLinecap="round">
+            <path d={arc(0, 4.5)} stroke="#FF8995" />
+            <path d={arc(5.5, 11.5)} stroke="#6FD3AD" />
+            <path d={arc(12.5, 16.5)} stroke="#FFC457" />
+            <path d={arc(17.5, 27)} stroke="#959FE6" />
+          </g>
+          {/* Penanda hari ini */}
+          <circle className="bk-twinkle" cx={onRing(11)[0]} cy={onRing(11)[1]} r={12} fill="#FFFFFF" opacity={0.8} style={{transformBox: 'fill-box', transformOrigin: 'center'}} />
+          <circle cx={onRing(11)[0]} cy={onRing(11)[1]} r={6.5} fill="#32C48F" stroke="#FFFFFF" strokeWidth={3} />
+
+          <Float x={180} y={126} delay={0.05}>
+            <g filter={lift}><Buddy phase="folikular" size={104} /></g>
+          </Float>
+          <Float x={onRing(2)[0]} y={onRing(2)[1]} delay={0.15} r={8}>
+            <g filter={lift}><Buddy phase="haid" size={48} /></g>
+          </Float>
+          <Float x={onRing(14.5)[0]} y={onRing(14.5)[1]} delay={0.25}>
+            <g filter={lift}><Buddy phase="subur" size={50} /></g>
+          </Float>
+          <Float x={onRing(22)[0]} y={onRing(22)[1]} delay={0.35} r={-8}>
+            <g filter={lift}><Buddy phase="luteal" size={48} /></g>
           </Float>
 
-          {/* Tiga maskot fase lain menempel di cincin */}
-          <Float x={92} y={66} delay={0.15} r={-8}>
-            <g filter={lift}><Buddy phase="haid" size={54} /></g>
-          </Float>
-          <Float x={272} y={84} delay={0.25} r={8}>
-            <g filter={lift}><Buddy phase="subur" size={56} /></g>
-          </Float>
-          <Float x={112} y={190} delay={0.35} r={6}>
-            <g filter={lift}><Buddy phase="luteal" size={52} /></g>
-          </Float>
-
-          <Float x={56} y={106} delay={0.45}><Chip w={54} text="Haid" dot="#FF6B7A" shadow={lift} /></Float>
-          <Float x={310} y={126} delay={0.55}><Chip w={58} text="Subur" dot="#FFAE1F" shadow={lift} /></Float>
-          <Float x={58} y={206} delay={0.65}><Chip w={62} text="Luteal" dot="#6674D6" shadow={lift} /></Float>
-          <Float x={270} y={200} delay={0.75}><Chip w={72} text="Hari ke-12" dot="#32C48F" shadow={lift} /></Float>
+          <Float x={277} y={50} delay={0.45}><Chip w={50} text="Haid" dot="#FF6B7A" shadow={lift} /></Float>
+          <Float x={114} y={232} delay={0.55}><Chip w={56} text="Subur" dot="#FFAE1F" shadow={lift} /></Float>
+          <Float x={44} y={136} delay={0.65}><Chip w={60} text="Luteal" dot="#6674D6" shadow={lift} /></Float>
+          <Float x={292} y={204} delay={0.75}><Chip w={74} text="Hari ke-12" dot="#32C48F" shadow={lift} /></Float>
         </g>
       )}
 
       {slide === 1 && (
         <g>
-          <ellipse cx={180} cy={194} rx={42} ry={7} fill="#3B2A7A" opacity={0.1} />
+          {/* Riak lembut di sekitar Binar: ia sedang mendengarkan */}
+          <g fill="none" stroke="#FFFFFF">
+            <circle cx={180} cy={136} r={76} strokeWidth={1.6} opacity={0.9} />
+            <circle cx={180} cy={136} r={96} strokeWidth={1} opacity={0.6} />
+          </g>
+          <ellipse cx={180} cy={204} rx={42} ry={6} fill="#6A4FA8" opacity={0.1} />
           <Float x={180} y={136} delay={0.05}>
-            <Buddy phase="empty" size={132} />
+            <g filter={lift}><Buddy phase="empty" size={124} /></g>
           </Float>
 
           {/* Pertanyaan pengguna */}
@@ -160,15 +189,17 @@ export function OnboardingIllustration({step}: {step: number}) {
               ))}
             </g>
           </Float>
-          <Float x={248} y={36} delay={0.65}><path d={star(13)} fill={url('amber')} /></Float>
+          <Float x={248} y={36} delay={0.65}><path d={star(10)} fill="#FFFFFF" /></Float>
         </g>
       )}
 
       {/* Slide privasi sengaja tanpa maskot */}
       {slide === 2 && (
         <g>
-          <circle cx={180} cy={122} r={98} fill="none" stroke={url('indigo')} strokeWidth={3} strokeDasharray="2 13" strokeLinecap="round" opacity={0.7} />
-          <circle cx={180} cy={122} r={76} fill="#FFFFFF" opacity={0.45} />
+          <circle cx={180} cy={122} r={98} fill="none" stroke="#FFFFFF" strokeWidth={2.5} strokeDasharray="1 11" strokeLinecap="round" />
+          {/* Kubah pelindung */}
+          <circle cx={180} cy={122} r={80} fill="#FFFFFF" fillOpacity={0.35} stroke="#FFFFFF" strokeWidth={1.4} />
+          <path d="M122 96 Q136 62 170 52" fill="none" stroke="#FFFFFF" strokeWidth={4} strokeLinecap="round" />
           <ellipse cx={180} cy={212} rx={54} ry={8} fill="#3B2A7A" opacity={0.14} />
 
           {/* Ponsel sebagai brankas catatan */}
@@ -202,10 +233,10 @@ export function OnboardingIllustration({step}: {step: number}) {
               <path d="M-4 -5 H30 Q35 -5 35 0 V13 H25 V5 H19 V11 H10 V5 H-4 Z" />
             </g>
           </Float>
-          <Float x={82} y={178} delay={0.55}><Chip w={104} text="Hanya di HP-mu" dot="#32C48F" shadow={lift} /></Float>
+          <Float x={70} y={178} delay={0.55}><Chip w={118} text="Hanya di HP-mu" dot="#32C48F" shadow={lift} /></Float>
           <Float x={284} y={160} delay={0.65}><Chip w={80} text="Kunci PIN" dot="#6674D6" shadow={lift} /></Float>
-          <Float x={300} y={214} delay={0.75}><path d={star(12)} fill={url('amber')} /></Float>
-          <Float x={58} y={36} delay={0.65}><path d={star(9)} fill={url('rose')} /></Float>
+          <Float x={300} y={214} delay={0.75}><path d={star(10)} fill="#FFFFFF" /></Float>
+          <Float x={58} y={36} delay={0.65}><path d={star(8)} fill="#FFFFFF" /></Float>
         </g>
       )}
     </svg>

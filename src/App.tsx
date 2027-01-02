@@ -1385,7 +1385,6 @@ function TideApp() {
     return (
       <PageLoaderOverlay
         loading
-        tone={explicitView === 'landing' ? 'landing' : 'app'}
       />
     );
   }
@@ -1410,7 +1409,7 @@ function TideApp() {
             }}
           />
         </SuspenseReadyGate>
-        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+        <PageLoaderOverlay loading={isPageLoading} />
       </>
     );
   }
@@ -1438,7 +1437,7 @@ function TideApp() {
             }}
           />
         </SuspenseReadyGate>
-        <PageLoaderOverlay loading={isPageLoading} tone="landing" />
+        <PageLoaderOverlay loading={isPageLoading} />
       </>
     );
   }
@@ -1480,7 +1479,7 @@ function TideApp() {
             }}
           />
         </SuspenseReadyGate>
-        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+        <PageLoaderOverlay loading={isPageLoading} />
       </>
     );
   }
@@ -1511,7 +1510,7 @@ function TideApp() {
             }}
           />
         </SuspenseReadyGate>
-        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+        <PageLoaderOverlay loading={isPageLoading} />
       </>
     );
   }
@@ -1556,7 +1555,7 @@ function TideApp() {
             />
           )}
         </Suspense>
-        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+        <PageLoaderOverlay loading={isPageLoading} />
       </>
     );
   }
@@ -1580,7 +1579,7 @@ function TideApp() {
             onSkip={() => handleSettings({setupDone: true})}
           />
         </SuspenseReadyGate>
-        <PageLoaderOverlay loading={isPageLoading} tone="app" />
+        <PageLoaderOverlay loading={isPageLoading} />
       </>
     );
   }
@@ -1759,8 +1758,8 @@ function TideApp() {
                 onClick={() => setChatSidebarOpen((v) => !v)}
                 className="bk-press flex shrink-0 items-center justify-center rounded-xl border"
                 style={{
-                  width: 38,
-                  height: 38,
+                  width: 34,
+                  height: 34,
                   backgroundColor: chatSidebarOpen ? C.muted : C.card,
                   borderColor: C.line,
                   color: C.ink,
@@ -1778,8 +1777,8 @@ function TideApp() {
                   onClick={handleResetChat}
                   className="bk-press flex shrink-0 items-center justify-center rounded-xl border md:hidden"
                   style={{
-                    width: 38,
-                    height: 38,
+                    width: 34,
+                    height: 34,
                     backgroundColor: C.card,
                     borderColor: C.line,
                     color: C.ink,
@@ -2234,7 +2233,7 @@ function TideApp() {
         )}
       </Suspense>
 
-      <PageLoaderOverlay loading={isPageLoading} tone="app" />
+      <PageLoaderOverlay loading={isPageLoading} />
     </div>
   );
 }

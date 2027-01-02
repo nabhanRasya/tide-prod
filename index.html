@@ -56,7 +56,6 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="preload" as="image" href="/tide-mark.webp" fetchpriority="high" />
 
     <!-- Schema.org Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -170,16 +169,10 @@
         position: fixed;
         inset: 0;
         z-index: 9998;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 14px;
-        padding: 24px;
-        background: var(--c-paper, #ffffff);
-        color: var(--c-ink, #1c182b);
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif;
-        text-align: center;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        background: var(--c-paper, #FAF9FE);
         transition: opacity .32s cubic-bezier(.16, 1, .3, 1), visibility .32s;
       }
       #page-loader.is-done {
@@ -187,42 +180,49 @@
         visibility: hidden;
         pointer-events: none;
       }
-      .loader-mark {
-        display: flex;
-        align-items: center;
-        gap: 10px;
+      .tide-loading-mascot {
+        width: min(64px, 60vw, 32vh);
+        height: auto;
+        aspect-ratio: 1;
+        overflow: visible;
       }
-      .loader-mark img {
-        width: 52px;
-        height: 45px;
-        object-fit: contain;
-        filter: drop-shadow(0 6px 14px rgba(40, 20, 80, .14));
-        animation: loader-float 2.4s ease-in-out infinite;
+      .tide-loading-body {
+        transform-origin: 120px 200px;
+        animation: tide-mascot-jump 1.6s infinite;
       }
-      .loader-word {
-        font-family: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
-        font-size: 2.25rem;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.025em;
+      @keyframes tide-mascot-jump {
+        0% { transform: translateY(0) rotate(0) scale(1, 1); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+        14% { transform: translateY(0) rotate(0) scale(1.10, .72); animation-timing-function: cubic-bezier(.6, 0, .9, .6); }
+        24% { transform: translateY(-22px) rotate(0) scale(.82, 1.05); animation-timing-function: cubic-bezier(.15, .5, .4, 1); }
+        38% { transform: translateY(-60px) rotate(3deg) scale(.90, .98); animation-timing-function: cubic-bezier(.3, .6, .6, 1); }
+        49% { transform: translateY(-70px) rotate(7deg) scale(.96, .93); animation-timing-function: cubic-bezier(.45, 0, .9, .5); }
+        64% { transform: translateY(-36px) rotate(0) scale(.86, 1.03); animation-timing-function: cubic-bezier(.5, .2, .9, .7); }
+        74% { transform: translateY(0) rotate(0) scale(1.14, .70); animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+        86% { transform: translateY(0) rotate(0) scale(.95, 1.06); animation-timing-function: ease-in-out; }
+        94% { transform: translateY(0) rotate(0) scale(1.02, .98); animation-timing-function: ease-in-out; }
+        100% { transform: translateY(0) rotate(0) scale(1, 1); }
       }
-      .loader-retry {
-        display: none;
-        padding: 10px 20px;
-        border: 0;
-        border-radius: 999px;
-        background: #5B3FC4;
-        color: #ffffff;
-        font-family: inherit;
-        font-size: 0.875rem;
-        font-weight: 600;
-        cursor: pointer;
+      .tide-loading-face {
+        animation: tide-mascot-face 1.6s infinite ease-in-out;
       }
-      @keyframes loader-float {
-        50% { transform: translateY(-4px); }
+      @keyframes tide-mascot-face {
+        0%, 100% { transform: translateY(0); }
+        14% { transform: translateY(3px); }
+        28% { transform: translateY(6px); }
+        49% { transform: translateY(-2px); }
+        66% { transform: translateY(-6px); }
+        80% { transform: translateY(4px); }
+      }
+      .tide-loading-eyes {
+        transform-origin: 120px 124px;
+        animation: tide-mascot-blink 3.2s infinite;
+      }
+      @keyframes tide-mascot-blink {
+        0%, 91%, 97%, 100% { transform: scaleY(1); }
+        94% { transform: scaleY(.12); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .loader-mark img { animation: none; }
+        .tide-loading-body, .tide-loading-face, .tide-loading-eyes { animation: none; }
         #page-loader { transition: none; }
       }
     </style>
@@ -236,11 +236,31 @@
       </main>
     </noscript>
     <div id="page-loader" role="status" aria-live="polite" aria-label="Memuat halaman Tide">
-      <div class="loader-mark">
-        <img src="/tide-mark.webp" alt="" width="52" height="45" decoding="async" fetchpriority="high" />
-        <span class="loader-word">tide</span>
-      </div>
-      <button type="button" id="loader-retry" class="loader-retry" onclick="location.reload()">Muat ulang</button>
+      <svg class="tide-loading-mascot" viewBox="0 0 240 240" aria-hidden="true">
+        <g class="tide-loading-body">
+          <defs>
+            <path id="static-loading-shape" d="M120 57C166 57 198 100 198 143C198 184 170 200 120 200C70 200 42 184 42 143C42 100 74 57 120 57Z" />
+            <clipPath id="static-loading-clip"><use href="#static-loading-shape" /></clipPath>
+            <radialGradient id="static-loading-color" cx=".35" cy=".28" r=".8">
+              <stop offset="0" stop-color="#ff85c0" />
+              <stop offset=".55" stop-color="#ff66ae" />
+              <stop offset="1" stop-color="#fb5ca6" />
+            </radialGradient>
+          </defs>
+          <use href="#static-loading-shape" fill="#ee529a" />
+          <g clip-path="url(#static-loading-clip)">
+            <use href="#static-loading-shape" fill="url(#static-loading-color)" transform="translate(-12 -11)" />
+          </g>
+          <path d="M68 103Q76 83 95 74" fill="none" stroke="#ffc2df" stroke-width="10" stroke-linecap="round" />
+          <circle cx="62" cy="121" r="4.5" fill="#ffc2df" />
+          <g class="tide-loading-face">
+            <g class="tide-loading-eyes" fill="#fff">
+              <rect x="95" y="108" width="13" height="32" rx="6.5" transform="rotate(-12 101.5 124)" />
+              <rect x="129" y="108" width="13" height="32" rx="6.5" transform="rotate(-12 135.5 124)" />
+            </g>
+          </g>
+        </g>
+      </svg>
     </div>
     <script>
       window.__hideTideLoader = function (immediate) {
@@ -257,13 +277,6 @@
           if (el.parentNode) el.parentNode.removeChild(el);
         }, 360);
       };
-      setTimeout(function () {
-        var root = document.getElementById('root');
-        var btn = document.getElementById('loader-retry');
-        if ((!root || !root.childElementCount) && btn) {
-          btn.style.display = 'inline-flex';
-        }
-      }, 5500);
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

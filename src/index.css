@@ -35,6 +35,12 @@
   }
 }
 
+@layer utilities {
+  .font-logo {
+    font-family: "Urbanist Variable";
+  }
+}
+
 :root,
 :root[data-theme="light"] {
   /* Core surfaces */
@@ -1103,11 +1109,5 @@ body.bk-paused .mu-liquid-sheen::after {
 }
 .bk-btn-danger:hover:not(:disabled) {
   background-color: var(--c-btn-danger-hover);
-}
-
-@keyframes tide-loader-slide {
-  0% { transform: translateX(-110%); }
-  50% { transform: translateX(65%); }
-  100% { transform: translateX(220%); }
 }
 

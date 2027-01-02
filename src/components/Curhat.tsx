@@ -673,7 +673,7 @@ export function Curhat({
           type="button"
           aria-label="Tutup sidebar"
           onClick={() => onSetSidebarOpen?.(false)}
-          className="bk-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-none bg-transparent md:hidden"
+          className="bk-press flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border-none bg-transparent md:hidden"
           style={{color: C.soft}}
         >
           <X size={16} />
@@ -1071,7 +1071,7 @@ export function Curhat({
                 aria-label={sidebarOpen ? 'Tutup sidebar riwayat & pengaturan' : 'Buka sidebar riwayat & pengaturan'}
                 aria-expanded={sidebarOpen}
                 title="Riwayat & Pengaturan"
-                className="bk-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-none"
+                className="bk-press flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg border-none"
                 style={{
                   backgroundColor: sidebarOpen ? C.muted : 'transparent',
                   color: C.ink,
@@ -1102,7 +1102,7 @@ export function Curhat({
                 onClick={handleNewChat}
                 aria-label="Obrolan baru"
                 title="Obrolan baru"
-                className="bk-press flex h-8 w-8 items-center justify-center rounded-lg border"
+                className="bk-press flex h-[34px] w-[34px] items-center justify-center rounded-lg border"
                 style={{
                   borderColor: C.line,
                   backgroundColor: C.paper,
