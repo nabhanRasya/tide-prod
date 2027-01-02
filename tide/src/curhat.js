@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { font } from './font';
 import { Linking, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { Mascot } from './doodles';
 import { AppIcon } from './icons';
@@ -85,9 +86,9 @@ function Bubble({ mine, children }) {
   return (
     <View
       style={{
-        paddingVertical: 9,
-        paddingHorizontal: 14,
-        borderRadius: 18,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        borderRadius: 20,
         backgroundColor: mine ? C.berry : C.card,
         borderWidth: 1.5,
         borderColor: mine ? C.berry : C.line,
@@ -285,7 +286,7 @@ export function Curhat({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             flexGrow: 1,
-            paddingHorizontal: 14,
+            paddingHorizontal: 12,
             paddingTop: 48,
             paddingBottom: 12,
             gap: 8,
@@ -296,7 +297,7 @@ export function Curhat({
           <FadeIn style={{ alignItems: 'center', gap: 8, paddingVertical: 6 }}>
             <Mascot phase="empty" size={106} />
             <View style={{ alignItems: 'center', maxWidth: 320 }}>
-              <BText title size={24} style={{ textAlign: 'center', letterSpacing: -0.4 }}>
+              <BText title variant="title3" style={{ textAlign: 'center', letterSpacing: -0.4 }}>
                 {name ? `Hai ${name}, aku ${assistantName}` : `Hai, aku ${assistantName}`}
               </BText>
             </View>
@@ -309,20 +310,20 @@ export function Curhat({
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 12,
                     backgroundColor: C.card,
                     borderWidth: 1,
                     borderColor: C.line,
                     borderRadius: 16,
                     paddingHorizontal: 12,
-                    paddingVertical: 11,
+                    paddingVertical: 12,
                   }}
                 >
                   <View
                     style={{
                       width: 32,
                       height: 32,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       backgroundColor: item.tint,
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -331,7 +332,7 @@ export function Curhat({
                     <Glyph name={item.icon} size={15} color={item.ink} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <BText size={14} weight={600} color={C.ink}>{item.say}</BText>
+                    <BText variant="footnote" weight={600} color={C.ink}>{item.say}</BText>
                   </View>
                   <Glyph name="next" size={14} color={C.soft} />
                 </Pressable>
@@ -340,9 +341,9 @@ export function Curhat({
           </FadeIn>
         ) : (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 4 }}>
               <RoughLine style={{ flex: 1 }} />
-              <BText size={12} color={C.soft}>Obrolan hari ini · Tersimpan otomatis</BText>
+              <BText variant="caption1" color={C.soft}>Obrolan hari ini · Tersimpan otomatis</BText>
               <RoughLine style={{ flex: 1 }} />
             </View>
 
@@ -356,16 +357,16 @@ export function Curhat({
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: 8,
-                        paddingVertical: 7,
+                        paddingVertical: 8,
                         paddingHorizontal: 12,
-                        borderRadius: 13,
+                        borderRadius: 12,
                         backgroundColor: ok ? C.mint : C.blush,
                         borderWidth: 1,
                         borderColor: ok ? `${C.leaf}44` : `${C.berry}44`,
                       }}
                     >
                       <Glyph name={ok ? 'check' : 'alert'} size={15} color={ok ? C.leaf : C.berry} />
-                      <BText size={13.5} weight={700} color={ok ? C.leaf : C.berry} style={{ flexShrink: 1 }}>
+                      <BText variant="footnote" weight={700} color={ok ? C.leaf : C.berry} style={{ flexShrink: 1 }}>
                         {ok ? `Tersimpan: ${m.content}` : m.content}
                       </BText>
                     </View>
@@ -401,7 +402,7 @@ export function Curhat({
                 >
                   {!!m.content && (
                     <Bubble mine={mine}>
-                      <BText size={14.5} weight={600} color={mine ? '#FFFFFF' : C.ink}>
+                      <BText variant="footnote" weight={600} color={mine ? '#FFFFFF' : C.ink}>
                         {mine ? m.content : cleanAiBubble(m.content) || m.content}
                       </BText>
                     </Bubble>
@@ -416,21 +417,21 @@ export function Curhat({
                           style={{
                             flexDirection: 'row',
                             alignItems: 'center',
-                            gap: 5,
+                            gap: 6,
                             backgroundColor: C.card,
                             borderWidth: 1,
                             borderColor: C.line,
                             borderRadius: 999,
-                            paddingHorizontal: 9,
+                            paddingHorizontal: 8,
                             paddingVertical: 4,
                             maxWidth: 220,
                           }}
                         >
                           <AppIcon name="globe" size={12} color={C.violet} />
-                          <BText size={11.5} weight={600} color={C.ink} numberOfLines={1} style={{ flexShrink: 1 }}>
+                          <BText variant="caption2" weight={600} color={C.ink} numberOfLines={1} style={{ flexShrink: 1 }}>
                             {src.title}
                           </BText>
-                          <BText size={11} color={C.soft}>· {src.domain}</BText>
+                          <BText variant="caption2" color={C.soft}>· {src.domain}</BText>
                         </Pressable>
                       ))}
                     </View>
@@ -440,7 +441,7 @@ export function Curhat({
                     <View
                       style={{
                         paddingHorizontal: 12,
-                        paddingVertical: 10,
+                        paddingVertical: 12,
                         borderRadius: 16,
                         backgroundColor: C.card,
                         borderWidth: 1,
@@ -449,13 +450,13 @@ export function Curhat({
                         maxWidth: 300,
                       }}
                     >
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <AppIcon
                           name="shield-alert"
                           size={15}
                           color={m.pendingAction.status === 'confirmed' ? C.leaf : C.berry}
                         />
-                        <BText size={13.5} weight={700} color={C.ink} style={{ flex: 1 }}>
+                        <BText variant="footnote" weight={700} color={C.ink} style={{ flex: 1 }}>
                           {m.pendingAction.label}
                         </BText>
                       </View>
@@ -466,20 +467,20 @@ export function Curhat({
                             style={{
                               flex: 1,
                               minHeight: 34,
-                              borderRadius: 10,
+                              borderRadius: 12,
                               backgroundColor: C.berry,
                               alignItems: 'center',
                               justifyContent: 'center',
                             }}
                           >
-                            <BText size={13} weight={700} color="#FFFFFF">Konfirmasi</BText>
+                            <BText variant="caption1" weight={700} color="#FFFFFF">Konfirmasi</BText>
                           </Pressable>
                           <Pressable
                             onPress={() => onCancelAction?.(m.pendingAction.id)}
                             style={{
                               flex: 1,
                               minHeight: 34,
-                              borderRadius: 10,
+                              borderRadius: 12,
                               backgroundColor: C.paper,
                               borderWidth: 1,
                               borderColor: C.line,
@@ -487,12 +488,12 @@ export function Curhat({
                               justifyContent: 'center',
                             }}
                           >
-                            <BText size={13} weight={600} color={C.ink}>Batal</BText>
+                            <BText variant="caption1" weight={600} color={C.ink}>Batal</BText>
                           </Pressable>
                         </View>
                       ) : (
                         <BText
-                          size={12.5}
+                          variant="caption1"
                           weight={700}
                           color={m.pendingAction.status === 'confirmed' ? C.leaf : C.soft}
                         >
@@ -510,7 +511,7 @@ export function Curhat({
                       style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4, paddingVertical: 2 }}
                     >
                       <Glyph name={copied ? 'check' : 'copy'} size={12} color={copied ? C.leaf : C.soft} />
-                      <BText size={11.5} color={copied ? C.leaf : C.soft}>
+                      <BText variant="caption2" color={copied ? C.leaf : C.soft}>
                         {copied ? 'Dibagikan' : 'Bagikan'}
                       </BText>
                     </Pressable>
@@ -531,12 +532,12 @@ export function Curhat({
               borderWidth: 1,
               borderColor: `${C.amberInk}33`,
               flexDirection: 'row',
-              gap: 10,
+              gap: 12,
               alignItems: 'flex-start',
             }}
           >
             <Glyph name="alert" size={18} color={C.amberInk} />
-            <BText size={14} color={C.amberInk} style={{ flex: 1 }}>
+            <BText variant="footnote" color={C.amberInk} style={{ flex: 1 }}>
               Kamu tidak harus menanggung ini sendirian. Telepon 119 lalu tekan 8 (konseling), atau 112 kalau sedang dalam bahaya.
             </BText>
           </View>
@@ -547,7 +548,7 @@ export function Curhat({
             <Bubble>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <TypingDots color={C.berry} />
-                <BText size={13} color={C.soft}>{assistantName} menyiapkan jawaban…</BText>
+                <BText variant="caption1" color={C.soft}>{assistantName} menyiapkan jawaban…</BText>
               </View>
             </Bubble>
           </FadeIn>
@@ -555,7 +556,7 @@ export function Curhat({
 
         {!!error && (
           <View style={{ backgroundColor: C.blush, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginTop: 4 }}>
-            <BText size={13.5} color={C.berry} style={{ textAlign: 'center' }}>{error}</BText>
+            <BText variant="footnote" color={C.berry} style={{ textAlign: 'center' }}>{error}</BText>
           </View>
         )}
       </ScrollView>
@@ -581,7 +582,7 @@ export function Curhat({
                 quickMetricsRef.current.x = e.nativeEvent.contentOffset.x;
                 updateQuickEdges();
               }}
-              contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 7, paddingBottom: 2, gap: 6, alignItems: 'center' }}
+              contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 8, paddingBottom: 2, gap: 6, alignItems: 'center' }}
             >
               {QUICK.map((q) => (
                 <Pressable
@@ -593,11 +594,11 @@ export function Curhat({
                     borderWidth: 1,
                     borderColor: C.line,
                     borderRadius: 999,
-                    paddingHorizontal: 10,
+                    paddingHorizontal: 12,
                     paddingVertical: 4,
                   }}
                 >
-                  <BText size={12.5} weight={600} color={C.ink}>{q}</BText>
+                  <BText variant="caption1" weight={600} color={C.ink}>{q}</BText>
                 </Pressable>
               ))}
               {onResetChat && !busy && (
@@ -606,7 +607,7 @@ export function Curhat({
                   style={{
                     backgroundColor: C.lilac,
                     borderRadius: 999,
-                    paddingHorizontal: 10,
+                    paddingHorizontal: 12,
                     paddingVertical: 4,
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -614,7 +615,7 @@ export function Curhat({
                   }}
                 >
                   <Glyph name="renew" size={12} color={C.violet} />
-                  <BText size={12.5} weight={700} color={C.violet}>Baru</BText>
+                  <BText variant="caption1" weight={700} color={C.violet}>Baru</BText>
                 </Pressable>
               )}
             </ScrollView>
@@ -644,11 +645,11 @@ export function Curhat({
         {!!voiceHint && (
           <View
             style={{
-              marginHorizontal: 14,
+              marginHorizontal: 12,
               marginTop: 6,
               paddingHorizontal: 12,
               paddingVertical: 6,
-              borderRadius: 10,
+              borderRadius: 12,
               backgroundColor: C.lilac,
               flexDirection: 'row',
               alignItems: 'center',
@@ -656,25 +657,25 @@ export function Curhat({
               gap: 8,
             }}
           >
-            <BText size={12} weight={600} color={C.violet} style={{ flex: 1 }}>{voiceHint}</BText>
+            <BText variant="caption1" weight={600} color={C.violet} style={{ flex: 1 }}>{voiceHint}</BText>
             <Pressable onPress={() => setVoiceHint('')} hitSlop={8}>
               <AppIcon name="x" size={13} color={C.violet} />
             </Pressable>
           </View>
         )}
 
-        <View style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
+        <View style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'flex-end',
               gap: 6,
-              borderRadius: 22,
+              borderRadius: 24,
               backgroundColor: C.paper,
               borderWidth: 1,
               borderColor: listening ? C.berry : focused ? C.violet : C.line,
               paddingHorizontal: 6,
-              paddingVertical: 5,
+              paddingVertical: 6,
             }}
           >
             <Pressable
@@ -684,7 +685,7 @@ export function Curhat({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: 17,
+                borderRadius: 16,
                 backgroundColor: listening ? C.berry : C.muted,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -705,11 +706,11 @@ export function Curhat({
               style={{
                 flex: 1,
                 fontSize: 14.5,
-                fontFamily: 'Manrope_600SemiBold',
+                ...font(600),
                 color: C.ink,
                 minHeight: 22,
                 maxHeight: 96,
-                paddingVertical: 5,
+                paddingVertical: 6,
                 paddingHorizontal: 4,
               }}
             />
@@ -722,7 +723,7 @@ export function Curhat({
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: 17,
+                borderRadius: 16,
                 backgroundColor: ready ? C.berry : C.line,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -734,9 +735,9 @@ export function Curhat({
         </View>
 
         <View style={{ flexDirection: 'row', justifyContent: 'center', paddingBottom: 8, gap: 6 }}>
-          <BText size={9.5} color={C.soft} style={{ opacity: 0.68 }}>Bukan pengganti diagnosis medis</BText>
+          <BText variant="caption2" color={C.soft} style={{ opacity: 0.68 }}>Bukan pengganti diagnosis medis</BText>
           {text.length > 1400 && (
-            <BText size={11.5} tabular color={C.berry}>{text.length}/2000</BText>
+            <BText variant="caption2" tabular color={C.berry}>{text.length}/2000</BText>
           )}
         </View>
       </View>
@@ -749,24 +750,24 @@ export function Curhat({
             flex: 1,
             backgroundColor: 'rgba(30, 18, 48, 0.36)',
             justifyContent: 'center',
-            padding: 18,
+            padding: 16,
           }}
         >
           <Pressable
             onPress={(e) => e.stopPropagation()}
             style={{
               backgroundColor: C.card,
-              borderRadius: 26,
+              borderRadius: 24,
               borderWidth: 1,
               borderColor: C.line,
-              padding: 18,
+              padding: 16,
               maxHeight: '84%',
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
               <View>
-                <BText title size={20} weight={800}>Kemampuan {assistantName}</BText>
-                <BText size={12.5} color={C.soft}>Ketuk contoh untuk langsung mencoba</BText>
+                <BText title variant="body" weight={800}>Kemampuan {assistantName}</BText>
+                <BText variant="caption1" color={C.soft}>Ketuk contoh untuk langsung mencoba</BText>
               </View>
               <Pressable
                 onPress={() => setCapsOpen(false)}
@@ -774,7 +775,7 @@ export function Curhat({
                 style={{
                   width: 34,
                   height: 34,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   backgroundColor: C.paper,
                   borderWidth: 1,
                   borderColor: C.line,
@@ -786,7 +787,7 @@ export function Curhat({
               </Pressable>
             </View>
 
-            <ScrollView contentContainerStyle={{ gap: 10 }}>
+            <ScrollView contentContainerStyle={{ gap: 12 }}>
               {CAPABILITIES.map((cap) => (
                 <Pressable
                   key={cap.title}
@@ -797,7 +798,7 @@ export function Curhat({
                   style={{
                     flexDirection: 'row',
                     alignItems: 'flex-start',
-                    gap: 10,
+                    gap: 12,
                     padding: 12,
                     borderRadius: 16,
                     backgroundColor: C.paper,
@@ -809,7 +810,7 @@ export function Curhat({
                     style={{
                       width: 34,
                       height: 34,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       backgroundColor: C.muted,
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -818,9 +819,9 @@ export function Curhat({
                     <AppIcon name={cap.icon} size={16} color={C.ink} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <BText size={14} weight={700} color={C.ink}>{cap.title}</BText>
-                    <BText size={12.5} color={C.soft} style={{ marginTop: 2 }}>{cap.desc}</BText>
-                    <BText size={12} weight={700} color={C.berry} style={{ marginTop: 4 }}>
+                    <BText variant="footnote" weight={700} color={C.ink}>{cap.title}</BText>
+                    <BText variant="caption1" color={C.soft} style={{ marginTop: 2 }}>{cap.desc}</BText>
+                    <BText variant="caption1" weight={700} color={C.berry} style={{ marginTop: 4 }}>
                       Coba: “{cap.prompt}”
                     </BText>
                   </View>

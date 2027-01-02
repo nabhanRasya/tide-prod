@@ -191,15 +191,15 @@ class AppErrorBoundary extends React.Component<
       const chunkErr = isChunkLoadError(this.state.error);
       const card = (
         <Sketch pad={24} style={{maxWidth: 420, width: '100%', textAlign: 'center', margin: '0 auto'}}>
-          <BText title size={24} weight={700} style={{display: 'block'}}>
+          <BText title variant="title3" weight={700} style={{display: 'block'}}>
             {chunkErr ? 'Halaman gagal dimuat' : 'Ups, ada kendala kecil'}
           </BText>
-          <BText size={14.5} color={C.soft} style={{display: 'block', margin: '8px 0 18px'}}>
+          <BText variant="footnote" color={C.soft} style={{display: 'block', margin: '8px 0 16px'}}>
             {chunkErr
               ? 'Koneksi sempat terputus atau halaman baru saja diperbarui. Coba lagi atau muat ulang.'
               : 'Silakan coba lagi atau muat ulang halaman untuk melanjutkan catatanmu.'}
           </BText>
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <Button
               label="Coba lagi"
               fill={C.line}
@@ -1636,7 +1636,7 @@ function TideApp() {
           hint: 'Data diri dan akun',
           tint: C.muted,
           icon: (
-            <BText title size={20} color={C.ink}>
+            <BText title variant="body" color={C.ink}>
               {(activeName || profile.displayName || 'T').slice(0, 1).toUpperCase()}
             </BText>
           ),
@@ -1833,7 +1833,7 @@ function TideApp() {
             borderColor: 'color-mix(in srgb, var(--c-line) 80%, transparent)',
           }}
         >
-          <div className="mx-auto w-full max-w-[1040px] px-3.5 pt-1.5 pb-2 sm:px-4">
+          <div className="mx-auto w-full max-w-[1040px] px-3 pt-1.5 pb-2 sm:px-4">
             <WeekStrip compact data={data} today={today} onPress={handlePickDate} />
           </div>
         </div>
@@ -1885,14 +1885,14 @@ function TideApp() {
             </AppErrorBoundary>
           </div>
         ) : (
-          <div className="mx-auto w-full max-w-[1040px] flex-1 px-3.5 pt-3.5 pb-22 sm:px-4 md:px-5 md:pt-4 md:pb-8 lg:px-6 lg:pt-5 lg:pb-10">
+          <div className="mx-auto w-full max-w-[1040px] flex-1 px-3 pt-3 pb-22 sm:px-4 md:px-5 md:pt-4 md:pb-8 lg:px-6 lg:pt-5 lg:pb-10">
             {isOffline && (
               <div
                 className="mb-4 flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-center"
                 style={{backgroundColor: C.sun, borderColor: 'color-mix(in srgb, var(--c-amber-ink) 28%, transparent)'}}
               >
                 <WifiOff size={15} color={C.amberInk} className="shrink-0" />
-                <BText size={13.5} weight={600} color={C.amberInk}>
+                <BText variant="footnote" weight={600} color={C.amberInk}>
                   Kamu sedang offline. Catatan siklus tetap aman tersimpan di perangkat ini.
                 </BText>
               </div>
@@ -1906,7 +1906,7 @@ function TideApp() {
                   className="bk-press flex w-full items-center justify-center rounded-xl border px-4 py-2 text-center"
                   style={{backgroundColor: C.card, borderColor: C.line}}
                 >
-                  <BText size={13.5} weight={500} color={C.soft}>
+                  <BText variant="footnote" weight={500} color={C.soft}>
                     Ini data contoh.{' '}
                     <span className="font-semibold underline underline-offset-4" style={{color: C.berry}}>
                       Mulai dengan data kosong
@@ -2014,10 +2014,10 @@ function TideApp() {
                       <div className="space-y-4 lg:space-y-6">
                         <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-4">
                           <div className="hidden md:block">
-                            <BText title size={24} weight={700} className="lg:text-[28px]" style={{display: 'block'}}>
+                            <BText title variant="title3" weight={700} className="lg:text-title1" style={{display: 'block'}}>
                               Riwayat siklus
                             </BText>
-                            <BText size={13.5} color={C.soft} className="lg:text-[14.5px]" style={{display: 'block', marginTop: 2}}>
+                            <BText variant="footnote" color={C.soft} className="lg:text-subheadline" style={{display: 'block', marginTop: 2}}>
                               {data.periods.length
                                 ? `${data.periods.length} haid tercatat`
                                 : 'Belum ada catatan'}
@@ -2098,20 +2098,20 @@ function TideApp() {
                 }}
                 className="bk-press w-full text-left"
                 style={{
-                  borderRadius: 18,
-                  padding: '10px 14px',
+                  borderRadius: 20,
+                  padding: '12px 12px',
                   backgroundColor: C.card,
                   border: `1px solid ${C.line}`,
                   boxShadow: '0 10px 28px -12px var(--c-drop-shadow)',
                 }}
               >
-                <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
                   <LiveSticker id={reward[0]} size={36} speed={1.5} />
                   <div style={{flex: 1, minWidth: 0}}>
-                    <BText size={13.5} weight={700} color={C.leaf} style={{display: 'block'}}>
+                    <BText variant="footnote" weight={700} color={C.leaf} style={{display: 'block'}}>
                       Stiker baru terbuka
                     </BText>
-                    <BText size={12.5} color={C.soft} style={{display: 'block'}}>
+                    <BText variant="caption1" color={C.soft} style={{display: 'block'}}>
                       {reward.length > 1
                         ? `${reward.length} stiker ditambahkan`
                         : `${STICKERS[reward[0]]?.[0]} · ketuk untuk lihat`}
@@ -2134,8 +2134,8 @@ function TideApp() {
           {notice ? (
             <div
               style={{
-                borderRadius: 18,
-                padding: '9px 14px',
+                borderRadius: 20,
+                padding: '8px 12px',
                 backgroundColor: 'var(--c-card-glass)',
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
@@ -2144,12 +2144,12 @@ function TideApp() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: 10,
+                gap: 12,
               }}
             >
               <div style={{display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1}}>
                 <Glyph name="alert" size={16} color={C.amberInk} />
-                <BText size={13.5} weight={500} color={C.ink} style={{flex: 1}}>
+                <BText variant="footnote" weight={500} color={C.ink} style={{flex: 1}}>
                   {notice}
                 </BText>
               </div>
@@ -2166,8 +2166,8 @@ function TideApp() {
           ) : (
             <div
               style={{
-                borderRadius: 18,
-                padding: '9px 14px',
+                borderRadius: 20,
+                padding: '8px 12px',
                 backgroundColor: 'var(--c-card-glass)',
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
@@ -2199,7 +2199,7 @@ function TideApp() {
                 >
                   <RotateCcw size={13} color={C.ink} />
                 </span>
-                <BText size={13.5} color={C.ink}>
+                <BText variant="footnote" color={C.ink}>
                   Catatan diubah ·{' '}
                   <span style={{color: C.ink, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: 3}}>
                     Urungkan

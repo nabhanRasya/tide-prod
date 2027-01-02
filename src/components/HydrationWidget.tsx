@@ -119,7 +119,7 @@ const WaterRing = React.memo(function WaterRing({
             <Check size={22} color={C.leaf} strokeWidth={2.8} />
           </Pop>
         ) : (
-          <BText size={16.5} weight={700} color={C.ink} tabular style={{lineHeight: 1.05}}>
+          <BText variant="callout" weight={700} color={C.ink} tabular style={{lineHeight: 1.05}}>
             <NumberTicker value={pct} duration={320} />%
           </BText>
         )}
@@ -268,7 +268,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
         borderRadius: 24,
         backgroundColor: C.card,
         border: `1px solid ${C.line}`,
-        padding: 18,
+        padding: 16,
         boxShadow: '0 2px 10px -4px var(--c-drop-shadow)',
       }}
     >
@@ -278,17 +278,17 @@ export const HydrationWidget = React.memo(function HydrationWidget({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
-          marginBottom: 14,
+          gap: 12,
+          marginBottom: 12,
         }}
       >
-        <div style={{display: 'flex', alignItems: 'center', gap: 10, minWidth: 0}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 12, minWidth: 0}}>
           <div
             aria-hidden="true"
             style={{
               width: 34,
               height: 34,
-              borderRadius: 11,
+              borderRadius: 12,
               backgroundColor: progress.completed ? C.mint : accentSoftBg,
               display: 'flex',
               alignItems: 'center',
@@ -299,10 +299,10 @@ export const HydrationWidget = React.memo(function HydrationWidget({
             <Droplets size={18} color={activeAccent} strokeWidth={2.2} />
           </div>
           <div style={{minWidth: 0}}>
-            <BText title size={18} weight={700} style={{display: 'block', lineHeight: 1.15}}>
+            <BText title variant="callout" weight={700} style={{display: 'block', lineHeight: 1.15}}>
               Air minum
             </BText>
-            <BText size={12.5} weight={600} color={activeAccentText} tabular style={{display: 'block', marginTop: 1}}>
+            <BText variant="caption1" weight={600} color={activeAccentText} tabular style={{display: 'block', marginTop: 2}}>
               {goal.phase === 'empty'
                 ? `${goal.phaseLabel} · ${formatWaterMl(goal.targetMl)} ml`
                 : `${goal.phaseLabel} · ${formatWaterMl(goal.targetMl)} ml`}
@@ -321,8 +321,8 @@ export const HydrationWidget = React.memo(function HydrationWidget({
             display: 'inline-flex',
             alignItems: 'center',
             gap: 6,
-            padding: '5px 11px',
-            borderRadius: 11,
+            padding: '6px 12px',
+            borderRadius: 12,
             border: `1px solid ${waterSettings.waterRemind ? `${goal.accent}55` : C.line}`,
             backgroundColor: waterSettings.waterRemind ? accentSoftBg : C.paper,
             color: waterSettings.waterRemind ? goalAccentText : C.soft,
@@ -342,21 +342,21 @@ export const HydrationWidget = React.memo(function HydrationWidget({
           role="status"
           aria-live="polite"
           style={{
-            marginBottom: 14,
-            padding: '11px 13px',
-            borderRadius: 14,
+            marginBottom: 12,
+            padding: '12px 12px',
+            borderRadius: 16,
             backgroundColor: accentSurfaceBg,
             border: `1px solid ${goal.accent}33`,
             display: 'flex',
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: 12,
           }}
         >
           <div style={{display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 180px'}}>
             <Clock size={15} color={goal.accent} style={{flexShrink: 0}} />
-            <BText size={13} weight={600} color={C.ink}>
+            <BText variant="caption1" weight={600} color={C.ink}>
               Waktunya minum segelas air ({formatWaterMl(WATER_GLASS_ML)} ml)
             </BText>
           </div>
@@ -367,8 +367,8 @@ export const HydrationWidget = React.memo(function HydrationWidget({
               className="bk-press"
               style={{
                 minHeight: 32,
-                padding: '4px 10px',
-                borderRadius: 9,
+                padding: '4px 12px',
+                borderRadius: 8,
                 border: `1px solid ${C.line}`,
                 backgroundColor: C.card,
                 color: C.soft,
@@ -384,8 +384,8 @@ export const HydrationWidget = React.memo(function HydrationWidget({
               className="bk-press"
               style={{
                 minHeight: 32,
-                padding: '4px 11px',
-                borderRadius: 9,
+                padding: '4px 12px',
+                borderRadius: 8,
                 border: 'none',
                 backgroundColor: goal.accent,
                 color: C.onBerry,
@@ -411,20 +411,20 @@ export const HydrationWidget = React.memo(function HydrationWidget({
         />
 
         <div style={{flex: 1, minWidth: 0}}>
-          <div style={{display: 'flex', alignItems: 'baseline', gap: 5, flexWrap: 'wrap'}}>
-            <BText title size={26} weight={800} color={C.ink} tabular style={{lineHeight: 1.08}}>
+          <div style={{display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap'}}>
+            <BText title variant="title2" weight={800} color={C.ink} tabular style={{lineHeight: 1.08}}>
               <NumberTicker value={progress.currentMl} duration={360} formatter={formatWaterMl} />
             </BText>
-            <BText size={13.5} weight={600} color={C.soft} tabular>
+            <BText variant="footnote" weight={600} color={C.soft} tabular>
               / {formatWaterMl(progress.targetMl)} ml
             </BText>
           </div>
           <BText
-            size={13}
+            variant="caption1"
             weight={600}
             color={progress.completed ? C.leaf : C.soft}
             tabular
-            style={{display: 'block', marginTop: 2, marginBottom: 9}}
+            style={{display: 'block', marginTop: 2, marginBottom: 8}}
           >
             {progress.completed
               ? 'Target hari ini tercapai!'
@@ -440,7 +440,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
       </div>
 
       {/* Single calm action row */}
-      <div style={{display: 'flex', alignItems: 'center', gap: 8, marginTop: 14}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 8, marginTop: 12}}>
         <ShimmerButton
           fill={progress.completed ? C.mint : goal.accent}
           color={progress.completed ? C.leaf : C.onBerry}
@@ -480,7 +480,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: 5,
+            gap: 6,
             padding: '6px 12px',
             whiteSpace: 'nowrap',
           }}
@@ -541,14 +541,14 @@ export const HydrationWidget = React.memo(function HydrationWidget({
         <div
           style={{
             marginTop: 12,
-            padding: 13,
-            borderRadius: 14,
+            padding: 12,
+            borderRadius: 16,
             backgroundColor: C.paper,
             border: `1px solid ${C.line}`,
           }}
         >
-          <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10}}>
-            <BText size={13.5} weight={700} color={C.ink}>
+          <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12}}>
+            <BText variant="footnote" weight={700} color={C.ink}>
               Pengingat berkala
             </BText>
             <div style={{display: 'flex', gap: 6}}>
@@ -560,7 +560,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                 style={{
                   minHeight: 32,
                   padding: '4px 12px',
-                  borderRadius: 9,
+                  borderRadius: 8,
                   border: `1px solid ${waterSettings.waterRemind ? goal.accent : C.line}`,
                   backgroundColor: waterSettings.waterRemind ? accentSoftBg : C.card,
                   color: waterSettings.waterRemind ? goalAccentText : C.soft,
@@ -578,7 +578,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                 style={{
                   minHeight: 32,
                   padding: '4px 12px',
-                  borderRadius: 9,
+                  borderRadius: 8,
                   border: `1px solid ${!waterSettings.waterRemind ? C.stroke : C.line}`,
                   backgroundColor: !waterSettings.waterRemind ? C.card : 'transparent',
                   color: !waterSettings.waterRemind ? C.ink : C.soft,
@@ -591,8 +591,8 @@ export const HydrationWidget = React.memo(function HydrationWidget({
             </div>
           </div>
 
-          <div style={{marginTop: 11, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6}}>
-            <BText size={12.5} weight={600} color={C.soft} style={{marginRight: 2}}>
+          <div style={{marginTop: 12, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6}}>
+            <BText variant="caption1" weight={600} color={C.soft} style={{marginRight: 2}}>
               Interval:
             </BText>
             {WATER_INTERVAL_OPTIONS.map((hrs) => {
@@ -613,8 +613,8 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                   className="bk-press"
                   style={{
                     minHeight: 30,
-                    padding: '3px 10px',
-                    borderRadius: 9,
+                    padding: '4px 12px',
+                    borderRadius: 8,
                     border: `1px solid ${active ? goal.accent : C.line}`,
                     backgroundColor: active ? accentSoftBg : C.card,
                     color: active ? goalAccentText : C.soft,
@@ -630,7 +630,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
 
           <div
             style={{
-              marginTop: 10,
+              marginTop: 12,
               display: 'flex',
               flexWrap: 'wrap',
               alignItems: 'center',
@@ -639,7 +639,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
             }}
           >
             <div style={{display: 'flex', alignItems: 'center', gap: 6}}>
-              <BText size={12.5} weight={600} color={C.soft}>
+              <BText variant="caption1" weight={600} color={C.soft}>
                 Jam aktif:
               </BText>
               <select
@@ -663,7 +663,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                   </option>
                 ))}
               </select>
-              <BText size={12} color={C.soft}>–</BText>
+              <BText variant="caption1" color={C.soft}>–</BText>
               <select
                 aria-label="Jam selesai pengingat air"
                 value={waterSettings.waterEndHour}
@@ -694,8 +694,8 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                 className="bk-press"
                 style={{
                   minHeight: 30,
-                  padding: '3px 10px',
-                  borderRadius: 9,
+                  padding: '4px 12px',
+                  borderRadius: 8,
                   border: `1px solid ${goal.accent}55`,
                   backgroundColor: C.card,
                   color: goalAccentText,
@@ -708,7 +708,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
             )}
           </div>
 
-          <BText size={12} color={C.soft} style={{display: 'block', marginTop: 8}}>
+          <BText variant="caption1" color={C.soft} style={{display: 'block', marginTop: 8}}>
             {waterSettings.waterRemind
               ? `Aktif tiap ${waterSettings.waterIntervalHours} jam (${formatHourMinute(waterSettings.waterStartHour)}–${formatHourMinute(waterSettings.waterEndHour)}).`
               : 'Pengingat lembut muncul di Beranda selama Tide dibuka.'}
@@ -720,16 +720,16 @@ export const HydrationWidget = React.memo(function HydrationWidget({
       <div
         style={{
           marginTop: 12,
-          paddingTop: 10,
+          paddingTop: 12,
           borderTop: `1px solid ${C.line}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 12,
         }}
       >
         <BText
-          size={12.5}
+          variant="caption1"
           color={C.soft}
           style={{
             flex: 1,
@@ -747,7 +747,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: 3,
+            gap: 4,
             border: 'none',
             background: 'transparent',
             padding: '4px 2px',
@@ -764,7 +764,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
 
       {showDetail && (
         <div style={{marginTop: 12, display: 'flex', flexDirection: 'column', gap: 12}}>
-          <BText size={12.5} color={C.soft} style={{lineHeight: 1.45}}>
+          <BText variant="caption1" color={C.soft} style={{lineHeight: 1.45}}>
             {goal.reason}
           </BText>
 
@@ -775,8 +775,8 @@ export const HydrationWidget = React.memo(function HydrationWidget({
               display: 'grid',
               gridTemplateColumns: `repeat(${Math.min(progress.glassesTotal, 10)}, minmax(0, 1fr))`,
               gap: 4,
-              padding: '9px 7px',
-              borderRadius: 13,
+              padding: '8px 8px',
+              borderRadius: 12,
               backgroundColor: C.paper,
               border: `1px solid ${C.line}`,
             }}
@@ -831,7 +831,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  gap: 5,
+                  gap: 6,
                 }}
               >
                 <div
@@ -839,7 +839,7 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                     width: '100%',
                     maxWidth: 28,
                     height: 44,
-                    borderRadius: 9,
+                    borderRadius: 8,
                     backgroundColor: accentSoftBg,
                     display: 'flex',
                     alignItems: 'flex-end',
@@ -852,13 +852,13 @@ export const HydrationWidget = React.memo(function HydrationWidget({
                       width: '100%',
                       height: `${Math.max(d.ml > 0 ? 12 : 0, d.pct)}%`,
                       backgroundColor: d.pct >= 100 ? C.leaf : goal.accent,
-                      borderRadius: 7,
+                      borderRadius: 8,
                       transition: 'height 260ms ease',
                     }}
                   />
                 </div>
                 <BText
-                  size={12}
+                  variant="caption1"
                   weight={d.isToday ? 700 : 500}
                   color={d.isToday ? C.ink : C.soft}
                 >

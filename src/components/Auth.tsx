@@ -22,12 +22,12 @@ function Title({title, sub}: {title: string; sub: string}) {
   return (
     <header className="mt-8 mb-7">
       <h1
-        className="font-display m-0 text-[30px] font-bold leading-[1.15] tracking-[-0.03em]"
+        className="font-display m-0 text-title1 font-bold leading-[1.15] tracking-[-0.03em]"
         style={{color: C.ink}}
       >
         {title}
       </h1>
-      <p className="mt-2 mb-0 text-[14.5px]" style={{color: C.soft}}>
+      <p className="mt-2 mb-0 text-subheadline" style={{color: C.soft}}>
         {sub}
       </p>
     </header>
@@ -87,7 +87,7 @@ export function SignIn({
     <Screen>
       <Title title="Selamat datang" sub="Masuk untuk sinkronisasi, atau mulai tanpa akun." />
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         {onGoogleSignIn && (
           <ProviderButton
             provider="google"
@@ -106,13 +106,13 @@ export function SignIn({
         )}
       </div>
 
-      <div className="my-5 flex items-center gap-3 text-[12px]" style={{color: C.soft}}>
+      <div className="my-5 flex items-center gap-3 text-caption1" style={{color: C.soft}}>
         <span className="h-px flex-1" style={{backgroundColor: C.line}} />
         atau
         <span className="h-px flex-1" style={{backgroundColor: C.line}} />
       </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-2.5">
+      <form onSubmit={submit} className="flex flex-col gap-3">
         <input
           value={name}
           onChange={(e) => {
@@ -129,7 +129,7 @@ export function SignIn({
         </PrimaryButton>
       </form>
 
-      <p role="alert" className="mt-3 mb-0 min-h-[20px] text-center text-[13px] font-semibold" style={{color: C.danger}}>
+      <p role="alert" className="mt-3 mb-0 min-h-[20px] text-center text-footnote font-semibold" style={{color: C.danger}}>
         {msg}
       </p>
 
@@ -193,7 +193,7 @@ export function QuickSetup({
   const shownName = (showNameInput ? localName : name).trim();
 
   const label = (text: string, htmlFor: string) => (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-semibold" style={{color: C.soft}}>
+    <label htmlFor={htmlFor} className="mb-1.5 block text-footnote font-semibold" style={{color: C.soft}}>
       {text}
     </label>
   );

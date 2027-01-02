@@ -310,7 +310,7 @@ export function StickerPicker({
               {selected ? <LiveSticker id={id} size={34} /> : <Sticker id={id} size={34} />}
             </Pop>
             <BText
-              size={11.5}
+              variant="caption2"
               weight={selected ? 700 : 500}
               color={selected ? C.ink : C.soft}
               style={{position: 'relative'}}

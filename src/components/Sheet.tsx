@@ -92,7 +92,7 @@ export function Sheet({
               aria-modal="true"
               aria-label={title}
               tabIndex={-1}
-              className="relative flex max-h-[90dvh] w-full max-w-[540px] flex-col rounded-t-[28px] outline-none"
+              className="relative flex max-h-[90dvh] w-full max-w-[540px] flex-col rounded-t-[24px] outline-none"
               style={{
                 backgroundColor: C.card,
                 border: `1px solid ${C.line}`,
@@ -114,7 +114,7 @@ export function Sheet({
             >
               <div
                 data-sheet-handle
-                className="shrink-0 cursor-grab px-5 pt-2.5 pb-3 active:cursor-grabbing"
+                className="shrink-0 cursor-grab px-5 pt-3 pb-3 active:cursor-grabbing"
                 style={{touchAction: 'none', borderBottom: `1px solid ${C.line}`}}
                 onPointerDown={(e) => {
                   if (!(e.target as HTMLElement).closest('button')) drag.start(e);
@@ -123,11 +123,11 @@ export function Sheet({
                 <div aria-hidden="true" className="mx-auto mb-3 h-1.5 w-11 rounded-full" style={{backgroundColor: C.line}} />
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <BText title size={20} weight={700} style={{display: 'block'}}>
+                    <BText title variant="body" weight={700} style={{display: 'block'}}>
                       {title}
                     </BText>
                     {description && (
-                      <BText size={13.5} color={C.soft} style={{display: 'block', marginTop: 2}}>
+                      <BText variant="footnote" color={C.soft} style={{display: 'block', marginTop: 2}}>
                         {description}
                       </BText>
                     )}
@@ -160,7 +160,7 @@ export function RowGroup({title, children}: {title: string; children: React.Reac
   return (
     <section aria-label={title} className="break-inside-avoid">
       <h2
-        className="mb-2 px-1 text-[12px] font-bold uppercase tracking-[0.08em]"
+        className="mb-2 px-1 text-caption1 font-bold uppercase tracking-[0.08em]"
         style={{color: C.soft}}
       >
         {title}
@@ -193,7 +193,7 @@ export function Row({
     <button
       type="button"
       onClick={onPress}
-      className="bk-row flex w-full items-center gap-3 border-none bg-transparent px-3.5 py-3 text-left"
+      className="bk-row flex w-full items-center gap-3 border-none bg-transparent px-3 py-3 text-left"
     >
       <span
         aria-hidden="true"
@@ -203,11 +203,11 @@ export function Row({
         <Icon size={17} color={ink} strokeWidth={1.9} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[14.5px] font-semibold" style={{color: ink}}>
+        <span className="block text-subheadline font-semibold" style={{color: ink}}>
           {label}
         </span>
         {value && (
-          <span className="block truncate text-[12.5px]" style={{color: C.soft}}>
+          <span className="block truncate text-caption1" style={{color: C.soft}}>
             {value}
           </span>
         )}
@@ -220,8 +220,8 @@ export function Row({
 export const inputStyle: React.CSSProperties = {
   width: '100%',
   minHeight: 46,
-  padding: '10px 14px',
-  borderRadius: 14,
+  padding: '12px 12px',
+  borderRadius: 16,
   border: `1px solid ${C.stroke}`,
   backgroundColor: C.card,
   color: C.ink,
@@ -248,7 +248,7 @@ export function PrimaryButton({
     <button
       type="button"
       {...props}
-      className={`bk-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-[14.5px] font-bold ${variantClass} ${props.className || ''}`}
+      className={`bk-press flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl px-4 text-subheadline font-bold ${variantClass} ${props.className || ''}`}
       style={props.style}
     >
       {children}
@@ -277,7 +277,7 @@ export function Segmented<T extends string | number>({
             type="button"
             aria-pressed={on}
             onClick={() => onChange(o.id)}
-            className="min-h-[38px] flex-1 rounded-xl border-none px-2 text-[13px] font-semibold transition-colors duration-150"
+            className="min-h-[38px] flex-1 rounded-xl border-none px-2 text-footnote font-semibold transition-colors duration-150"
             style={{
               backgroundColor: on ? C.card : 'transparent',
               color: on ? C.ink : C.soft,
@@ -311,19 +311,19 @@ export function NumberRow({
       aria-label={aria}
       disabled={disabled}
       onClick={() => onChange(next)}
-      className="bk-press bk-btn-tonal flex h-9 w-9 items-center justify-center rounded-full border-none text-[18px] font-bold leading-none"
+      className="bk-press bk-btn-tonal flex h-9 w-9 items-center justify-center rounded-full border-none text-body font-bold leading-none"
     >
       {text}
     </button>
   );
   return (
-    <div className="flex items-center justify-between gap-3 py-2.5">
-      <span className="text-[14px] font-semibold" style={{color: C.ink}}>
+    <div className="flex items-center justify-between gap-3 py-3">
+      <span className="text-footnote font-semibold" style={{color: C.ink}}>
         {label}
       </span>
       <div className="flex shrink-0 items-center gap-1.5">
         {btn('−', `Kurangi ${label}`, value - 1, value <= min)}
-        <span className="min-w-[62px] text-center text-[14px] font-bold tabular-nums" style={{color: C.ink}}>
+        <span className="min-w-[62px] text-center text-footnote font-bold tabular-nums" style={{color: C.ink}}>
           {value} hari
         </span>
         {btn('+', `Tambah ${label}`, value + 1, value >= max)}

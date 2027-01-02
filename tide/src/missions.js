@@ -30,7 +30,7 @@ export function Missions({
 
   return (
     <FadeIn style={{ gap: GAP + 6 }}>
-      <BText size={14.5} color={C.soft}>
+      <BText variant="footnote" color={C.soft}>
         Selesaikan misi untuk membuka {list.length} stiker lucu & efek latar profil spesial.
       </BText>
 
@@ -38,32 +38,32 @@ export function Missions({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Mascot phase="misi" size={84} />
           <View style={{ flex: 1 }}>
-            <BText title size={28} tabular>{got} dari {list.length}</BText>
+            <BText title variant="title2" tabular>{got} dari {list.length}</BText>
             <BText style={{ marginBottom: 6 }}>misi stiker selesai</BText>
             <GrowBar fraction={got / list.length} color={C.berry} height={9} />
           </View>
         </View>
         {!!next && (
-          <BText size={15.5} color={C.soft} style={{ marginTop: 8 }}>
+          <BText variant="subheadline" color={C.soft} style={{ marginTop: 8 }}>
             Paling dekat: {next.how.toLowerCase()} untuk stiker {STICKERS[next.art]?.[0]}.
           </BText>
         )}
       </Sketch>
 
       {data.example && (
-        <BText size={15.5} color={C.soft}>
+        <BText variant="subheadline" color={C.soft}>
           Data contoh tidak dihitung. Mulai catat untuk membuka stiker.
         </BText>
       )}
 
       {/* Efek Latar Profil Spesial */}
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Glyph name="trophy" size={20} color={C.berry} />
-            <BText title size={24}>Efek latar profil spesial</BText>
+            <BText title variant="title3">Efek latar profil spesial</BText>
           </View>
-          <BText size={14} color={C.soft} tabular>{bgUnlockedCount}/{bgList.length} efek terbuka</BText>
+          <BText variant="footnote" color={C.soft} tabular>{bgUnlockedCount}/{bgList.length} efek terbuka</BText>
         </View>
 
         {bgList.map((item) => {
@@ -102,15 +102,15 @@ export function Missions({
 
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <BText size={18.5} weight={800}>{item.name}</BText>
+                    <BText variant="callout" weight={800}>{item.name}</BText>
                     {isEquipped && item.got && (
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: C.muted, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: C.muted, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
                         <Glyph name="check" size={11} color={C.leaf} width={3} />
-                        <BText size={11.5} weight={800} color={C.leaf}>Dipakai</BText>
+                        <BText variant="caption2" weight={800} color={C.leaf}>Dipakai</BText>
                       </View>
                     )}
                   </View>
-                  <BText size={14.5} color={C.soft}>{item.how}</BText>
+                  <BText variant="footnote" color={C.soft}>{item.how}</BText>
 
                   <View style={{ marginTop: 8, alignSelf: 'flex-start' }}>
                     {item.got ? (
@@ -120,16 +120,16 @@ export function Missions({
                           style={{
                             flexDirection: 'row',
                             alignItems: 'center',
-                            gap: 5,
+                            gap: 6,
                             borderRadius: 999,
                             borderWidth: 1,
                             borderColor: C.line,
                             backgroundColor: C.muted,
-                            paddingHorizontal: 10,
-                            paddingVertical: 5,
+                            paddingHorizontal: 12,
+                            paddingVertical: 6,
                           }}
                         >
-                          <BText size={13} weight={800} color={C.ink}>
+                          <BText variant="caption1" weight={800} color={C.ink}>
                             {isEquipped ? 'Lihat di profil' : 'Pakai di profil'}
                           </BText>
                         </Pressable>
@@ -141,16 +141,16 @@ export function Missions({
                           style={{
                             flexDirection: 'row',
                             alignItems: 'center',
-                            gap: 5,
+                            gap: 6,
                             borderRadius: 999,
                             borderWidth: 1,
                             borderColor: C.line,
                             backgroundColor: C.muted,
-                            paddingHorizontal: 10,
-                            paddingVertical: 5,
+                            paddingHorizontal: 12,
+                            paddingVertical: 6,
                           }}
                         >
-                          <BText size={13} weight={800} color={C.ink}>{actionLabel}</BText>
+                          <BText variant="caption1" weight={800} color={C.ink}>{actionLabel}</BText>
                         </Pressable>
                       )
                     )}
@@ -163,17 +163,17 @@ export function Missions({
       </View>
 
       {GROUPS.map((group) => (
-        <View key={group} style={{ gap: 10 }}>
-          <BText title size={24}>{group}</BText>
+        <View key={group} style={{ gap: 12 }}>
+          <BText title variant="title3">{group}</BText>
           {list.filter((m) => m.group === group).map((m) => (
             <Sketch key={m.id} pad={11} lift={2} fill={C.card}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ width: 48, alignItems: 'center', justifyContent: 'center' }}>
                   {m.got ? <LiveSticker id={m.art} size={46} /> : <Sticker id={m.art} size={46} locked />}
                 </View>
                 <View style={{ flex: 1 }}>
-                  <BText size={19} weight={800}>{m.name}</BText>
-                  <BText size={15.5} color={C.soft}>{m.how}</BText>
+                  <BText variant="body" weight={800}>{m.name}</BText>
+                  <BText variant="subheadline" color={C.soft}>{m.how}</BText>
                   {!m.got && (
                     <View style={{ marginTop: 6 }}>
                       <GrowBar fraction={m.value / m.target} color={C.berry} height={8} />
@@ -183,7 +183,7 @@ export function Missions({
                 {m.got ? (
                   <Glyph name="check" color={C.leaf} size={22} width={3.2} />
                 ) : (
-                  <BText size={15} color={C.soft} tabular>{m.value}/{m.target}</BText>
+                  <BText variant="subheadline" color={C.soft} tabular>{m.value}/{m.target}</BText>
                 )}
               </View>
             </Sketch>

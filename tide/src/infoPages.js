@@ -39,7 +39,7 @@ const FAQ_ITEMS = [
 
 function SectionTitle({ children }) {
   return (
-    <BText title size={15.5} weight={700} color={C.ink} style={{ marginTop: 14, marginBottom: 4 }}>
+    <BText title variant="subheadline" weight={700} color={C.ink} style={{ marginTop: 12, marginBottom: 4 }}>
       {children}
     </BText>
   );
@@ -47,7 +47,7 @@ function SectionTitle({ children }) {
 
 function BodyText({ children }) {
   return (
-    <BText size={14} color={C.soft} style={{ lineHeight: 21 }}>
+    <BText variant="footnote" color={C.soft} style={{ lineHeight: 21 }}>
       {children}
     </BText>
   );
@@ -73,8 +73,8 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
           style={{
             maxHeight: '86%',
             backgroundColor: C.card,
-            borderTopLeftRadius: 26,
-            borderTopRightRadius: 26,
+            borderTopLeftRadius: 24,
+            borderTopRightRadius: 24,
             borderTopWidth: 1,
             borderColor: C.line,
             overflow: 'hidden',
@@ -87,16 +87,16 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                paddingHorizontal: 18,
-                paddingVertical: 14,
+                paddingHorizontal: 16,
+                paddingVertical: 12,
                 borderBottomWidth: 1,
                 borderBottomColor: C.line,
               }}
             >
               <View style={{ flex: 1 }}>
-                <BText title size={18} weight={800}>{meta.label}</BText>
+                <BText title variant="callout" weight={800}>{meta.label}</BText>
                 {meta.updated && (
-                  <BText size={12} color={C.soft}>Diperbarui {meta.updated}</BText>
+                  <BText variant="caption1" color={C.soft}>Diperbarui {meta.updated}</BText>
                 )}
               </View>
               <Pressable
@@ -121,7 +121,7 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
               horizontal
               showsHorizontalScrollIndicator={false}
               style={{ borderBottomWidth: 1, borderBottomColor: C.line, backgroundColor: C.paper }}
-              contentContainerStyle={{ paddingHorizontal: 14, paddingVertical: 8, gap: 6 }}
+              contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 8, gap: 6 }}
             >
               {PAGE_ORDER.map((id) => {
                 const active = id === page;
@@ -132,11 +132,11 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                     style={{
                       paddingHorizontal: 12,
                       paddingVertical: 6,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       backgroundColor: active ? C.card : 'transparent',
                     }}
                   >
-                    <BText size={13} weight={active ? 700 : 600} color={active ? C.berry : C.soft}>
+                    <BText variant="caption1" weight={active ? 700 : 600} color={active ? C.berry : C.soft}>
                       {INFO_PAGE_META[id].shortLabel}
                     </BText>
                   </Pressable>
@@ -145,7 +145,7 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
             </ScrollView>
 
             {/* Body */}
-            <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 32 }}>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 32 }}>
               {page === 'privacy' && (
                 <View>
                   <BodyText>
@@ -200,7 +200,7 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                 <View>
                   <View
                     style={{
-                      padding: 14,
+                      padding: 12,
                       borderRadius: 16,
                       backgroundColor: C.paper,
                       borderWidth: 1,
@@ -208,7 +208,7 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                       marginBottom: 8,
                     }}
                   >
-                    <BText size={14} weight={700} color={C.ink} style={{ lineHeight: 20 }}>
+                    <BText variant="footnote" weight={700} color={C.ink} style={{ lineHeight: 20 }}>
                       Tide bukan alat medis, bukan alat kontrasepsi, dan bukan pengganti pemeriksaan atau diagnosis dokter.
                     </BText>
                   </View>
@@ -249,19 +249,19 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                             flexDirection: 'row',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            paddingHorizontal: 14,
+                            paddingHorizontal: 12,
                             paddingVertical: 12,
-                            gap: 10,
+                            gap: 12,
                           }}
                         >
-                          <BText size={13.5} weight={700} color={C.ink} style={{ flex: 1 }}>
+                          <BText variant="footnote" weight={700} color={C.ink} style={{ flex: 1 }}>
                             {item.q}
                           </BText>
                           <AppIcon name={expanded ? 'chevron-up' : 'chevron-down'} size={15} color={C.soft} />
                         </Pressable>
                         {expanded && (
-                          <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}>
-                            <BText size={13.5} color={C.soft} style={{ lineHeight: 20 }}>
+                          <View style={{ paddingHorizontal: 12, paddingBottom: 12 }}>
+                            <BText variant="footnote" color={C.soft} style={{ lineHeight: 20 }}>
                               {item.a}
                             </BText>
                           </View>
@@ -272,15 +272,15 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                   <View
                     style={{
                       marginTop: 6,
-                      padding: 14,
+                      padding: 12,
                       borderRadius: 16,
                       backgroundColor: C.paper,
                       borderWidth: 1,
                       borderColor: C.line,
                     }}
                   >
-                    <BText size={13.5} weight={700} color={C.ink}>Masih butuh bantuan?</BText>
-                    <BText size={13} color={C.berry} weight={700} style={{ marginTop: 2 }}>
+                    <BText variant="footnote" weight={700} color={C.ink}>Masih butuh bantuan?</BText>
+                    <BText variant="caption1" color={C.berry} weight={700} style={{ marginTop: 2 }}>
                       halo@tideapp.id
                     </BText>
                   </View>
@@ -291,12 +291,12 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                 <View style={{ alignItems: 'center', gap: 12, paddingTop: 8 }}>
                   <Logo size={72} />
                   <View style={{ alignItems: 'center' }}>
-                    <BText title size={24} weight={800}>Tide</BText>
-                    <BText size={13} weight={600} color={C.soft} style={{ marginTop: 2 }}>
+                    <BText title variant="title3" weight={800}>Tide</BText>
+                    <BText variant="caption1" weight={600} color={C.soft} style={{ marginTop: 2 }}>
                       Versi 1.0.0 · Teman siklus & hidrasi harian
                     </BText>
                   </View>
-                  <BText size={14} color={C.soft} style={{ textAlign: 'center', lineHeight: 21, maxWidth: 320 }}>
+                  <BText variant="footnote" color={C.soft} style={{ textAlign: 'center', lineHeight: 21, maxWidth: 320 }}>
                     Dirancang dengan tenang dan lembut agar kamu dapat memahami ritme tubuhmu sendiri tanpa terasa rumit atau mengganggu.
                   </BText>
                   <View style={{ width: '100%', flexDirection: 'row', gap: 6, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line }}>
@@ -306,12 +306,12 @@ export function InfoPageModal({ page, onSelectPage, onClose }) {
                       { t: 'Privasi utama', d: 'Kendali penuh di tanganmu' },
                     ].map((it) => (
                       <View key={it.t} style={{ flex: 1, alignItems: 'center' }}>
-                        <BText size={12.5} weight={700}>{it.t}</BText>
-                        <BText size={11} color={C.soft} style={{ marginTop: 2 }}>{it.d}</BText>
+                        <BText variant="caption1" weight={700}>{it.t}</BText>
+                        <BText variant="caption2" color={C.soft} style={{ marginTop: 2 }}>{it.d}</BText>
                       </View>
                     ))}
                   </View>
-                  <BText size={12} color={C.soft} style={{ marginTop: 8 }}>
+                  <BText variant="caption1" color={C.soft} style={{ marginTop: 8 }}>
                     © 2026 Tide · halo@tideapp.id
                   </BText>
                 </View>

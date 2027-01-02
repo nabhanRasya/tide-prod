@@ -27,7 +27,7 @@ export const PageBadge = ({name}: {name: Tab}) => (
       width: 40,
       height: 40,
       flexShrink: 0,
-      borderRadius: 15,
+      borderRadius: 16,
       background: TAB_TINT[name],
       display: 'flex',
       alignItems: 'center',
@@ -81,7 +81,7 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
         style={{
           width: 34,
           height: 34,
-          borderRadius: 11,
+          borderRadius: 12,
           border: `1px solid ${open ? C.ink : C.line}`,
           padding: 0,
           background: open ? C.ink : C.card,
@@ -133,8 +133,8 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
           {items.map((it) => (
             <React.Fragment key={it.id}>
               {it.sectionLabel && (
-                <div style={{padding: '6px 10px 4px'}}>
-                  <BText size={11.5} weight={700} color={C.soft} style={{letterSpacing: '0.04em', textTransform: 'uppercase'}}>
+                <div style={{padding: '6px 12px 4px'}}>
+                  <BText variant="caption2" weight={700} color={C.soft} style={{letterSpacing: '0.04em', textTransform: 'uppercase'}}>
                     {it.sectionLabel}
                   </BText>
                 </div>
@@ -151,10 +151,10 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
                   width: '100%',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 11,
-                  padding: '9px 10px',
+                  gap: 12,
+                  padding: '8px 12px',
                   border: 'none',
-                  borderRadius: 14,
+                  borderRadius: 16,
                   background: it.active ? C.line : 'transparent',
                   textAlign: 'left',
                 }}
@@ -165,7 +165,7 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
                     width: 36,
                     height: 36,
                     flexShrink: 0,
-                    borderRadius: 11,
+                    borderRadius: 12,
                     background: it.tint,
                     display: 'flex',
                     alignItems: 'center',
@@ -174,11 +174,11 @@ export function MoreMenu({items}: {items: MenuItem[]}) {
                 >
                   {it.icon}
                 </span>
-                <span style={{display: 'flex', flexDirection: 'column', minWidth: 0, gap: 1}}>
-                  <BText size={15} weight={700}>
+                <span style={{display: 'flex', flexDirection: 'column', minWidth: 0, gap: 2}}>
+                  <BText variant="subheadline" weight={700}>
                     {it.label}
                   </BText>
-                  <BText size={12.5} color={C.soft}>
+                  <BText variant="caption1" color={C.soft}>
                     {it.hint}
                   </BText>
                 </span>
@@ -256,7 +256,7 @@ export const ProfileButton = ({
           style={{width: '100%', height: '100%', objectFit: 'cover'}}
         />
       ) : (
-        <BText title size={15} weight={700} color={C.ink}>
+        <BText title variant="subheadline" weight={700} color={C.ink}>
           {initial}
         </BText>
       )}
@@ -305,7 +305,7 @@ export function AppBar({
           className="bk-press flex shrink-0 items-center border-none bg-transparent p-0"
         >
           <span
-            className="font-display text-[21px] font-extrabold leading-none tracking-[-0.03em] lg:text-[23px]"
+            className="font-display text-title2 font-extrabold leading-none tracking-[-0.03em] lg:text-title2"
             style={{color: C.berry}}
           >
             tide
@@ -337,10 +337,10 @@ export function AppBar({
                   </Pop>
                 </span>
                 <BText
-                  size={13}
+                  variant="caption1"
                   weight={active ? 700 : 600}
                   color={active ? C.ink : C.soft}
-                  className="text-[12.5px] lg:text-[13px]"
+                  className="text-caption1 lg:text-footnote"
                   style={{whiteSpace: 'nowrap'}}
                 >
                   {t}
@@ -374,7 +374,7 @@ export function AppBar({
       {/* Mobile & small tablet: cozy compact AppBar aligned with main grid */}
       <div className="mx-auto w-full max-w-[1040px] md:hidden">
         <div
-          className="flex items-center gap-2.5 px-3.5 py-1.5 sm:px-4"
+          className="flex items-center gap-3 px-3 py-1.5 sm:px-4"
           style={{
             minHeight: 48,
           }}
@@ -383,7 +383,7 @@ export function AppBar({
           <div style={{flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 0}}>
             <BText
               title
-              size={lines > 1 ? 16 : 18}
+              variant={lines > 1 ? 'callout' : 'callout'}
               weight={700}
               style={{
                 display: 'block',
@@ -397,7 +397,7 @@ export function AppBar({
             </BText>
             {!!subtitle && (
               <BText
-                size={12}
+                variant="caption1"
                 weight={500}
                 color={C.soft}
                 style={{
@@ -434,7 +434,7 @@ export function BottomNav({
       aria-label="Navigasi tab"
       className="pointer-events-none fixed right-0 bottom-0 left-0 z-25 px-4 md:hidden"
       style={{
-        paddingTop: 10,
+        paddingTop: 12,
         paddingBottom: 'calc(10px + env(safe-area-inset-bottom))',
         background: 'linear-gradient(180deg, transparent 0%, var(--c-nav-fade) 68%)',
       }}
@@ -482,7 +482,7 @@ export function BottomNav({
                 style={{
                   width: 40,
                   height: 30,
-                  borderRadius: 11,
+                  borderRadius: 12,
                   background: active ? C.muted : 'transparent',
                   display: 'flex',
                   alignItems: 'center',
@@ -594,13 +594,13 @@ export const WeekStrip = React.memo(function WeekStrip({
                 flexDirection: 'column',
                 alignItems: 'center',
                 padding: '4px 0',
-                gap: 1,
+                gap: 2,
               }}
             >
-              <BText size={10.5} weight={now ? 600 : 500} color={now ? C.paper : C.soft}>
+              <BText variant="caption2" weight={now ? 600 : 500} color={now ? C.paper : C.soft}>
                 {dayName(d).slice(0, 3)}
               </BText>
-              <BText size={14} tabular weight={700} color={now ? C.paper : C.ink}>
+              <BText variant="footnote" tabular weight={700} color={now ? C.paper : C.ink}>
                 {Number(d.slice(8))}
               </BText>
               <span
@@ -608,7 +608,7 @@ export const WeekStrip = React.memo(function WeekStrip({
                 style={{
                   width: 4,
                   height: 4,
-                  borderRadius: 3,
+                  borderRadius: 4,
                   backgroundColor: now && kind ? C.paper : (kind && DOT[kind]) || 'transparent',
                   display: 'block',
                 }}

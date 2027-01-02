@@ -2,13 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { WEB_URL } from './src/config';
 import {
-  Manrope_500Medium,
-  Manrope_600SemiBold,
-  Manrope_700Bold,
-  Manrope_800ExtraBold,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
   useFonts,
-} from '@expo-google-fonts/manrope';
-import { Urbanist_500Medium, Urbanist_600SemiBold, Urbanist_700Bold, Urbanist_800ExtraBold } from '@expo-google-fonts/urbanist';
+} from '@expo-google-fonts/inter';
 import { ActivityIndicator, AppState, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, View } from 'react-native';
 import { BG_EFFECTS, unlocked, unlockedBgEffects } from './src/achievements';
 import { askBinarChat } from './src/ai';
@@ -82,14 +81,10 @@ async function writeLocalProfile(p) {
 
 export default function App() {
   const [fontsLoaded] = useFonts({
-    Manrope_500Medium,
-    Manrope_600SemiBold,
-    Manrope_700Bold,
-    Manrope_800ExtraBold,
-    Urbanist_500Medium,
-    Urbanist_600SemiBold,
-    Urbanist_700Bold,
-    Urbanist_800ExtraBold,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    Inter_800ExtraBold,
   });
 
   const [data, setData] = useState(null);
@@ -867,7 +862,7 @@ export default function App() {
           hint: 'Data diri dan akun',
           tint: C.muted,
           icon: (
-            <BText title size={20} color={C.ink}>{(activeName || profile.displayName || 'T').slice(0, 1).toUpperCase()}</BText>
+            <BText title variant="body" color={C.ink}>{(activeName || profile.displayName || 'T').slice(0, 1).toUpperCase()}</BText>
           ),
           active: profileOpen,
           onPress: openProfile,
@@ -1018,13 +1013,13 @@ export default function App() {
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 24, gap: 14 }}
+          contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, paddingBottom: 24, gap: 12 }}
           keyboardShouldPersistTaps="handled"
         >
           {data.example && !overlayOpen && (
             <Pressable onPress={() => save({ ...EMPTY, settings: data.settings })}>
               <Sketch fill="rgba(255,255,255,0.75)" pad={10} lift={0}>
-                <BText size={16} color={C.soft} style={{ textAlign: 'center' }}>
+                <BText variant="callout" color={C.soft} style={{ textAlign: 'center' }}>
                   Ini data contoh. Ketuk untuk mulai dengan data kosong.
                 </BText>
               </Sketch>
@@ -1130,7 +1125,7 @@ export default function App() {
               )}
 
               {tab === 'Riwayat' && (
-                <View style={{ gap: 14 }}>
+                <View style={{ gap: 12 }}>
                   <Tabs
                     value={historyTab}
                     onChange={setHistoryTab}
@@ -1141,7 +1136,7 @@ export default function App() {
                     ]}
                   />
                   {historyTab === 'siklus' && (
-                    <View style={{ gap: 14 }}>
+                    <View style={{ gap: 12 }}>
                       <History data={data} />
                       <Extras data={data} today={today} />
                     </View>
@@ -1200,9 +1195,9 @@ export default function App() {
             bottom: (Boolean(notice) || Boolean(undo)) ? (chatting ? 154 : 146) : (chatting ? 96 : 88),
             left: 16,
             right: 16,
-            borderRadius: 18,
-            paddingHorizontal: 14,
-            paddingVertical: 10,
+            borderRadius: 20,
+            paddingHorizontal: 12,
+            paddingVertical: 12,
             backgroundColor: C.card,
             opacity: 0.96,
             borderWidth: 1,
@@ -1214,11 +1209,11 @@ export default function App() {
             elevation: 4,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <LiveSticker id={reward[0]} size={34} />
             <View style={{ flex: 1 }}>
-              <BText bold size={14} color={C.leaf}>Stiker baru terbuka</BText>
-              <BText size={12.5} color={C.soft}>
+              <BText bold variant="footnote" color={C.leaf}>Stiker baru terbuka</BText>
+              <BText variant="caption1" color={C.soft}>
                 {reward.length > 1 ? `${reward.length} stiker terbuka` : `${STICKERS[reward[0]]?.[0]} siap dipakai`} · Ketuk lihat misi
               </BText>
             </View>
@@ -1234,9 +1229,9 @@ export default function App() {
             bottom: (Boolean(notice) || Boolean(undo)) ? (chatting ? 154 : 146) : (chatting ? 96 : 88),
             left: 16,
             right: 16,
-            borderRadius: 18,
-            paddingHorizontal: 14,
-            paddingVertical: 10,
+            borderRadius: 20,
+            paddingHorizontal: 12,
+            paddingVertical: 12,
             backgroundColor: C.card,
             opacity: 0.96,
             borderWidth: 1,
@@ -1248,12 +1243,12 @@ export default function App() {
             elevation: 4,
           }}
         >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <View
               style={{
                 width: 34,
                 height: 34,
-                borderRadius: 17,
+                borderRadius: 16,
                 backgroundColor: C.lilac,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1262,8 +1257,8 @@ export default function App() {
               <Glyph name="sparkles" size={18} color={C.violet} />
             </View>
             <View style={{ flex: 1 }}>
-              <BText bold size={14} color={C.violet}>Efek latar profil terbuka</BText>
-              <BText size={12.5} color={C.soft}>
+              <BText bold variant="footnote" color={C.violet}>Efek latar profil terbuka</BText>
+              <BText variant="caption1" color={C.soft}>
                 {BG_EFFECTS.find((b) => b.id === bgReward)?.name || 'Efek spesial'} · Ketuk untuk mencoba
               </BText>
             </View>
@@ -1279,9 +1274,9 @@ export default function App() {
             bottom: chatting ? 96 : 88,
             left: 16,
             right: 16,
-            borderRadius: 18,
-            paddingHorizontal: 14,
-            paddingVertical: 10,
+            borderRadius: 20,
+            paddingHorizontal: 12,
+            paddingVertical: 12,
             backgroundColor: C.card,
             opacity: 0.96,
             borderWidth: 1,
@@ -1294,17 +1289,17 @@ export default function App() {
           }}
         >
           {notice ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <BText size={13} color={C.ink} style={{ flex: 1 }}>{notice}</BText>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <BText variant="caption1" color={C.ink} style={{ flex: 1 }}>{notice}</BText>
               <Pressable onPress={() => setNotice('')} hitSlop={8}>
                 <Glyph name="close" size={15} color={C.soft} />
               </Pressable>
             </View>
           ) : (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <Pressable onPress={() => save(undo)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
                 <Glyph name="renew" size={15} color={C.ink} />
-                <BText size={13} color={C.ink}>Catatan diubah · Ketuk untuk urungkan</BText>
+                <BText variant="caption1" color={C.ink}>Catatan diubah · Ketuk untuk urungkan</BText>
               </Pressable>
               <Pressable onPress={() => setUndo(null)} hitSlop={8}>
                 <Glyph name="close" size={15} color={C.soft} />

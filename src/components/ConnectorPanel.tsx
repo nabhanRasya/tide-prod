@@ -95,7 +95,7 @@ export function ConnectorPanel({uid}: {uid: string}) {
 
   return (
     <div className="mt-3">
-      <div className="mt-1 grid grid-cols-1 items-stretch gap-2.5 md:grid-cols-3">
+      <div className="mt-1 grid grid-cols-1 items-stretch gap-3 md:grid-cols-3">
         {list.map((item) => {
           const isGuideOpen = openGuide === item.id;
           return (
@@ -109,15 +109,15 @@ export function ConnectorPanel({uid}: {uid: string}) {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <BText size={14} weight={700} color={C.ink} style={{display: 'block'}}>
+                  <BText variant="footnote" weight={700} color={C.ink} style={{display: 'block'}}>
                     {item.name}
                   </BText>
-                  <BText size={11.5} color={C.soft} style={{display: 'block'}}>
+                  <BText variant="caption2" color={C.soft} style={{display: 'block'}}>
                     {item.protocol}
                   </BText>
                 </div>
                 <BText
-                  size={11}
+                  variant="caption2"
                   weight={700}
                   color={links[item.id] ? C.leaf : C.soft}
                   style={{flexShrink: 0}}
@@ -127,7 +127,7 @@ export function ConnectorPanel({uid}: {uid: string}) {
               </div>
 
               <div
-                className="bk-scroll-x-clean overflow-x-auto rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
+                className="bk-scroll-x-clean overflow-x-auto rounded-lg px-3 py-1.5 font-mono text-caption2"
                 style={{
                   backgroundColor: C.card,
                   border: `1px solid ${C.line}`,
@@ -150,7 +150,7 @@ export function ConnectorPanel({uid}: {uid: string}) {
                 <button
                   type="button"
                   onClick={() => setOpenGuide(isGuideOpen ? null : item.id)}
-                  className="bk-press ml-auto border-none bg-transparent px-1.5 py-1 text-[12px] font-semibold"
+                  className="bk-press ml-auto border-none bg-transparent px-1.5 py-1 text-caption1 font-semibold"
                   style={{color: C.ink}}
                 >
                   {isGuideOpen ? 'Tutup' : 'Panduan'}
@@ -159,11 +159,11 @@ export function ConnectorPanel({uid}: {uid: string}) {
 
               {isGuideOpen && (
                 <div
-                  className="rounded-lg p-2.5"
+                  className="rounded-lg p-3"
                   style={{backgroundColor: C.line, display: 'flex', flexDirection: 'column', gap: 4}}
                 >
                   {PLATFORM_GUIDES[item.id].map((line, i) => (
-                    <BText key={line} size={11.5} color={C.ink} style={{lineHeight: 1.4}}>
+                    <BText key={line} variant="caption2" color={C.ink} style={{lineHeight: 1.4}}>
                       {i + 1}. {line}
                     </BText>
                   ))}
@@ -178,7 +178,7 @@ export function ConnectorPanel({uid}: {uid: string}) {
         className="mt-3 flex flex-col gap-2 rounded-xl p-3 sm:flex-row sm:items-center sm:justify-between"
         style={{backgroundColor: connected ? C.mint : C.paper, border: `1px solid ${C.line}`}}
       >
-        <BText size={12} color={C.soft} style={{display: 'block', flex: 1}}>
+        <BText variant="caption1" color={C.soft} style={{display: 'block', flex: 1}}>
           {uid
             ? 'AI hanya bisa mengakses catatanmu setelah kamu izinkan. Memutus akses berlaku untuk semua AI.'
             : 'Masuk dengan akun Google atau Apple dulu agar catatanmu tersinkron dan bisa disambungkan.'}
@@ -196,7 +196,7 @@ export function ConnectorPanel({uid}: {uid: string}) {
       </div>
 
       {!!statusMsg && (
-        <BText size={12} color={C.soft} style={{display: 'block', marginTop: 6}}>
+        <BText variant="caption1" color={C.soft} style={{display: 'block', marginTop: 6}}>
           {statusMsg}
         </BText>
       )}

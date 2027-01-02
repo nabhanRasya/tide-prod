@@ -250,7 +250,7 @@ export function StickerPicker({ ids, value, onPick }) {
               <Pop on={selected}>
                 <Sticker id={id} size={40} />
               </Pop>
-              <BText size={12.5} weight={selected ? 700 : 500} color={selected ? C.ink : C.soft} numberOfLines={1}>
+              <BText variant="caption1" weight={selected ? 700 : 500} color={selected ? C.ink : C.soft} numberOfLines={1}>
                 {STICKERS[id]?.[0]}
               </BText>
             </Pressable>

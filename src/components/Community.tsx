@@ -197,17 +197,17 @@ const ThreadReplies = React.memo(function ThreadReplies({
         borderTop: `1px solid ${C.line}`,
         display: 'flex',
         flexDirection: 'column',
-        gap: 10,
+        gap: 12,
       }}
     >
       {loading && <RowSkeleton count={Math.min(3, Math.max(1, post.replyCount))} label="Memuat balasan" />}
       {error && (
-        <BText size={13.5} color={C.danger}>
+        <BText variant="footnote" color={C.danger}>
           {error}
         </BText>
       )}
       {!loading && !error && replies.length === 0 && (
-        <BText size={14} color={C.soft}>
+        <BText variant="footnote" color={C.soft}>
           Belum ada balasan. Jadi yang pertama menyapa!
         </BText>
       )}
@@ -216,7 +216,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
         const canDelete =
           !!user && (user.uid === reply.authorId || user.uid === post.authorId);
         return (
-          <div key={reply.id} style={{display: 'flex', gap: 10, alignItems: 'flex-start'}}>
+          <div key={reply.id} style={{display: 'flex', gap: 12, alignItems: 'flex-start'}}>
             <Avatar
               name={reply.authorName}
               photoURL={reply.authorPhoto}
@@ -230,8 +230,8 @@ const ThreadReplies = React.memo(function ThreadReplies({
                 minWidth: 0,
                 backgroundColor: C.muted,
                 border: `1px solid ${C.line}`,
-                borderRadius: 14,
-                padding: '10px 12px',
+                borderRadius: 16,
+                padding: '12px 12px',
               }}
             >
               <div
@@ -244,13 +244,13 @@ const ThreadReplies = React.memo(function ThreadReplies({
               >
                 <div style={{display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexWrap: 'wrap'}}>
                   <BText
-                    size={14}
+                    variant="footnote"
                     weight={700}
                     style={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
                   >
                     {reply.authorName}
                   </BText>
-                  <BText size={12} color={C.soft}>
+                  <BText variant="caption1" color={C.soft}>
                     · {formatRelativeTime(reply.createdAtMs)}
                   </BText>
                 </div>
@@ -268,7 +268,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
                           borderRadius: 8,
                           background: C.berry,
                           color: C.onBerry,
-                          padding: '3px 10px',
+                          padding: '4px 12px',
                           fontSize: 12,
                           fontWeight: 700,
                         }}
@@ -285,7 +285,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
                           borderRadius: 8,
                           background: C.card,
                           color: C.soft,
-                          padding: '3px 9px',
+                          padding: '4px 8px',
                           fontSize: 12,
                           fontWeight: 600,
                         }}
@@ -347,7 +347,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
               flex: 1,
               minWidth: 0,
               minHeight: 40,
-              padding: '8px 14px',
+              padding: '8px 12px',
               borderRadius: 12,
               backgroundColor: C.muted,
               border: `1px solid ${C.line}`,
@@ -391,8 +391,8 @@ const ThreadReplies = React.memo(function ThreadReplies({
                 gap: 6,
                 background: anon ? C.muted : 'transparent',
                 border: `1px solid ${anon ? C.ink : C.line}`,
-                borderRadius: 10,
-                padding: '4px 10px',
+                borderRadius: 12,
+                padding: '4px 12px',
                 fontSize: 12,
                 fontWeight: 600,
                 color: anon ? C.ink : C.soft,
@@ -401,7 +401,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
               <EyeOff size={13} />
               {anon ? 'Balas sebagai Anonim' : 'Balas anonim'}
             </button>
-            <BText size={12} color={C.soft} tabular>
+            <BText variant="caption1" color={C.soft} tabular>
               {draft.length}/{MAX_REPLY_LEN}
             </BText>
           </div>
@@ -570,7 +570,7 @@ const PostCard = React.memo(function PostCard({
               }}
             >
               <div style={{display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, flexWrap: 'wrap'}}>
-                <BText size={15.5} weight={700} color={C.ink}>
+                <BText variant="subheadline" weight={700} color={C.ink}>
                   {post.authorName}
                 </BText>
                 {post.anonymous && (
@@ -584,7 +584,7 @@ const PostCard = React.memo(function PostCard({
                     · Anonim
                   </span>
                 )}
-                <BText size={12.5} color={C.soft}>
+                <BText variant="caption1" color={C.soft}>
                   · {formatRelativeTime(post.createdAtMs)}
                 </BText>
               </div>
@@ -613,7 +613,7 @@ const PostCard = React.memo(function PostCard({
                           borderRadius: 8,
                           background: C.ink,
                           color: C.paper,
-                          padding: '3px 10px',
+                          padding: '4px 12px',
                           fontSize: 12,
                           fontWeight: 600,
                         }}
@@ -630,7 +630,7 @@ const PostCard = React.memo(function PostCard({
                           borderRadius: 8,
                           background: C.card,
                           color: C.soft,
-                          padding: '3px 9px',
+                          padding: '4px 8px',
                           fontSize: 12,
                           fontWeight: 600,
                         }}
@@ -662,20 +662,20 @@ const PostCard = React.memo(function PostCard({
             {isHiddenByReports ? (
               <div
                 style={{
-                  margin: '8px 0 10px',
-                  padding: '10px 14px',
-                  borderRadius: 14,
+                  margin: '8px 0 12px',
+                  padding: '12px 12px',
+                  borderRadius: 16,
                   backgroundColor: C.sun,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
+                  gap: 12,
                   flexWrap: 'wrap',
                 }}
               >
                 <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
                   <ShieldAlert size={16} color={C.amberInk} />
-                  <BText size={14} color={C.amberInk}>
+                  <BText variant="footnote" color={C.amberInk}>
                     Utas ini mendapat {post.reportCount} laporan komunitas.
                   </BText>
                 </div>
@@ -686,7 +686,7 @@ const PostCard = React.memo(function PostCard({
                   style={{
                     minHeight: 32,
                     border: `1px solid color-mix(in srgb, ${C.amberInk} 27%, transparent)`,
-                    borderRadius: 10,
+                    borderRadius: 12,
                     background: C.card,
                     color: C.amberInk,
                     padding: '4px 12px',
@@ -701,7 +701,7 @@ const PostCard = React.memo(function PostCard({
               <>
                 <p
                   style={{
-                    margin: '6px 0 10px',
+                    margin: '6px 0 12px',
                     fontSize: 15,
                     lineHeight: 1.52,
                     color: C.ink,
@@ -722,7 +722,7 @@ const PostCard = React.memo(function PostCard({
                       display: 'block',
                       width: '100%',
                       padding: 0,
-                      marginBottom: 10,
+                      marginBottom: 12,
                       borderRadius: 16,
                       overflow: 'hidden',
                       border: `1px solid ${C.line}`,
@@ -787,7 +787,7 @@ const PostCard = React.memo(function PostCard({
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 3,
+                      gap: 4,
                       border: 'none',
                       background: 'transparent',
                       padding: '4px 6px',
@@ -802,7 +802,7 @@ const PostCard = React.memo(function PostCard({
                         strokeWidth={2.2}
                       />
                     </Pop>
-                    <BText size={13.5} tabular weight={700} color={userVote === 1 ? C.leaf : C.ink}>
+                    <BText variant="footnote" tabular weight={700} color={userVote === 1 ? C.leaf : C.ink}>
                       {post.upCount}
                     </BText>
                   </button>
@@ -813,7 +813,7 @@ const PostCard = React.memo(function PostCard({
                   />
 
                   <BText
-                    size={12.5}
+                    variant="caption1"
                     tabular
                     weight={700}
                     color={netScore > 0 ? C.leaf : netScore < 0 ? C.danger : C.soft}
@@ -836,7 +836,7 @@ const PostCard = React.memo(function PostCard({
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 3,
+                      gap: 4,
                       border: 'none',
                       background: 'transparent',
                       padding: '4px 6px',
@@ -850,7 +850,7 @@ const PostCard = React.memo(function PostCard({
                       strokeWidth={2.2}
                     />
                     {post.downCount > 0 && (
-                      <BText size={12.5} tabular color={userVote === -1 ? C.ink : C.soft}>
+                      <BText variant="caption1" tabular color={userVote === -1 ? C.ink : C.soft}>
                         {post.downCount}
                       </BText>
                     )}
@@ -868,11 +868,11 @@ const PostCard = React.memo(function PostCard({
                     minHeight: 32,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 5,
+                    gap: 6,
                     background: expanded ? C.muted : 'transparent',
                     border: expanded ? `1px solid ${C.stroke}` : '1px solid transparent',
-                    borderRadius: 10,
-                    padding: '3px 9px',
+                    borderRadius: 12,
+                    padding: '4px 8px',
                     color: expanded ? C.ink : C.soft,
                   }}
                 >
@@ -882,7 +882,7 @@ const PostCard = React.memo(function PostCard({
                     color={expanded ? C.ink : C.soft}
                     strokeWidth={2.1}
                   />
-                  <BText size={13} tabular weight={600} color={expanded ? C.ink : C.soft}>
+                  <BText variant="caption1" tabular weight={600} color={expanded ? C.ink : C.soft}>
                     {post.replyCount}
                   </BText>
                 </button>
@@ -905,15 +905,15 @@ const PostCard = React.memo(function PostCard({
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 6,
-                    borderRadius: 10,
+                    borderRadius: 12,
                     border: `1px solid ${showAI || aiResult ? C.ink : C.line}`,
                     backgroundColor: showAI || aiResult ? C.muted : 'transparent',
-                    padding: '4px 11px',
+                    padding: '4px 12px',
                     color: C.ink,
                   }}
                 >
                   <ScanSearch size={14} color={showAI || aiResult ? C.ink : C.soft} />
-                  <BText size={12.5} weight={600} color={C.ink}>
+                  <BText variant="caption1" weight={600} color={C.ink}>
                     Cek AI
                   </BText>
                 </button>
@@ -930,17 +930,17 @@ const PostCard = React.memo(function PostCard({
                     minHeight: 36,
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 5,
+                    gap: 6,
                     background: 'transparent',
                     border: 'none',
-                    borderRadius: 10,
+                    borderRadius: 12,
                     padding: '4px 8px',
                     color: copied ? C.leaf : C.soft,
                   }}
                 >
                   {copied ? <Check size={15} color={C.leaf} /> : <Share2 size={15} />}
                   {copied && (
-                    <BText size={12.5} weight={600} color={C.leaf}>
+                    <BText variant="caption1" weight={600} color={C.leaf}>
                       Tersalin
                     </BText>
                   )}
@@ -967,17 +967,17 @@ const PostCard = React.memo(function PostCard({
                       minHeight: 36,
                       display: 'inline-flex',
                       alignItems: 'center',
-                      gap: 5,
+                      gap: 6,
                       background: reported || showReport ? C.muted : 'transparent',
                       border: reported || showReport ? `1px solid ${C.line}` : '1px solid transparent',
-                      borderRadius: 10,
+                      borderRadius: 12,
                       padding: '4px 8px',
                       color: reported || showReport ? C.ink : C.soft,
                     }}
                   >
                     <Flag size={14} color={reported || showReport ? C.ink : C.soft} />
                     {reported && (
-                      <BText size={12} weight={600} color={C.ink}>
+                      <BText variant="caption1" weight={600} color={C.ink}>
                         Dilaporkan
                       </BText>
                     )}
@@ -992,17 +992,17 @@ const PostCard = React.memo(function PostCard({
                 onSubmit={(e) => void handleReportSubmit(e)}
                 style={{
                   marginTop: 12,
-                  padding: '12px 14px',
-                  borderRadius: 14,
+                  padding: '12px 12px',
+                  borderRadius: 16,
                   backgroundColor: C.muted,
                   border: `1px solid ${C.line}`,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 10,
+                  gap: 12,
                 }}
               >
                 <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
-                  <BText size={13.5} weight={700} color={C.ink}>
+                  <BText variant="footnote" weight={700} color={C.ink}>
                     Laporkan utas ini
                   </BText>
                   <button
@@ -1025,11 +1025,11 @@ const PostCard = React.memo(function PostCard({
                         className="bk-press"
                         style={{
                           minHeight: 30,
-                          borderRadius: 9,
+                          borderRadius: 8,
                           border: `1px solid ${active ? C.ink : C.line}`,
                           backgroundColor: active ? C.ink : C.card,
                           color: active ? C.paper : C.ink,
-                          padding: '3px 10px',
+                          padding: '4px 12px',
                           fontSize: 12,
                           fontWeight: 600,
                         }}
@@ -1075,14 +1075,14 @@ const PostCard = React.memo(function PostCard({
             {showAI && (
               <div
                 style={{
-                  marginTop: 10,
-                  padding: '12px 14px',
-                  borderRadius: 14,
+                  marginTop: 12,
+                  padding: '12px 12px',
+                  borderRadius: 16,
                   backgroundColor: C.muted,
                   border: `1px solid ${C.line}`,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 10,
+                  gap: 12,
                 }}
               >
                 <div
@@ -1096,7 +1096,7 @@ const PostCard = React.memo(function PostCard({
                 >
                   <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
                     <Globe size={15} color={C.soft} />
-                    <BText size={13.5} weight={700} color={C.ink}>
+                    <BText variant="footnote" weight={700} color={C.ink}>
                       Asisten Fakta Tide · Pencarian Web
                     </BText>
                   </div>
@@ -1108,11 +1108,11 @@ const PostCard = React.memo(function PostCard({
                       className="bk-press"
                       style={{
                         minHeight: 32,
-                        borderRadius: 9,
+                        borderRadius: 8,
                         border: `1px solid ${C.line}`,
                         backgroundColor: C.card,
                         color: C.ink,
-                        padding: '4px 11px',
+                        padding: '4px 12px',
                         fontSize: 12,
                         fontWeight: 600,
                       }}
@@ -1133,7 +1133,7 @@ const PostCard = React.memo(function PostCard({
                 {aiLoading ? (
                   <TextSkeleton label="Menelusuri sumber web & membaca utas" />
                 ) : aiError ? (
-                  <BText size={13.5} color={C.danger}>
+                  <BText variant="footnote" color={C.danger}>
                     {aiError}
                   </BText>
                 ) : aiResult ? (
@@ -1147,7 +1147,7 @@ const PostCard = React.memo(function PostCard({
                             color: vStyle.ink,
                             border: `1px solid ${vStyle.border}`,
                             borderRadius: 8,
-                            padding: '3px 10px',
+                            padding: '4px 12px',
                             fontSize: 12,
                             fontWeight: 700,
                           }}
@@ -1175,12 +1175,12 @@ const PostCard = React.memo(function PostCard({
                               minHeight: 28,
                               display: 'inline-flex',
                               alignItems: 'center',
-                              gap: 5,
+                              gap: 6,
                               maxWidth: '100%',
                               borderRadius: 8,
                               backgroundColor: C.card,
                               border: `1px solid ${C.line}`,
-                              padding: '3px 9px',
+                              padding: '4px 8px',
                               fontSize: 11.5,
                               fontWeight: 600,
                               color: C.ink,
@@ -1640,12 +1640,12 @@ export const Community = React.memo(function Community({
             <div
               style={{
                 position: 'relative',
-                borderRadius: 22,
+                borderRadius: 24,
                 overflow: 'hidden',
                 background: `linear-gradient(155deg, color-mix(in srgb, ${phaseMood.wash} 46%, ${C.card}) 0%, ${C.card} 62%)`,
                 border: `1px solid color-mix(in srgb, ${phaseMood.accent} 24%, var(--c-line))`,
                 boxShadow: `0 10px 26px -18px color-mix(in srgb, ${phaseMood.accent} 42%, rgba(31, 29, 26, 0.22))`,
-                padding: 18,
+                padding: 16,
               }}
             >
               <div
@@ -1701,7 +1701,7 @@ export const Community = React.memo(function Community({
                       style={{
                         position: 'relative',
                         marginTop: 8,
-                        borderRadius: 14,
+                        borderRadius: 16,
                         overflow: 'hidden',
                         border: `1px solid ${C.line}`,
                         backgroundColor: C.muted,
@@ -1757,11 +1757,11 @@ export const Community = React.memo(function Community({
                       className="bk-press"
                       style={{
                         minHeight: 30,
-                        borderRadius: 9,
+                        borderRadius: 8,
                         border: active ? `1px solid ${C.ink}` : `1px solid ${C.line}`,
                         backgroundColor: active ? C.ink : C.paper,
                         color: active ? C.paper : C.soft,
-                        padding: '3px 10px',
+                        padding: '4px 12px',
                         fontSize: 12,
                         fontWeight: active ? 600 : 500,
                       }}
@@ -1778,8 +1778,8 @@ export const Community = React.memo(function Community({
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: 10,
-                  paddingTop: 10,
+                  gap: 12,
+                  paddingTop: 12,
                   borderTop: `1px solid ${C.line}`,
                   flexWrap: 'wrap',
                 }}
@@ -1808,7 +1808,7 @@ export const Community = React.memo(function Community({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 6,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       border: `1px solid ${imageData ? C.leaf : C.line}`,
                       backgroundColor: imageData ? C.mint : C.muted,
                       color: imageData ? C.leaf : C.soft,
@@ -1831,11 +1831,11 @@ export const Community = React.memo(function Community({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 6,
-                      borderRadius: 10,
+                      borderRadius: 12,
                       border: `1px solid ${anonymous ? C.ink : C.line}`,
                       backgroundColor: anonymous ? C.muted : C.paper,
                       color: anonymous ? C.ink : C.soft,
-                      padding: '5px 11px',
+                      padding: '6px 12px',
                       fontSize: 12,
                       fontWeight: 600,
                     }}
@@ -1845,9 +1845,9 @@ export const Community = React.memo(function Community({
                   </button>
                 </div>
 
-                <div style={{display: 'flex', alignItems: 'center', gap: 10}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: 12}}>
                   <BText
-                    size={12}
+                    variant="caption1"
                     tabular
                     color={draft.length > MAX_POST_LEN - 40 ? C.danger : C.soft}
                   >
@@ -1905,7 +1905,7 @@ export const Community = React.memo(function Community({
                   style={{
                     width: '100%',
                     minHeight: 42,
-                    padding: '8px 14px 8px 38px',
+                    padding: '8px 12px 8px 40px',
                     borderRadius: 12,
                     border: `1px solid ${C.line}`,
                     backgroundColor: C.card,
@@ -1949,17 +1949,17 @@ export const Community = React.memo(function Community({
               <div style={{display: 'flex', justifyContent: 'center', marginBottom: 6}}>
                 <Mascot phase="komunitas" size={100} animate={false} />
               </div>
-              <BText title size={22} weight={700} style={{display: 'block'}}>
+              <BText title variant="title3" weight={700} style={{display: 'block'}}>
                 {posts.length === 0 ? 'Belum ada utas di sini' : 'Tidak ada utas yang cocok'}
               </BText>
-              <BText size={14.5} color={C.soft} style={{display: 'block', marginTop: 4}}>
+              <BText variant="footnote" color={C.soft} style={{display: 'block', marginTop: 4}}>
                 {posts.length === 0
                   ? 'Yuk jadi yang pertama menyapa atau berbagi tips siklus hari ini!'
                   : 'Coba pilih topik lain atau hapus kata pencarian.'}
               </BText>
             </Sketch>
           ) : (
-            <div className="flex flex-col gap-3.5">
+            <div className="flex flex-col gap-3">
               {visiblePosts.map((post) => (
                 <PostCard
                   key={post.id}
@@ -1992,11 +1992,11 @@ export const Community = React.memo(function Community({
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 12}}>
               <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
                 <Hash size={16} color={C.soft} />
-                <BText title size={17} weight={700}>
+                <BText title variant="callout" weight={700}>
                   Topik hangat
                 </BText>
               </div>
-              <BText size={11.5} color={C.soft} tabular>
+              <BText variant="caption2" color={C.soft} tabular>
                 {posts.length} utas
               </BText>
             </div>
@@ -2016,17 +2016,17 @@ export const Community = React.memo(function Community({
                       justifyContent: 'space-between',
                       width: '100%',
                       minHeight: 38,
-                      padding: '7px 11px',
-                      borderRadius: 11,
+                      padding: '8px 12px',
+                      borderRadius: 12,
                       border: `1px solid ${active ? C.ink : 'transparent'}`,
                       backgroundColor: active ? C.muted : 'transparent',
                       textAlign: 'left',
                     }}
                   >
-                    <BText size={13.5} weight={active ? 700 : 500} color={C.ink}>
+                    <BText variant="footnote" weight={active ? 700 : 500} color={C.ink}>
                       #{t.label}
                     </BText>
-                    <BText size={12} tabular color={C.soft}>
+                    <BText variant="caption1" tabular color={C.soft}>
                       {count} utas
                     </BText>
                   </button>
@@ -2040,16 +2040,16 @@ export const Community = React.memo(function Community({
               type="button"
               aria-expanded={factOpen}
               onClick={() => setFactOpen((v) => !v)}
-              className="bk-press flex w-full items-center justify-between gap-3 border-none bg-transparent px-4 py-3.5 text-left"
+              className="bk-press flex w-full items-center justify-between gap-3 border-none bg-transparent px-4 py-3 text-left"
             >
-              <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-3">
                 <Globe size={16} color={C.soft} style={{flexShrink: 0}} />
                 <div className="min-w-0">
-                  <BText title size={15.5} weight={700} color={C.ink} style={{display: 'block'}}>
+                  <BText title variant="subheadline" weight={700} color={C.ink} style={{display: 'block'}}>
                     Cek Fakta & Tanya AI
                   </BText>
                   {!factOpen && (
-                    <BText size={12} color={C.soft} style={{display: 'block', marginTop: 1}}>
+                    <BText variant="caption1" color={C.soft} style={{display: 'block', marginTop: 2}}>
                       Verifikasi info utas lewat web terkini
                     </BText>
                   )}
@@ -2067,7 +2067,7 @@ export const Community = React.memo(function Community({
             </button>
             {factOpen && (
               <div className="border-t px-4 pt-3 pb-4" style={{borderColor: C.line}}>
-                <BText size={13.5} color={C.soft} style={{display: 'block', lineHeight: 1.55}}>
+                <BText variant="footnote" color={C.soft} style={{display: 'block', lineHeight: 1.55}}>
                   Ketuk tombol <strong style={{color: C.ink}}>Cek AI</strong> di utas mana saja untuk memeriksa kebenaran info
                   lewat pencarian web terkini atau bertanya soal isi & gambar utas.
                 </BText>
@@ -2080,16 +2080,16 @@ export const Community = React.memo(function Community({
               type="button"
               aria-expanded={safetyOpen}
               onClick={() => setSafetyOpen((v) => !v)}
-              className="bk-press flex w-full items-center justify-between gap-3 border-none bg-transparent px-4 py-3.5 text-left"
+              className="bk-press flex w-full items-center justify-between gap-3 border-none bg-transparent px-4 py-3 text-left"
             >
-              <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-3">
                 <ShieldCheck size={16} color={C.soft} style={{flexShrink: 0}} />
                 <div className="min-w-0">
-                  <BText title size={15.5} weight={700} color={C.ink} style={{display: 'block'}}>
+                  <BText title variant="subheadline" weight={700} color={C.ink} style={{display: 'block'}}>
                     Ruang aman Tide
                   </BText>
                   {!safetyOpen && (
-                    <BText size={12} color={C.soft} style={{display: 'block', marginTop: 1}}>
+                    <BText variant="caption1" color={C.soft} style={{display: 'block', marginTop: 2}}>
                       Panduan singkat & mode anonim
                     </BText>
                   )}
@@ -2110,7 +2110,7 @@ export const Community = React.memo(function Community({
                 <ul
                   style={{
                     margin: 0,
-                    paddingLeft: 18,
+                    paddingLeft: 16,
                     fontSize: 13.5,
                     lineHeight: 1.55,
                     color: C.soft,
@@ -2126,16 +2126,16 @@ export const Community = React.memo(function Community({
                 {profile.favoriteSticker && (
                   <div
                     style={{
-                      marginTop: 10,
+                      marginTop: 12,
                       display: 'flex',
                       alignItems: 'center',
                       gap: 8,
-                      paddingTop: 10,
+                      paddingTop: 12,
                       borderTop: `1px solid ${C.line}`,
                     }}
                   >
                     <LiveSticker id={profile.favoriteSticker} size={24} />
-                    <BText size={12.5} color={C.soft}>
+                    <BText variant="caption1" color={C.soft}>
                       Lencana stiker favoritmu tampil saat tidak anonim.
                     </BText>
                   </div>
@@ -2169,10 +2169,10 @@ export const Community = React.memo(function Community({
               <Sketch fill={C.card} pad={16} lift={4}>
                 <div style={{display: 'flex', justifyContent: 'space-between', gap: 8}}>
                   <div>
-                    <BText title size={22} style={{display: 'block'}}>
+                    <BText title variant="title3" style={{display: 'block'}}>
                       Masuk untuk ikut mengobrol
                     </BText>
-                    <BText size={14.5} color={C.soft}>
+                    <BText variant="footnote" color={C.soft}>
                       Baca semua utas dengan bebas. Masuk dulu untuk kirim utas, foto, vote, atau membalas.
                     </BText>
                   </div>
@@ -2207,7 +2207,7 @@ export const Community = React.memo(function Community({
                   />
                 </div>
                 {authMsg && (
-                  <BText size={13.5} color={C.danger} style={{display: 'block', marginTop: 8}}>
+                  <BText variant="footnote" color={C.danger} style={{display: 'block', marginTop: 8}}>
                     {authMsg}
                   </BText>
                 )}
@@ -2264,7 +2264,7 @@ export const Community = React.memo(function Community({
             style={{
               maxWidth: '100%',
               maxHeight: '88vh',
-              borderRadius: 18,
+              borderRadius: 20,
               boxShadow: '0 20px 50px rgba(0,0,0,0.45)',
             }}
           />
@@ -2279,7 +2279,7 @@ export const Community = React.memo(function Community({
               role="status"
               style={{
                 borderRadius: 999,
-                padding: '9px 18px',
+                padding: '8px 16px',
                 backgroundColor: 'var(--c-card-glass)',
                 backdropFilter: 'blur(14px)',
                 WebkitBackdropFilter: 'blur(14px)',
@@ -2287,7 +2287,7 @@ export const Community = React.memo(function Community({
                 boxShadow: '0 10px 28px -12px var(--c-drop-shadow)',
               }}
             >
-              <BText size={13.5} weight={600} color={C.ink} style={{display: 'block', textAlign: 'center'}}>
+              <BText variant="footnote" weight={600} color={C.ink} style={{display: 'block', textAlign: 'center'}}>
                 {toast}
               </BText>
             </div>

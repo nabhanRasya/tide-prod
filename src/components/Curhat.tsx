@@ -141,7 +141,7 @@ const Bubble = ({
 }) => (
   <div
     style={{
-      padding: '9px 13px',
+      padding: '8px 12px',
       borderRadius: 16,
       backgroundColor: mine ? C.ink : C.card,
       border: mine ? `1px solid ${C.ink}` : `1px solid ${C.line}`,
@@ -179,10 +179,10 @@ function SettingToggle({
       }}
     >
       <div className="min-w-0 flex-1">
-        <BText size={12.5} weight={600} color={C.ink} style={{display: 'block'}}>
+        <BText variant="caption1" weight={600} color={C.ink} style={{display: 'block'}}>
           {label}
         </BText>
-        <BText size={11} color={C.soft} style={{display: 'block', lineHeight: 1.35, marginTop: 1}}>
+        <BText variant="caption2" color={C.soft} style={{display: 'block', lineHeight: 1.35, marginTop: 2}}>
           {hint}
         </BText>
       </div>
@@ -644,7 +644,7 @@ export function Curhat({
   const sidebarContent = (
     <div className="flex h-full min-h-0 flex-col" style={{backgroundColor: C.card}}>
       {/* Sidebar Top Switcher */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2.5" style={{borderColor: C.line}}>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-3" style={{borderColor: C.line}}>
         <div
           className="grid flex-1 grid-cols-2 rounded-lg p-0.5"
           style={{backgroundColor: C.muted, border: `1px solid ${C.line}`}}
@@ -657,7 +657,7 @@ export function Curhat({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSetSidebarTab?.(t)}
-                className="bk-press rounded-md border-none py-1.5 text-[12px] font-semibold"
+                className="bk-press rounded-md border-none py-1.5 text-caption1 font-semibold"
                 style={{
                   backgroundColor: active ? C.card : 'transparent',
                   color: active ? C.ink : C.soft,
@@ -686,7 +686,7 @@ export function Curhat({
             <button
               type="button"
               onClick={handleNewChat}
-              className="bk-press flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-[12.5px] font-semibold"
+              className="bk-press flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2 text-caption1 font-semibold"
               style={{
                 backgroundColor: C.ink,
                 borderColor: C.ink,
@@ -700,7 +700,7 @@ export function Curhat({
 
             {threads.length >= 4 && (
               <label
-                className="flex items-center gap-2 rounded-lg border px-2.5 py-1.5"
+                className="flex items-center gap-2 rounded-lg border px-3 py-1.5"
                 style={{backgroundColor: C.paper, borderColor: C.line}}
               >
                 <Search size={13} color={C.soft} />
@@ -710,7 +710,7 @@ export function Curhat({
                   onChange={(e) => setHistoryQuery(e.target.value)}
                   placeholder="Cari riwayat…"
                   aria-label="Cari riwayat obrolan"
-                  className="w-full border-none bg-transparent text-[12px] outline-none"
+                  className="w-full border-none bg-transparent text-caption1 outline-none"
                   style={{color: C.ink}}
                 />
                 {historyQuery && (
@@ -732,7 +732,7 @@ export function Curhat({
             {filteredThreads.length === 0 ? (
               <div className="px-3 py-8 text-center">
                 <MessageSquare size={20} color={C.soft} style={{margin: '0 auto 8px', opacity: 0.6}} />
-                <BText size={12} color={C.soft} style={{display: 'block', lineHeight: 1.45}}>
+                <BText variant="caption1" color={C.soft} style={{display: 'block', lineHeight: 1.45}}>
                   {historyQuery
                     ? 'Tidak ada obrolan yang cocok.'
                     : 'Obrolanmu akan tersimpan otomatis di sini.'}
@@ -753,7 +753,7 @@ export function Curhat({
                     >
                       {confirming ? (
                         <div className="flex flex-1 items-center justify-between gap-1.5 px-1 py-0.5">
-                          <BText size={11.5} weight={600} color={C.ink}>
+                          <BText variant="caption2" weight={600} color={C.ink}>
                             Hapus obrolan?
                           </BText>
                           <div className="flex items-center gap-1">
@@ -763,7 +763,7 @@ export function Curhat({
                                 onDeleteThread?.(thread.id);
                                 setConfirmDeleteId(null);
                               }}
-                              className="bk-press rounded-md border-none px-2 py-0.5 text-[11px] font-semibold"
+                              className="bk-press rounded-md border-none px-2 py-0.5 text-caption2 font-semibold"
                               style={{backgroundColor: C.ink, color: C.paper}}
                             >
                               Ya
@@ -771,7 +771,7 @@ export function Curhat({
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="bk-press rounded-md border px-2 py-0.5 text-[11px] font-medium"
+                              className="bk-press rounded-md border px-2 py-0.5 text-caption2 font-medium"
                               style={{backgroundColor: C.card, borderColor: C.line, color: C.soft}}
                             >
                               Batal
@@ -791,7 +791,7 @@ export function Curhat({
                             className="min-w-0 flex-1 border-none bg-transparent px-1 py-0.5 text-left"
                           >
                             <BText
-                              size={12.5}
+                              variant="caption1"
                               weight={active ? 600 : 500}
                               color={C.ink}
                               style={{
@@ -803,7 +803,7 @@ export function Curhat({
                             >
                               {thread.title}
                             </BText>
-                            <BText size={11} color={C.soft} tabular style={{display: 'block'}}>
+                            <BText variant="caption2" color={C.soft} tabular style={{display: 'block'}}>
                               {formatRelativeShort(thread.updatedAt)}
                             </BText>
                           </button>
@@ -829,7 +829,7 @@ export function Curhat({
             <div className="shrink-0 border-t px-3 py-2" style={{borderColor: C.line}}>
               {confirmClearAll ? (
                 <div className="flex items-center justify-between gap-2">
-                  <BText size={11.5} color={C.ink} weight={600}>
+                  <BText variant="caption2" color={C.ink} weight={600}>
                     Hapus semua?
                   </BText>
                   <div className="flex items-center gap-1.5">
@@ -839,7 +839,7 @@ export function Curhat({
                         onClearAllThreads?.();
                         setConfirmClearAll(false);
                       }}
-                      className="bk-press rounded-md border-none px-2 py-1 text-[11px] font-semibold"
+                      className="bk-press rounded-md border-none px-2 py-1 text-caption2 font-semibold"
                       style={{backgroundColor: C.ink, color: C.paper}}
                     >
                       Ya
@@ -847,7 +847,7 @@ export function Curhat({
                     <button
                       type="button"
                       onClick={() => setConfirmClearAll(false)}
-                      className="bk-press rounded-md border px-2 py-1 text-[11px]"
+                      className="bk-press rounded-md border px-2 py-1 text-caption2"
                       style={{backgroundColor: C.paper, borderColor: C.line, color: C.soft}}
                     >
                       Batal
@@ -858,7 +858,7 @@ export function Curhat({
                 <button
                   type="button"
                   onClick={() => setConfirmClearAll(true)}
-                  className="bk-press flex w-full items-center justify-center gap-1.5 rounded-lg border-none bg-transparent py-1 text-[11.5px] font-medium"
+                  className="bk-press flex w-full items-center justify-center gap-1.5 rounded-lg border-none bg-transparent py-1 text-caption2 font-medium"
                   style={{color: C.soft}}
                 >
                   <Trash2 size={12} />
@@ -869,10 +869,10 @@ export function Curhat({
           )}
         </div>
       ) : (
-        <div className="bk-scroll flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-3">
+        <div className="bk-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3">
           {/* Nama Asisten */}
           <div>
-            <label htmlFor="curhat-assistant-name" className="mb-1 block text-[11.5px] font-semibold" style={{color: C.soft}}>
+            <label htmlFor="curhat-assistant-name" className="mb-1 block text-caption2 font-semibold" style={{color: C.soft}}>
               Nama asisten
             </label>
             <input
@@ -882,7 +882,7 @@ export function Curhat({
               value={settings.assistantName}
               onChange={(e) => onUpdateSettings?.({assistantName: e.target.value})}
               placeholder="Binar"
-              className="w-full rounded-xl border px-3 py-1.5 text-[13px] font-medium outline-none"
+              className="w-full rounded-xl border px-3 py-1.5 text-footnote font-medium outline-none"
               style={{
                 backgroundColor: C.paper,
                 borderColor: C.line,
@@ -893,7 +893,7 @@ export function Curhat({
 
           {/* Gaya bahasa */}
           <div>
-            <div className="mb-1 text-[11.5px] font-semibold" style={{color: C.soft}}>
+            <div className="mb-1 text-caption2 font-semibold" style={{color: C.soft}}>
               Gaya bahasa
             </div>
             <div
@@ -908,7 +908,7 @@ export function Curhat({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onUpdateSettings?.({tone: opt.id})}
-                    className="bk-press rounded-lg border-none py-1.5 text-[11.5px] font-semibold"
+                    className="bk-press rounded-lg border-none py-1.5 text-caption2 font-semibold"
                     style={{
                       backgroundColor: active ? C.ink : 'transparent',
                       color: active ? C.paper : C.soft,
@@ -923,7 +923,7 @@ export function Curhat({
 
           {/* Panjang jawaban */}
           <div>
-            <div className="mb-1 text-[11.5px] font-semibold" style={{color: C.soft}}>
+            <div className="mb-1 text-caption2 font-semibold" style={{color: C.soft}}>
               Panjang jawaban
             </div>
             <div
@@ -938,7 +938,7 @@ export function Curhat({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onUpdateSettings?.({length: opt.id})}
-                    className="bk-press rounded-lg border-none py-1.5 text-[11.5px] font-semibold"
+                    className="bk-press rounded-lg border-none py-1.5 text-caption2 font-semibold"
                     style={{
                       backgroundColor: active ? C.ink : 'transparent',
                       color: active ? C.paper : C.soft,
@@ -970,10 +970,10 @@ export function Curhat({
           {/* Instruksi tambahan */}
           <div>
             <div className="mb-1 flex items-center justify-between">
-              <label htmlFor="curhat-custom-instruction" className="text-[11.5px] font-semibold" style={{color: C.soft}}>
+              <label htmlFor="curhat-custom-instruction" className="text-caption2 font-semibold" style={{color: C.soft}}>
                 Instruksi tambahan
               </label>
-              <BText size={10.5} tabular color={C.soft}>
+              <BText variant="caption2" tabular color={C.soft}>
                 {settings.customInstruction.length}/300
               </BText>
             </div>
@@ -984,7 +984,7 @@ export function Curhat({
               value={settings.customInstruction}
               onChange={(e) => onUpdateSettings?.({customInstruction: e.target.value})}
               placeholder="Contoh: panggil aku Kak, pakai poin singkat bila menjelaskan tips."
-              className="w-full resize-none rounded-xl border px-3 py-1.5 text-[12px] leading-[1.4] outline-none"
+              className="w-full resize-none rounded-xl border px-3 py-1.5 text-caption1 leading-[1.4] outline-none"
               style={{
                 backgroundColor: C.paper,
                 borderColor: C.line,
@@ -1002,14 +1002,14 @@ export function Curhat({
           >
             <span className="flex items-center gap-2">
               <Sparkles size={14} color={C.soft} />
-              <BText size={12.5} weight={600} color={C.ink}>
+              <BText variant="caption1" weight={600} color={C.ink}>
                 Kemampuan {assistantName}
               </BText>
             </span>
             <ArrowUpRight size={14} color={C.soft} />
           </button>
 
-          <BText size={11} color={C.soft} style={{textAlign: 'center', marginTop: 'auto', paddingTop: 4}}>
+          <BText variant="caption2" color={C.soft} style={{textAlign: 'center', marginTop: 'auto', paddingTop: 4}}>
             Tersimpan otomatis di perangkat ini.
           </BText>
         </div>
@@ -1064,7 +1064,7 @@ export function Curhat({
             className="hidden shrink-0 items-center justify-between gap-3 border-b px-4 py-2 md:flex"
             style={{borderColor: C.line, backgroundColor: C.card}}
           >
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => onToggleSidebar?.()}
@@ -1080,11 +1080,11 @@ export function Curhat({
                 <PanelLeft size={17} strokeWidth={2} />
               </button>
               <div className="flex min-w-0 items-baseline gap-2">
-                <BText title size={16.5} weight={700} style={{display: 'block'}}>
+                <BText title variant="callout" weight={700} style={{display: 'block'}}>
                   {assistantName}
                 </BText>
                 <BText
-                  size={11.5}
+                  variant="caption2"
                   color={C.soft}
                   weight={500}
                   style={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
@@ -1124,7 +1124,7 @@ export function Curhat({
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 10,
+                gap: 12,
                 minHeight: '100%',
                 justifyContent: shown.length ? 'flex-end' : 'center',
               }}
@@ -1136,7 +1136,7 @@ export function Curhat({
                     flexDirection: 'column',
                     alignItems: 'center',
                     gap: 8,
-                    padding: '6px 0 10px',
+                    padding: '6px 0 12px',
                   }}
                 >
                   <Mascot phase="empty" size={88} />
@@ -1144,13 +1144,13 @@ export function Curhat({
                   <div style={{textAlign: 'center', maxWidth: 360, marginTop: 2}}>
                     <BText
                       title
-                      size={21}
+                      variant="body"
                       weight={700}
                       style={{display: 'block', textWrap: 'balance', letterSpacing: '-0.02em'}}
                     >
                       {name ? `Hai ${name}, aku ${assistantName}` : `Hai, aku ${assistantName}`}
                     </BText>
-                    <BText size={12.5} color={C.soft} style={{display: 'block', marginTop: 3}}>
+                    <BText variant="caption1" color={C.soft} style={{display: 'block', marginTop: 4}}>
                       Cerita, catat harian, atau tanyakan apa pun soal siklusmu.
                     </BText>
                   </div>
@@ -1161,7 +1161,7 @@ export function Curhat({
                         key={say}
                         type="button"
                         onClick={() => send(say)}
-                        className="bk-press flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left"
+                        className="bk-press flex items-center gap-3 rounded-xl px-3 py-3 text-left"
                         style={{
                           backgroundColor: C.card,
                           border: `1px solid ${C.line}`,
@@ -1169,7 +1169,7 @@ export function Curhat({
                         }}
                       >
                         <Icon size={15} color={C.soft} strokeWidth={2} />
-                        <BText size={12.5} weight={600} color={C.ink} style={{flex: 1, minWidth: 0, lineHeight: 1.3}}>
+                        <BText variant="caption1" weight={600} color={C.ink} style={{flex: 1, minWidth: 0, lineHeight: 1.3}}>
                           {say}
                         </BText>
                         <ArrowUpRight size={13} color={C.soft} style={{flexShrink: 0, opacity: 0.55}} />
@@ -1181,7 +1181,7 @@ export function Curhat({
                 <>
                   <div className="my-1 flex items-center gap-3">
                     <div style={{flex: 1, height: 1, backgroundColor: C.line}} />
-                    <BText size={11} color={C.soft}>
+                    <BText variant="caption2" color={C.soft}>
                       Tersimpan otomatis
                     </BText>
                     <div style={{flex: 1, height: 1, backgroundColor: C.line}} />
@@ -1204,7 +1204,7 @@ export function Curhat({
                             ) : (
                               <AlertTriangle size={14} color={C.amberInk} strokeWidth={2.2} style={{flexShrink: 0}} />
                             )}
-                            <BText size={12.5} weight={600} color={ok ? C.ink : C.amberInk} style={{flex: 1}}>
+                            <BText variant="caption1" weight={600} color={ok ? C.ink : C.amberInk} style={{flex: 1}}>
                               {ok ? `Tersimpan: ${m.content}` : m.content}
                             </BText>
                           </div>
@@ -1255,7 +1255,7 @@ export function Curhat({
                               style={{
                                 maxWidth: 210,
                                 maxHeight: 210,
-                                borderRadius: 14,
+                                borderRadius: 16,
                                 objectFit: 'cover',
                                 border: `1px solid ${C.line}`,
                               }}
@@ -1291,7 +1291,7 @@ export function Curhat({
                           {!mine && validSources.length > 0 && (
                             <div
                               aria-label="Sumber informasi web"
-                              style={{display: 'flex', flexWrap: 'wrap', gap: 5, maxWidth: '100%'}}
+                              style={{display: 'flex', flexWrap: 'wrap', gap: 6, maxWidth: '100%'}}
                             >
                               {validSources.map((src: any) => (
                                 <a
@@ -1299,7 +1299,7 @@ export function Curhat({
                                   href={src.href}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="bk-press inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 no-underline"
+                                  className="bk-press inline-flex items-center gap-1 rounded-full px-3 py-0.5 no-underline"
                                   style={{
                                     backgroundColor: C.card,
                                     border: `1px solid ${C.line}`,
@@ -1308,14 +1308,14 @@ export function Curhat({
                                 >
                                   <Globe size={11} color={C.soft} style={{flexShrink: 0}} />
                                   <BText
-                                    size={11}
+                                    variant="caption2"
                                     weight={600}
                                     color={C.ink}
                                     style={{overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}
                                   >
                                     {src.title}
                                   </BText>
-                                  <BText size={10.5} color={C.soft} style={{flexShrink: 0}}>
+                                  <BText variant="caption2" color={C.soft} style={{flexShrink: 0}}>
                                     · {src.domain}
                                   </BText>
                                 </a>
@@ -1326,8 +1326,8 @@ export function Curhat({
                           {!mine && m.pendingAction && (
                             <div
                               style={{
-                                padding: '10px 12px',
-                                borderRadius: 14,
+                                padding: '12px 12px',
+                                borderRadius: 16,
                                 backgroundColor: C.card,
                                 border: `1px solid ${m.pendingAction.status === 'pending' ? C.ink : C.line}`,
                                 display: 'flex',
@@ -1336,9 +1336,9 @@ export function Curhat({
                                 maxWidth: 300,
                               }}
                             >
-                              <div style={{display: 'flex', alignItems: 'center', gap: 7}}>
+                              <div style={{display: 'flex', alignItems: 'center', gap: 8}}>
                                 <ShieldAlert size={14} color={C.soft} style={{flexShrink: 0}} />
-                                <BText size={12.5} weight={600} color={C.ink}>
+                                <BText variant="caption1" weight={600} color={C.ink}>
                                   {m.pendingAction.label}
                                 </BText>
                               </div>
@@ -1347,7 +1347,7 @@ export function Curhat({
                                   <button
                                     type="button"
                                     onClick={() => onConfirmAction?.(m.pendingAction.id)}
-                                    className="bk-press flex-1 rounded-lg border-none px-3 py-1.5 text-[12px] font-semibold"
+                                    className="bk-press flex-1 rounded-lg border-none px-3 py-1.5 text-caption1 font-semibold"
                                     style={{minHeight: 32, backgroundColor: C.ink, color: C.paper}}
                                   >
                                     Konfirmasi
@@ -1355,14 +1355,14 @@ export function Curhat({
                                   <button
                                     type="button"
                                     onClick={() => onCancelAction?.(m.pendingAction.id)}
-                                    className="bk-press flex-1 rounded-lg border px-3 py-1.5 text-[12px] font-medium"
+                                    className="bk-press flex-1 rounded-lg border px-3 py-1.5 text-caption1 font-medium"
                                     style={{minHeight: 32, backgroundColor: C.paper, borderColor: C.line, color: C.ink}}
                                   >
                                     Batal
                                   </button>
                                 </div>
                               ) : (
-                                <BText size={11.5} color={C.soft} weight={600}>
+                                <BText variant="caption2" color={C.soft} weight={600}>
                                   {m.pendingAction.status === 'confirmed'
                                     ? 'Terkonfirmasi & dijalankan'
                                     : 'Dibatalkan'}
@@ -1380,7 +1380,7 @@ export function Curhat({
                               style={{color: C.soft}}
                             >
                               {copied ? <Check size={11.5} color={C.ink} /> : <Copy size={11.5} color={C.soft} />}
-                              <BText size={11} color={copied ? C.ink : C.soft}>
+                              <BText variant="caption2" color={copied ? C.ink : C.soft}>
                                 {copied ? 'Tersalin' : 'Salin'}
                               </BText>
                             </button>
@@ -1396,17 +1396,17 @@ export function Curhat({
                 <div
                   style={{
                     margin: '6px 0',
-                    padding: '10px 12px',
-                    borderRadius: 14,
+                    padding: '12px 12px',
+                    borderRadius: 16,
                     backgroundColor: C.sun,
                     border: `1px solid color-mix(in srgb, ${C.amberInk} 24%, transparent)`,
                     display: 'flex',
-                    gap: 10,
+                    gap: 12,
                     alignItems: 'flex-start',
                   }}
                 >
                   <AlertTriangle size={16} color={C.amberInk} style={{flexShrink: 0, marginTop: 2}} />
-                  <BText size={13} color={C.amberInk}>
+                  <BText variant="caption1" color={C.amberInk}>
                     Kamu tidak harus menanggung ini sendirian. Telepon <strong>119</strong> lalu tekan{' '}
                     <strong>8</strong> (konseling), atau <strong>112</strong> kalau sedang dalam bahaya.
                   </BText>
@@ -1418,7 +1418,7 @@ export function Curhat({
                   <Bubble>
                     <div className="flex items-center gap-2 py-0.5">
                       <TypingDots color={C.soft} />
-                      <BText size={12.5} color={C.soft}>
+                      <BText variant="caption1" color={C.soft}>
                         {assistantName} menyiapkan jawaban…
                       </BText>
                     </div>
@@ -1433,7 +1433,7 @@ export function Curhat({
                   style={{backgroundColor: C.muted, borderColor: C.line}}
                 >
                   <AlertTriangle size={14} color={C.soft} style={{flexShrink: 0}} />
-                  <BText size={12.5} weight={500} color={C.ink}>
+                  <BText variant="caption1" weight={500} color={C.ink}>
                     {error}
                   </BText>
                 </div>
@@ -1462,7 +1462,7 @@ export function Curhat({
                     type="button"
                     disabled={busy}
                     onClick={() => send(q)}
-                    className="bk-press shrink-0 rounded-full px-2.5 py-1"
+                    className="bk-press shrink-0 rounded-full px-3 py-1"
                     style={{
                       minHeight: 28,
                       backgroundColor: C.paper,
@@ -1470,7 +1470,7 @@ export function Curhat({
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    <BText size={11.5} weight={500} color={C.soft}>
+                    <BText variant="caption2" weight={500} color={C.soft}>
                       {q}
                     </BText>
                   </button>
@@ -1483,7 +1483,7 @@ export function Curhat({
                 className="mx-auto mt-2 flex w-[calc(100%-32px)] max-w-[680px] items-center justify-between gap-2 rounded-lg border px-3 py-1.5"
                 style={{backgroundColor: C.muted, borderColor: C.line}}
               >
-                <BText size={11.5} weight={500} color={C.ink}>
+                <BText variant="caption2" weight={500} color={C.ink}>
                   {voiceHint}
                 </BText>
                 <button
@@ -1505,7 +1505,7 @@ export function Curhat({
                 ) : (
                   <div className="h-12 w-12 shrink-0 animate-pulse rounded-lg" style={{backgroundColor: C.muted}} />
                 )}
-                <p className="m-0 min-w-0 flex-1 text-[11.5px] leading-[1.4]" style={{color: C.soft}}>
+                <p className="m-0 min-w-0 flex-1 text-caption2 leading-[1.4]" style={{color: C.soft}}>
                   {imageBusy
                     ? 'Menyiapkan foto…'
                     : 'Hindari wajah, data identitas, dan foto area intim.'}
@@ -1524,7 +1524,7 @@ export function Curhat({
               </div>
             )}
 
-            <div className="mx-auto w-full max-w-[680px] px-3.5 py-2 sm:px-6">
+            <div className="mx-auto w-full max-w-[680px] px-3 py-2 sm:px-6">
               <div
                 data-testid="curhat-composer"
                 data-voice-state={voiceState}
@@ -1536,7 +1536,7 @@ export function Curhat({
                   alignItems: voiceState === 'idle' && (text.includes('\n') || textareaOverflow) ? 'flex-end' : 'center',
                   gap: 6,
                   minHeight: 46,
-                  borderRadius: 23,
+                  borderRadius: 24,
                   backgroundColor: recording ? C.muted : C.paper,
                   border: `1px solid ${
                     recording || busy || transcribing
@@ -1545,7 +1545,7 @@ export function Curhat({
                         ? 'color-mix(in srgb, var(--c-ink) 38%, var(--c-line))'
                         : C.line
                   }`,
-                  padding: '4px 5px',
+                  padding: '4px 6px',
                   transition: 'border-color 180ms ease, background-color 200ms ease',
                 }}
               >
@@ -1628,14 +1628,14 @@ export function Curhat({
                       <X size={16} strokeWidth={2.2} />
                     </button>
 
-                    <div className="flex min-w-0 flex-1 items-center gap-2.5 px-1" style={{zIndex: 1}} aria-live="polite">
+                    <div className="flex min-w-0 flex-1 items-center gap-3 px-1" style={{zIndex: 1}} aria-live="polite">
                       <div className="flex shrink-0 items-center gap-1.5">
                         <span
                           aria-hidden="true"
                           className="mu-rec-dot h-2 w-2 shrink-0 rounded-full"
                           style={{backgroundColor: '#C46868'}}
                         />
-                        <BText size={12.5} weight={600} tabular color={C.ink} style={{minWidth: 32}}>
+                        <BText variant="caption1" weight={600} tabular color={C.ink} style={{minWidth: 32}}>
                           {formatTimer(recordSeconds)}
                         </BText>
                       </div>
@@ -1662,7 +1662,7 @@ export function Curhat({
                         })}
                       </div>
 
-                      <BText size={11} weight={500} color={C.soft} className="hidden shrink-0 sm:inline">
+                      <BText variant="caption2" weight={500} color={C.soft} className="hidden shrink-0 sm:inline">
                         Mendengarkan
                       </BText>
                     </div>
@@ -1671,7 +1671,7 @@ export function Curhat({
                       type="button"
                       onClick={finishAndSendVoice}
                       aria-label="Selesai dan kirim suara"
-                      className="bk-press flex shrink-0 items-center justify-center gap-1 rounded-full border-none px-3.5"
+                      className="bk-press flex shrink-0 items-center justify-center gap-1 rounded-full border-none px-3"
                       style={{
                         height: 36,
                         backgroundColor: C.ink,
@@ -1688,7 +1688,7 @@ export function Curhat({
                 ) : transcribing ? (
                   <div className="flex flex-1 items-center justify-center gap-2 px-3 py-1" style={{minHeight: 36, zIndex: 1}} aria-live="polite">
                     <Loader2 size={15} color={C.soft} className="animate-spin" />
-                    <BText size={12.5} weight={500} color={C.soft}>
+                    <BText variant="caption1" weight={500} color={C.soft}>
                       Mengubah suara jadi teks…
                     </BText>
                   </div>
@@ -1773,7 +1773,7 @@ export function Curhat({
                         zIndex: 1,
                       }}
                     >
-                      <Send size={14.5} style={{marginLeft: 1}} />
+                      <Send size={14.5} style={{marginLeft: 2}} />
                     </button>
                   </>
                 )}
@@ -1781,11 +1781,11 @@ export function Curhat({
             </div>
 
             <div className="flex items-center justify-center gap-2 px-4 pb-[calc(6px+env(safe-area-inset-bottom))] md:pb-1.5">
-              <BText size={9.5} color={C.soft} style={{textAlign: 'center', opacity: 0.65, letterSpacing: '0.01em'}}>
+              <BText variant="caption2" color={C.soft} style={{textAlign: 'center', opacity: 0.65, letterSpacing: '0.01em'}}>
                 Bukan pengganti diagnosis medis
               </BText>
               {text.length > 1400 && (
-                <BText size={9.5} tabular color={C.soft}>
+                <BText variant="caption2" tabular color={C.soft}>
                   · {text.length}/2000
                 </BText>
               )}
@@ -1814,12 +1814,12 @@ export function Curhat({
               boxShadow: '0 20px 48px -18px rgba(0, 0, 0, 0.28)',
             }}
           >
-            <div className="mb-3.5 flex items-center justify-between gap-3">
+            <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <BText title size={18} weight={700} style={{display: 'block'}}>
+                <BText title variant="callout" weight={700} style={{display: 'block'}}>
                   Kemampuan {assistantName}
                 </BText>
-                <BText size={12} color={C.soft} style={{display: 'block'}}>
+                <BText variant="caption1" color={C.soft} style={{display: 'block'}}>
                   Ketuk contoh untuk langsung mencoba
                 </BText>
               </div>
@@ -1855,13 +1855,13 @@ export function Curhat({
                     <Icon size={15} color={C.ink} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <BText size={13} weight={600} color={C.ink} style={{display: 'block'}}>
+                    <BText variant="caption1" weight={600} color={C.ink} style={{display: 'block'}}>
                       {title}
                     </BText>
-                    <BText size={12} color={C.soft} style={{display: 'block', marginTop: 2, lineHeight: 1.4}}>
+                    <BText variant="caption1" color={C.soft} style={{display: 'block', marginTop: 2, lineHeight: 1.4}}>
                       {desc}
                     </BText>
-                    <BText size={11.5} weight={600} color={C.ink} style={{display: 'block', marginTop: 4, opacity: 0.78}}>
+                    <BText variant="caption2" weight={600} color={C.ink} style={{display: 'block', marginTop: 4, opacity: 0.78}}>
                       Coba: “{prompt}”
                     </BText>
                   </div>

@@ -117,7 +117,7 @@ export function GrowBar({
 
 export function TypingDots({color = '#908B80'}: {color?: string}) {
   return (
-    <div style={{display: 'flex', gap: 5, padding: '5px 2px'}} aria-label="Binar sedang mengetik">
+    <div style={{display: 'flex', gap: 6, padding: '6px 2px'}} aria-label="Binar sedang mengetik">
       {[0, 1, 2].map((i) => (
         <span
           key={i}

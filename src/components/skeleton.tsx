@@ -80,7 +80,7 @@ export function RowSkeleton({count = 2, label = 'Memuat'}: {count?: number; labe
   return (
     <Busy label={label}>
       {Array.from({length: count}, (_, i) => (
-        <div key={i} className="flex items-center gap-2.5">
+        <div key={i} className="flex items-center gap-3">
           <Bone w={32} h={32} r={99} />
           <div className="flex flex-1 flex-col gap-1.5">
             <Bone w="34%" h={10} />
@@ -99,7 +99,7 @@ export function CardSkeleton({count = 3, label = 'Memuat'}: {count?: number; lab
       {Array.from({length: count}, (_, i) => (
         <SkeletonCard key={i} className="p-4" radius={22}>
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-3">
               <Bone w={38} h={38} r={99} />
               <div className="flex flex-1 flex-col gap-1.5">
                 <Bone w="32%" h={12} />
@@ -140,7 +140,7 @@ export function PageSkeleton() {
 
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12 lg:gap-5">
         {/* Left column: Hero cycle card + CTA + Ringkasan hari ini */}
-        <div className="flex flex-col gap-3 md:col-span-5 lg:gap-3.5">
+        <div className="flex flex-col gap-3 md:col-span-5 lg:gap-3">
           <SkeletonCard radius={26} className="p-5">
             <div className="flex flex-col items-center">
               <Bone w={150} h={13} r={99} />
@@ -152,10 +152,10 @@ export function PageSkeleton() {
                 <Bone w={46} h={11} r={99} />
                 <Bone w={52} h={11} r={99} />
               </div>
-              <Bone w={156} h={28} r={10} className="mt-3.5" />
+              <Bone w={156} h={28} r={10} className="mt-3" />
               <Bone w={216} h={13} r={7} className="mt-2" />
               <div
-                className="mt-4 grid w-full grid-cols-3 gap-2 pt-3.5"
+                className="mt-4 grid w-full grid-cols-3 gap-2 pt-3"
                 style={{borderTop: `1px solid ${C.line}`}}
               >
                 {Array.from({length: 3}, (_, i) => (
@@ -176,7 +176,7 @@ export function PageSkeleton() {
 
           <SkeletonCard radius={22} className="hidden p-4 md:block">
             <div
-              className="flex items-center justify-between pb-2.5"
+              className="flex items-center justify-between pb-3"
               style={{borderBottom: `1px solid ${C.line}`}}
             >
               <Bone w={116} h={13} r={6} />
@@ -200,7 +200,7 @@ export function PageSkeleton() {
         {/* Right column: WeekStrip + DayLog + Air minum */}
         <div className="flex flex-col gap-3 md:col-span-7 lg:gap-4">
           {/* WeekStrip desktop card */}
-          <SkeletonCard radius={22} className="hidden p-2.5 md:block">
+          <SkeletonCard radius={22} className="hidden p-3 md:block">
             <div className="grid grid-cols-7 gap-2">
               {Array.from({length: 7}, (_, i) => (
                 <Bone key={i} h={58} r={14} />
@@ -220,7 +220,7 @@ export function PageSkeleton() {
                 <Bone key={i} h={64} r={16} />
               ))}
             </div>
-            <Bone w={88} h={11} r={6} className="mt-3.5" />
+            <Bone w={88} h={11} r={6} className="mt-3" />
             <div className="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
               {Array.from({length: 6}, (_, i) => (
                 <div key={i} className="flex flex-col items-center gap-1.5 py-1.5">
@@ -234,7 +234,7 @@ export function PageSkeleton() {
           {/* HydrationWidget card */}
           <SkeletonCard radius={24} className="p-4 sm:p-[18px]">
             <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <Bone w={34} h={34} r={11} />
                 <div className="flex flex-col gap-1.5">
                   <Bone w={86} h={16} r={7} />
@@ -243,7 +243,7 @@ export function PageSkeleton() {
               </div>
               <Bone w={96} h={34} r={11} />
             </div>
-            <div className="mt-3.5 flex items-center gap-4">
+            <div className="mt-3 flex items-center gap-4">
               <Bone w={76} h={76} r={999} />
               <div className="flex flex-1 flex-col gap-2">
                 <Bone w={132} h={24} r={8} />
@@ -251,7 +251,7 @@ export function PageSkeleton() {
                 <Bone h={8} r={99} />
               </div>
             </div>
-            <div className="mt-3.5 grid grid-cols-2 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               <Bone h={40} r={14} />
               <Bone h={40} r={14} />
             </div>
@@ -325,14 +325,14 @@ export function HistorySkeleton() {
         {Array.from({length: 2}, (_, i) => (
           <SkeletonCard key={i} radius={22} className="p-4 sm:p-5">
             <Bone w={46} h={28} r={9} />
-            <Bone w={108} h={12} r={6} className="mt-2.5" />
+            <Bone w={108} h={12} r={6} className="mt-3" />
           </SkeletonCard>
         ))}
       </div>
       <Bone w={184} h={12} r={6} />
       <SkeletonCard radius={22} className="p-4 sm:p-5">
         <Bone w={146} h={16} r={7} />
-        <Bone w="100%" h={10} r={99} className="mt-3.5" />
+        <Bone w="100%" h={10} r={99} className="mt-3" />
       </SkeletonCard>
       <SkeletonCard radius={20} className="p-4">
         <Bone w={168} h={15} r={7} />
@@ -355,12 +355,12 @@ export function ChatSkeleton() {
       innerClassName="flex flex-1 flex-col justify-between gap-6"
     >
       <div className="flex flex-col gap-4 pt-2">
-        <div className="flex items-start gap-2.5">
+        <div className="flex items-start gap-3">
           <Bone w={32} h={32} r={99} />
           <Bone w="66%" h={54} r={18} />
         </div>
         <Bone w="50%" h={42} r={18} style={{alignSelf: 'flex-end'}} />
-        <div className="flex items-start gap-2.5">
+        <div className="flex items-start gap-3">
           <Bone w={32} h={32} r={99} />
           <Bone w="74%" h={72} r={18} />
         </div>
@@ -385,7 +385,7 @@ export function AuthSkeleton() {
           <Bone w={68} h={28} r={10} />
           <Bone w={196} h={24} r={9} className="mt-1" />
           <Bone w={248} h={13} r={7} />
-          <div className="mt-3 flex w-full flex-col gap-2.5">
+          <div className="mt-3 flex w-full flex-col gap-3">
             <Bone h={48} r={16} />
             <Bone h={48} r={16} />
             <Bone h={48} r={16} className="mt-2" />
@@ -426,7 +426,7 @@ export function ScreenSkeleton() {
 
         {/* Mobile top bar + WeekStrip */}
         <div className="flex flex-col gap-3 px-4 py-3 md:hidden">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <Bone w={36} h={36} r={99} />
             <Bone w={164} h={18} r={8} className="flex-1" />
             <Bone w={36} h={36} r={12} />
@@ -447,7 +447,7 @@ export function ScreenSkeleton() {
 
       {/* Mobile bottom navigation skeleton */}
       <div className="fixed inset-x-0 bottom-0 z-20 px-4 pb-3 md:hidden">
-        <SkeletonCard radius={22} className="grid grid-cols-5 gap-2 px-3 py-2.5">
+        <SkeletonCard radius={22} className="grid grid-cols-5 gap-2 px-3 py-3">
           {Array.from({length: 5}, (_, i) => (
             <div key={i} className="flex justify-center">
               <Bone w={40} h={34} r={12} />

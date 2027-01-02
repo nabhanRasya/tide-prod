@@ -264,7 +264,7 @@ export function Onboarding({
                 <button
                   type="button"
                   onClick={() => goTo(3)}
-                  className="bk-press inline-flex min-h-[40px] items-center rounded-full border-none bg-transparent px-3 text-[14px] font-semibold transition-colors hover:bg-[var(--c-surface-muted)]"
+                  className="bk-press inline-flex min-h-[40px] items-center rounded-full border-none bg-transparent px-3 text-footnote font-semibold transition-colors hover:bg-[var(--c-surface-muted)]"
                   style={{color: C.ink}}
                 >
                   Lewati
@@ -286,7 +286,7 @@ export function Onboarding({
               </button>
               <TideLogo size={20} />
               <span
-                className="text-[12.5px] font-semibold tabular-nums"
+                className="text-caption1 font-semibold tabular-nums"
                 style={{color: C.soft}}
               >
                 {isGoalStep ? '1 / 2' : '2 / 2'}
@@ -324,7 +324,7 @@ export function Onboarding({
                   {/* Pastel Square-ish Stage */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none flex h-[clamp(232px,37svh,340px)] w-full items-center justify-center overflow-hidden rounded-[28px] p-2 select-none"
+                    className="pointer-events-none flex h-[clamp(232px,37svh,340px)] w-full items-center justify-center overflow-hidden rounded-[24px] p-2 select-none"
                     style={{backgroundColor: activeIntro.stageBg}}
                   >
                     <OnboardingIllustration step={step} />
@@ -354,13 +354,13 @@ export function Onboarding({
 
                   {/* Centered Display Headline & Subtitle */}
                   <h1
-                    className="font-display mt-2 mb-0 text-center text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em] whitespace-pre-line sm:text-[32px]"
+                    className="font-display mt-2 mb-0 text-center text-title1 font-extrabold leading-[1.08] tracking-[-0.03em] whitespace-pre-line sm:text-large-title"
                     style={{color: C.ink}}
                   >
                     {activeIntro.title}
                   </h1>
                   <p
-                    className="mt-3 mb-0 max-w-[32ch] text-center text-[14.5px] leading-[1.52]"
+                    className="mt-3 mb-0 max-w-[32ch] text-center text-subheadline leading-[1.52]"
                     style={{color: C.soft}}
                   >
                     {activeIntro.body}
@@ -380,12 +380,12 @@ export function Onboarding({
                   className="flex flex-col"
                 >
                   <h1
-                    className="font-display m-0 text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em]"
+                    className="font-display m-0 text-title1 font-extrabold leading-[1.08] tracking-[-0.03em]"
                     style={{color: C.ink, textWrap: 'balance'}}
                   >
                     Kenali tujuanmu
                   </h1>
-                  <p className="mt-2 mb-5 text-[14.5px] leading-[1.5]" style={{color: C.soft}}>
+                  <p className="mt-2 mb-5 text-subheadline leading-[1.5]" style={{color: C.soft}}>
                     Pilih fokus utama agar Tide menyesuaikan ringkasan dan pencatatan harian untukmu.
                   </p>
 
@@ -399,7 +399,7 @@ export function Onboarding({
                           role="radio"
                           aria-checked={active}
                           onClick={() => setSelectedGoal(card.id)}
-                          className="bk-press flex min-h-[82px] w-full items-center gap-3.5 rounded-[22px] p-4 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                          className="bk-press flex min-h-[82px] w-full items-center gap-3 rounded-[24px] p-4 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
                           style={{
                             backgroundColor: active ? card.selectedBg : C.card,
                             border: active
@@ -414,13 +414,13 @@ export function Onboarding({
 
                           <div className="min-w-0 flex-1">
                             <div
-                              className="text-[16px] font-extrabold leading-[1.2]"
+                              className="text-callout font-extrabold leading-[1.2]"
                               style={{color: C.ink}}
                             >
                               {card.title}
                             </div>
                             <p
-                              className="mt-1 mb-0 text-[13px] leading-[1.42]"
+                              className="mt-1 mb-0 text-footnote leading-[1.42]"
                               style={{color: C.soft}}
                             >
                               {card.desc}
@@ -430,7 +430,7 @@ export function Onboarding({
                                 initial={{opacity: 0, y: 4}}
                                 animate={{opacity: 1, y: 0}}
                                 transition={{duration: 0.18, ease: [0.16, 1, 0.3, 1]}}
-                                className="mt-2 mb-0 text-[11.5px] font-semibold leading-[1.35]"
+                                className="mt-2 mb-0 text-caption2 font-semibold leading-[1.35]"
                                 style={{color: C.ink}}
                               >
                                 {card.focusLine}
@@ -463,7 +463,7 @@ export function Onboarding({
                     })}
                   </div>
 
-                  <p className="mt-4 mb-0 text-center text-[12.5px]" style={{color: C.soft}}>
+                  <p className="mt-4 mb-0 text-center text-caption1" style={{color: C.soft}}>
                     {selectedGoal
                       ? 'Fokus ini bisa diganti kapan saja di Pengaturan.'
                       : 'Pilih satu tujuan untuk melanjutkan.'}
@@ -483,12 +483,12 @@ export function Onboarding({
                   className="flex flex-col"
                 >
                   <h1
-                    className="font-display m-0 text-[28px] font-extrabold leading-[1.12] tracking-[-0.03em]"
+                    className="font-display m-0 text-title1 font-extrabold leading-[1.12] tracking-[-0.03em]"
                     style={{color: C.ink}}
                   >
                     Atur profil &amp; siklus
                   </h1>
-                  <p className="mt-2 mb-5 text-[14.5px] leading-[1.5]" style={{color: C.soft}}>
+                  <p className="mt-2 mb-5 text-subheadline leading-[1.5]" style={{color: C.soft}}>
                     Semua pengaturan ini bisa diubah kapan saja nanti.
                   </p>
 
@@ -496,7 +496,7 @@ export function Onboarding({
                     <div>
                       <label
                         htmlFor="onb-name"
-                        className="mb-1.5 block text-[13px] font-semibold"
+                        className="mb-1.5 block text-footnote font-semibold"
                         style={{color: C.soft}}
                       >
                         Nama panggilan
@@ -514,7 +514,7 @@ export function Onboarding({
                     <div>
                       <label
                         htmlFor="onb-last-start"
-                        className="mb-1.5 block text-[13px] font-semibold"
+                        className="mb-1.5 block text-footnote font-semibold"
                         style={{color: C.soft}}
                       >
                         Hari pertama haid terakhir (opsional)
@@ -573,7 +573,7 @@ export function Onboarding({
               <button
                 type="button"
                 onClick={next}
-                className="bk-press bk-btn-primary flex min-h-[52px] w-full items-center justify-center rounded-full border-none px-6 text-[15px] font-bold"
+                className="bk-press bk-btn-primary flex min-h-[52px] w-full items-center justify-center rounded-full border-none px-6 text-subheadline font-bold"
               >
                 Lanjut
               </button>
@@ -584,14 +584,14 @@ export function Onboarding({
                 <button
                   type="button"
                   onClick={onSignIn ?? onDone}
-                  className="bk-press bk-btn-tonal flex min-h-[52px] min-w-[112px] items-center justify-center rounded-full border-none px-5 text-[15px] font-bold"
+                  className="bk-press bk-btn-tonal flex min-h-[52px] min-w-[112px] items-center justify-center rounded-full border-none px-5 text-subheadline font-bold"
                 >
                   Masuk
                 </button>
                 <button
                   type="button"
                   onClick={next}
-                  className="bk-press bk-btn-primary flex min-h-[52px] flex-1 items-center justify-center rounded-full border-none px-6 text-[15px] font-bold"
+                  className="bk-press bk-btn-primary flex min-h-[52px] flex-1 items-center justify-center rounded-full border-none px-6 text-subheadline font-bold"
                 >
                   Mulai sekarang
                 </button>
@@ -604,7 +604,7 @@ export function Onboarding({
                   type="button"
                   disabled={!selectedGoal}
                   onClick={next}
-                  className={`bk-press flex min-h-[52px] w-full items-center justify-center rounded-full border-none px-6 text-[15px] font-bold whitespace-nowrap ${
+                  className={`bk-press flex min-h-[52px] w-full items-center justify-center rounded-full border-none px-6 text-subheadline font-bold whitespace-nowrap ${
                     selectedGoal ? 'bk-btn-primary' : ''
                   }`}
                   style={
@@ -616,12 +616,12 @@ export function Onboarding({
                   {selectedGoal ? 'Lanjut ke profil' : 'Pilih tujuan dulu'}
                 </button>
                 {onSignIn && (
-                  <p className="mt-3 mb-0 text-center text-[13px]" style={{color: C.soft}}>
+                  <p className="mt-3 mb-0 text-center text-footnote" style={{color: C.soft}}>
                     Sudah punya akun?{' '}
                     <button
                       type="button"
                       onClick={onSignIn}
-                      className="border-none bg-transparent p-0 text-[13px] font-bold"
+                      className="border-none bg-transparent p-0 text-footnote font-bold"
                       style={{color: C.ink}}
                     >
                       Masuk
@@ -636,14 +636,14 @@ export function Onboarding({
                 <button
                   type="button"
                   onClick={finishSetup}
-                  className="bk-press bk-btn-primary flex min-h-[52px] w-full items-center justify-center rounded-full border-none px-6 text-[15px] font-bold"
+                  className="bk-press bk-btn-primary flex min-h-[52px] w-full items-center justify-center rounded-full border-none px-6 text-subheadline font-bold"
                 >
                   Simpan dan mulai
                 </button>
                 <button
                   type="button"
                   onClick={onDone}
-                  className="mt-2 min-h-[36px] border-none bg-transparent text-[13px] font-semibold"
+                  className="mt-2 min-h-[36px] border-none bg-transparent text-footnote font-semibold"
                   style={{color: C.soft}}
                 >
                   Lewati dulu

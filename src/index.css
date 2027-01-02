@@ -1,9 +1,10 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 
 @theme inline {
-  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", system-ui, sans-serif;
 
   --color-ink: #211B32;
   --color-soft: #706A80;
@@ -124,8 +125,8 @@
   /* Feedback */
   --c-danger: #B83D4D;
 
-  --font-body: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-title: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", system-ui, sans-serif;
+  --font-title: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", system-ui, sans-serif;
 
   color-scheme: light;
 }
@@ -239,7 +240,7 @@
     background-color: var(--c-paper);
     color: var(--c-ink);
     font-family: var(--font-body);
-    font-size: 16px;
+    font-size: var(--type-callout);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -260,7 +261,7 @@
   :focus-visible {
     outline: 2px solid var(--c-berry);
     outline-offset: 2px;
-    border-radius: 10px;
+    border-radius: 12px;
   }
 }
 
@@ -294,7 +295,7 @@
 
 .bk-title {
   font-family: var(--font-title);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
@@ -476,7 +477,7 @@
   top: -6px;
   translate: -50% 0;
   white-space: nowrap;
-  padding: 5px 12px;
+  padding: 6px 12px;
   border-radius: 999px;
   background: var(--c-card);
   color: var(--c-ink);
@@ -585,7 +586,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 2px;
   pointer-events: none;
   background: conic-gradient(
     from var(--mu-beam-angle),

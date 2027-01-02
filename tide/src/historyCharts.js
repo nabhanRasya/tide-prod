@@ -32,8 +32,8 @@ function DateAxis({ series, x, height, every }) {
 
 function Detail({ children }) {
   return (
-    <View style={{ marginTop: 6, backgroundColor: C.paper, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: C.line }}>
-      <BText size={14} weight={800}>{children}</BText>
+    <View style={{ marginTop: 6, backgroundColor: C.paper, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: C.line }}>
+      <BText variant="footnote" weight={800}>{children}</BText>
     </View>
   );
 }
@@ -55,8 +55,8 @@ function WaterCard({ series, daysLogged, target, range, width, every, onGoLog })
 
   return (
     <Sketch pad={14}>
-      <BText title size={24}>Hidrasi harian (ml)</BText>
-      <BText size={15} color={C.soft} tabular style={{ marginBottom: 10 }}>
+      <BText title variant="title3">Hidrasi harian (ml)</BText>
+      <BText variant="subheadline" color={C.soft} tabular style={{ marginBottom: 12 }}>
         {daysLogged > 0
           ? `${daysLogged} hari tercatat · target hari ini ${target.toLocaleString('id-ID')} ml`
           : `Belum ada catatan air minum dalam ${range} hari terakhir`}
@@ -111,8 +111,8 @@ function BodyCard({ series, daysLogged, range, width, every, onGoLog }) {
 
   return (
     <Sketch pad={14}>
-      <BText title size={24}>Tidur, energi & nyeri</BText>
-      <BText size={15} color={C.soft} tabular style={{ marginBottom: 10 }}>
+      <BText title variant="title3">Tidur, energi & nyeri</BText>
+      <BText variant="subheadline" color={C.soft} tabular style={{ marginBottom: 12 }}>
         {daysLogged > 0 ? `${daysLogged} hari tercatat dalam ${range} hari terakhir` : `Belum ada catatan tubuh dalam ${range} hari terakhir`}
       </BText>
       {daysLogged === 0 ? (
@@ -149,11 +149,11 @@ function BodyCard({ series, daysLogged, range, width, every, onGoLog }) {
               ].filter(Boolean).join(', ') || 'belum dicatat'}
             </Detail>
           )}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 8 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 8 }}>
             {lines.map(({ label, color }) => (
-              <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+              <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 10, height: 10, borderRadius: 99, backgroundColor: color }} />
-                <BText size={12} color={C.soft}>{label}</BText>
+                <BText variant="caption1" color={C.soft}>{label}</BText>
               </View>
             ))}
           </View>
@@ -166,7 +166,7 @@ function BodyCard({ series, daysLogged, range, width, every, onGoLog }) {
 function EmptyChartState({ message, buttonFill, onGoLog }) {
   return (
     <View style={{ height: 180, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, gap: 12 }}>
-      <BText size={16.5} color={C.soft} style={{ textAlign: 'center', maxWidth: 260 }}>
+      <BText variant="callout" color={C.soft} style={{ textAlign: 'center', maxWidth: 260 }}>
         {message}
       </BText>
       <Button label="Catat di Beranda" size="sm" fill={buttonFill} onPress={onGoLog} />
@@ -308,7 +308,7 @@ export const HistoryCharts = React.memo(function HistoryCharts({ data, today, on
   const inspectedSym = selectedIdx !== null ? symptomSeries[selectedIdx] : null;
 
   return (
-    <View style={{ gap: 14 }}>
+    <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 }}>
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {RANGES.map((r) => (
@@ -332,8 +332,8 @@ export const HistoryCharts = React.memo(function HistoryCharts({ data, today, on
 
       <Sketch pad={14} onLayout={(e) => setChartW(e.nativeEvent.layout.width - 28)}>
         <View onLayout={(e) => setChartW(e.nativeEvent.layout.width)}>
-          <BText title size={24}>Tren suasana hati</BText>
-          <BText size={15} color={C.soft} tabular style={{ marginBottom: 10 }}>
+          <BText title variant="title3">Tren suasana hati</BText>
+          <BText variant="subheadline" color={C.soft} tabular style={{ marginBottom: 12 }}>
             {moodDaysLogged > 0 ? `${moodDaysLogged} hari tercatat dalam ${range} hari terakhir` : `Belum ada catatan dalam ${range} hari terakhir`}
           </BText>
 
@@ -375,23 +375,23 @@ export const HistoryCharts = React.memo(function HistoryCharts({ data, today, on
                 ))}
               </Svg>
               {inspectedMood && (
-                <View style={{ marginTop: 6, backgroundColor: C.paper, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: C.line }}>
-                  <BText size={14} weight={800}>
+                <View style={{ marginTop: 6, backgroundColor: C.paper, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: C.line }}>
+                  <BText variant="footnote" weight={800}>
                     {inspectedMood.fullDate}: {inspectedMood.moodLabel ? `Suasana hati ${inspectedMood.moodLabel}` : 'Belum dicatat'}
                   </BText>
                 </View>
               )}
             </>
           ) : (
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: 12 }}>
               {moodCounts.map((entry) => {
                 const maxVal = Math.max(1, ...moodCounts.map((m) => m.count));
                 const pct = Math.round((entry.count / maxVal) * 100);
                 return (
                   <View key={entry.id} style={{ gap: 4 }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                      <BText size={15} weight={800}>{entry.name}</BText>
-                      <BText size={14} color={C.soft} tabular>{entry.count} hari</BText>
+                      <BText variant="subheadline" weight={800}>{entry.name}</BText>
+                      <BText variant="footnote" color={C.soft} tabular>{entry.count} hari</BText>
                     </View>
                     <View style={{ height: 12, borderRadius: 999, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>
                       <View style={{ width: `${pct}%`, height: '100%', borderRadius: 999, backgroundColor: entry.color }} />
@@ -405,8 +405,8 @@ export const HistoryCharts = React.memo(function HistoryCharts({ data, today, on
       </Sketch>
 
       <Sketch pad={14}>
-        <BText title size={24}>Tren gejala fisik</BText>
-        <BText size={15} color={C.soft} tabular style={{ marginBottom: 10 }}>
+        <BText title variant="title3">Tren gejala fisik</BText>
+        <BText variant="subheadline" color={C.soft} tabular style={{ marginBottom: 12 }}>
           {totalSymptoms > 0 ? `${totalSymptoms} keluhan dari ${symptomDaysLogged} hari tercatat` : `Belum ada catatan dalam ${range} hari terakhir`}
         </BText>
 
@@ -448,22 +448,22 @@ export const HistoryCharts = React.memo(function HistoryCharts({ data, today, on
               ))}
             </Svg>
             {inspectedSym && (
-              <View style={{ marginTop: 6, backgroundColor: C.paper, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: C.line }}>
-                <BText size={14} weight={800}>
+              <View style={{ marginTop: 6, backgroundColor: C.paper, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: C.line }}>
+                <BText variant="footnote" weight={800}>
                   {inspectedSym.fullDate}: {inspectedSym.count > 0 ? inspectedSym.list.join(', ') : 'Tidak ada keluhan'}
                 </BText>
               </View>
             )}
           </>
         ) : (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 12 }}>
             {symptomCounts.map((item) => {
               const pct = Math.max(12, Math.round((item.count / Math.max(1, maxSymptomCount)) * 100));
               return (
                 <View key={item.name} style={{ gap: 4 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <BText size={15} weight={800}>{item.name}</BText>
-                    <BText size={14} color={C.soft} tabular>Muncul {item.count} hari</BText>
+                    <BText variant="subheadline" weight={800}>{item.name}</BText>
+                    <BText variant="footnote" color={C.soft} tabular>Muncul {item.count} hari</BText>
                   </View>
                   <View style={{ height: 12, borderRadius: 999, backgroundColor: C.muted, overflow: 'hidden' }}>
                     <View style={{ width: `${pct}%`, height: '100%', borderRadius: 999, backgroundColor: C.violet }} />

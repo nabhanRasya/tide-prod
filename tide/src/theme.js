@@ -1,7 +1,9 @@
 import React from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
+import { font } from './font';
 import { usePress } from './motion';
+import { CONTROL, TYPE } from './tokens';
 
 // Nilai warna disalin dari src/index.css (versi web).
 const LIGHT_BASE = {
@@ -278,22 +280,10 @@ export const RoughLine = React.memo(function RoughLine({ color = C.line, opacity
   );
 });
 
-// Skala tipografi sama dengan web (src/components/theme.tsx).
-function resolveTypeSize(size) {
-  if (size >= 38) return 27;
-  if (size >= 32) return 23;
-  if (size >= 26) return 20;
-  if (size >= 22) return 17.5;
-  if (size >= 19) return 15.5;
-  if (size >= 17) return 14;
-  if (size >= 15) return 13;
-  if (size >= 13.5) return 12;
-  return 11.5;
-}
-
 export function BText({
   children,
-  size = 18,
+  variant = 'callout',
+  size,
   color = C.ink,
   title = false,
   tabular = false,
@@ -303,11 +293,8 @@ export function BText({
   selectable,
   accessibilityLabel,
 }) {
-  const scaled = resolveTypeSize(size);
+  const [fontSize, leading] = TYPE[variant];
   const w = weight ?? (title ? 700 : 500);
-  const weightName = w >= 800 ? '800ExtraBold' : w >= 700 ? '700Bold' : w >= 600 ? '600SemiBold' : '500Medium';
-  // Judul memakai Urbanist, teks isi Manrope, sama seperti web.
-  const fontFamily = title ? `Urbanist_${weightName}` : `Manrope_${weightName}`;
 
   return (
     <Text
@@ -316,11 +303,10 @@ export function BText({
       accessibilityLabel={accessibilityLabel}
       style={[
         {
-          fontFamily,
-          fontSize: scaled,
+          ...font(w),
+          fontSize: size ?? fontSize,
           color,
-          lineHeight: Math.round(scaled * (title ? 1.24 : 1.5)),
-          ...(title ? { letterSpacing: -0.35 } : {}),
+          lineHeight: size ? Math.round(size * 1.3) : leading,
           ...(tabular ? { fontVariant: ['tabular-nums'] } : {}),
         },
         style,
@@ -361,8 +347,8 @@ export function Button({
   const press = usePress();
   const padY = size === 'sm' ? 5 : size === 'lg' ? 8 : 7;
   const padX = size === 'sm' ? 11 : size === 'lg' ? 18 : 14;
-  const fontSize = size === 'sm' ? 13 : size === 'lg' ? 15.5 : 14;
-  const minHeight = size === 'sm' ? 32 : size === 'lg' ? 40 : 36;
+  const variant = size === 'sm' ? 'footnote' : size === 'lg' ? 'body' : 'subheadline';
+  const minHeight = CONTROL[size];
   const resolvedStroke = fill === C.berry ? 'none' : stroke ?? (fill === C.card ? C.line : 'none');
 
   return (
@@ -389,7 +375,7 @@ export function Button({
           radius={size === 'lg' ? 13 : 11}
           shadow={size === 'lg' ? 2.5 : 1.5}
         />
-        <BText size={fontSize} color={color} weight={700}>
+        <BText variant={variant} color={color} weight={700}>
           {label}
         </BText>
       </Pressable>
@@ -409,8 +395,8 @@ export function Chip({ label, on, fill = C.lilac, onPress }) {
         accessibilityState={{ selected: !!on }}
         style={{
           minHeight: 40,
-          paddingVertical: 7,
-          paddingHorizontal: 14,
+          paddingVertical: 8,
+          paddingHorizontal: 12,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,
@@ -425,7 +411,7 @@ export function Chip({ label, on, fill = C.lilac, onPress }) {
           shadow={on ? 1 : 0}
         />
         {on && <Glyph name="check" size={12} color={C.ink} width={3} />}
-        <BText size={15.5} color={on ? C.ink : C.soft} weight={on ? 700 : 600}>
+        <BText variant="subheadline" color={on ? C.ink : C.soft} weight={on ? 700 : 600}>
           {label}
         </BText>
       </Pressable>
@@ -523,7 +509,7 @@ export function IconButton({
               top: -4,
               minWidth: 18,
               height: 18,
-              borderRadius: 9,
+              borderRadius: 8,
               paddingHorizontal: 4,
               backgroundColor: C.berry,
               borderWidth: 1.5,
@@ -532,7 +518,7 @@ export function IconButton({
               justifyContent: 'center',
             }}
           >
-            <BText size={12} color="#FFFFFF" weight={700} tabular>
+            <BText variant="caption1" color="#FFFFFF" weight={700} tabular>
               {badge}
             </BText>
           </View>
@@ -552,7 +538,7 @@ const HEAD_ICONS = {
 
 export function Heading({ children }) {
   return (
-    <BText title size={20} weight={700}>
+    <BText title variant="body" weight={700}>
       {children}
     </BText>
   );
@@ -571,7 +557,7 @@ export function Tabs({ items, value, onChange }) {
   }, []);
 
   return (
-    <View style={{ position: 'relative', borderRadius: 15, backgroundColor: C.lilac, overflow: 'hidden' }}>
+    <View style={{ position: 'relative', borderRadius: 16, backgroundColor: C.lilac, overflow: 'hidden' }}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -611,9 +597,9 @@ export function Tabs({ items, value, onChange }) {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: 6,
-                borderRadius: 11,
+                borderRadius: 12,
                 backgroundColor: on ? C.card : 'transparent',
-                paddingHorizontal: 14,
+                paddingHorizontal: 8,
                 ...(on
                   ? {
                       shadowColor: '#1F1B2E',
@@ -625,11 +611,11 @@ export function Tabs({ items, value, onChange }) {
                   : {}),
               }}
             >
-              <BText size={14.5} weight={on ? 700 : 600} color={on ? C.ink : C.soft}>
+              <BText variant="footnote" weight={on ? 700 : 600} color={on ? C.ink : C.soft}>
                 {it.label}
               </BText>
               {it.filled && (
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: C.berry }} />
+                <View style={{ width: 6, height: 6, borderRadius: 4, backgroundColor: C.berry }} />
               )}
             </Pressable>
           );
@@ -695,7 +681,7 @@ export function Box({
             paddingVertical: multiline ? 10 : 9,
             minHeight: multiline ? 76 : 42,
             fontSize: 14.5,
-            fontFamily: 'Manrope_600SemiBold',
+            ...font(600),
             color: C.ink,
             textAlignVertical: multiline ? 'top' : 'center',
           },

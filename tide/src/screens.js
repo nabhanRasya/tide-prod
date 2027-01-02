@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { font } from './font';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Animated, Modal, Pressable, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -108,8 +109,8 @@ const SheetOptionRow = ({ icon, label, value, onPress, last = false }) => (
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      paddingHorizontal: 14,
-      paddingVertical: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 12,
       borderBottomWidth: last ? 0 : 1,
       borderBottomColor: C.line,
     }}
@@ -118,7 +119,7 @@ const SheetOptionRow = ({ icon, label, value, onPress, last = false }) => (
       style={{
         width: 34,
         height: 34,
-        borderRadius: 10,
+        borderRadius: 12,
         backgroundColor: C.muted,
         alignItems: 'center',
         justifyContent: 'center',
@@ -126,11 +127,11 @@ const SheetOptionRow = ({ icon, label, value, onPress, last = false }) => (
     >
       <AppIcon name={icon} size={16} color={C.ink} />
     </View>
-    <BText size={15} weight={600} color={C.ink} style={{ flex: 1 }}>
+    <BText variant="subheadline" weight={600} color={C.ink} style={{ flex: 1 }}>
       {label}
     </BText>
     {!!value && (
-      <BText size={13} weight={500} color={C.soft}>
+      <BText variant="caption1" weight={500} color={C.soft}>
         {value}
       </BText>
     )}
@@ -210,10 +211,10 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
         padding: 16,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
         <View style={{ flex: 1 }}>
           <Heading>Catatan {fmt(date)}</Heading>
-          <BText size={12.5} weight={500} color={C.soft} style={{ marginTop: 2 }}>
+          <BText variant="caption1" weight={500} color={C.soft} style={{ marginTop: 2 }}>
             {filledTabs > 0
               ? `${filledTabs} dari 5 bagian sudah tercatat`
               : 'Ketuk salah satu bagian untuk mulai mencatat'}
@@ -226,14 +227,14 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
               flexDirection: 'row',
               alignItems: 'center',
               gap: 6,
-              paddingHorizontal: 11,
+              paddingHorizontal: 12,
               paddingVertical: 6,
               borderRadius: 999,
               backgroundColor: `${moodMeta.colors[0]}26`,
             }}
           >
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: moodMeta.colors[0] }} />
-            <BText size={12.5} weight={700} color={C.ink}>
+            <BText variant="caption1" weight={700} color={C.ink}>
               {moodMeta.label}
             </BText>
           </Pressable>
@@ -249,15 +250,15 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                 key={item.key}
                 onPress={() => setPart(item.tab)}
                 style={{
-                  paddingHorizontal: 10,
-                  paddingVertical: 5,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
                   borderRadius: 999,
                   backgroundColor: activeTab ? C.lilac : C.paper,
                   borderWidth: 1,
                   borderColor: activeTab ? C.berry : C.line,
                 }}
               >
-                <BText size={11.5} weight={600} color={activeTab ? C.berry : C.soft}>
+                <BText variant="caption2" weight={600} color={activeTab ? C.berry : C.soft}>
                   {item.text}
                 </BText>
               </Pressable>
@@ -281,7 +282,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
       <View style={{ minHeight: 96, paddingTop: part === 'mood' ? 0 : 12 }}>
         {part === 'mood' && (
           <>
-            <View style={{ flexDirection: 'row', gap: 5, marginTop: 12 }}>
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 12 }}>
               {MOODS.map((m) => {
                 const active = log.mood === m.id;
                 return (
@@ -299,17 +300,17 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                       justifyContent: 'center',
                       minHeight: 68,
                       backgroundColor: active ? `${m.colors[0]}33` : 'transparent',
-                      borderRadius: 18,
+                      borderRadius: 20,
                       borderWidth: 2,
                       borderColor: active ? C.violet : 'transparent',
                       paddingVertical: 6,
-                      gap: 3,
+                      gap: 4,
                     }}
                   >
                     <Pop on={active}>
                       <Face mood={m} on={active} />
                     </Pop>
-                    <BText size={14} color={active ? C.ink : C.soft}>
+                    <BText variant="footnote" color={active ? C.ink : C.soft}>
                       {m.label}
                     </BText>
                   </Pressable>
@@ -342,13 +343,13 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                 borderWidth: 1,
                 borderColor: C.line,
                 padding: 12,
-                gap: 10,
+                gap: 12,
               }}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <AppIcon name="moon" size={15} color={C.soft} />
-                  <BText size={13.5} weight={700}>Durasi tidur</BText>
+                  <BText variant="footnote" weight={700}>Durasi tidur</BText>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Button
@@ -364,7 +365,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                       onLog(date, draft);
                     }}
                   />
-                  <BText size={14.5} weight={700} tabular style={{ minWidth: 52, textAlign: 'center' }}>
+                  <BText variant="footnote" weight={700} tabular style={{ minWidth: 52, textAlign: 'center' }}>
                     {log.sleepHours !== undefined ? `${log.sleepHours} jam` : '—'}
                   </BText>
                   <Button
@@ -403,7 +404,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                 <AppIcon name="zap" size={15} color={C.soft} />
-                <BText size={13.5} weight={700}>Energi hari ini (1–5)</BText>
+                <BText variant="footnote" weight={700}>Energi hari ini (1–5)</BText>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {ENERGY_OPTIONS.map((opt) => {
@@ -429,7 +430,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                 <AppIcon name="activity" size={15} color={C.soft} />
-                <BText size={13.5} weight={700}>Tingkat nyeri / kram (0–5)</BText>
+                <BText variant="footnote" weight={700}>Tingkat nyeri / kram (0–5)</BText>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {PAIN_OPTIONS.map((opt) => {
@@ -456,7 +457,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <AppIcon name="thermometer" size={15} color={C.soft} />
-                  <BText size={13.5} weight={700}>Suhu basal (BBT)</BText>
+                  <BText variant="footnote" weight={700}>Suhu basal (BBT)</BText>
                 </View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Button
@@ -472,7 +473,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                       onLog(date, draft);
                     }}
                   />
-                  <BText size={14.5} weight={700} tabular style={{ minWidth: 60, textAlign: 'center' }}>
+                  <BText variant="footnote" weight={700} tabular style={{ minWidth: 60, textAlign: 'center' }}>
                     {bbtVal !== null ? `${bbtVal.toFixed(1)} °C` : '—'}
                   </BText>
                   <Button
@@ -504,7 +505,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                 <AppIcon name="droplet" size={15} color={C.soft} />
-                <BText size={13.5} weight={700}>Cairan serviks</BText>
+                <BText variant="footnote" weight={700}>Cairan serviks</BText>
               </View>
               <View style={ { flexDirection: 'row', flexWrap: 'wrap', gap: 6 } }>
                 {CERVICAL_MUCUS_OPTIONS.map((opt) => {
@@ -530,7 +531,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                 <AppIcon name="shield" size={15} color={C.soft} />
-                <BText size={13.5} weight={700}>Obat & suplemen</BText>
+                <BText variant="footnote" weight={700}>Obat & suplemen</BText>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {MED_PRESETS.map((med) => {
@@ -561,7 +562,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
             <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
                 <AppIcon name="heart" size={15} color={C.soft} />
-                <BText size={13.5} weight={700}>Olahraga</BText>
+                <BText variant="footnote" weight={700}>Olahraga</BText>
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {EXERCISE_OPTIONS.map((ex) => {
@@ -611,14 +612,14 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                     gap: 6,
                   }}
                 >
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     {[0, 1, 2, 3].map((i) => (
                       <DropSvg key={i} filled={i < drops} />
                     ))}
                   </View>
                   <View>
-                    <BText size={14} weight={700} color={C.ink}>{id}</BText>
-                    <BText size={11.5} color={C.soft}>{desc}</BText>
+                    <BText variant="footnote" weight={700} color={C.ink}>{id}</BText>
+                    <BText variant="caption2" color={C.soft}>{desc}</BText>
                   </View>
                 </Pressable>
               );
@@ -649,7 +650,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
         )}
 
         {part === 'note' && (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 12 }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {JOURNAL_PROMPTS.map((prompt) => {
                 const included = noteDraft.toLowerCase().includes(prompt.toLowerCase());
@@ -665,15 +666,15 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                       noteTimer.current = setTimeout(flushNote, 320);
                     }}
                     style={{
-                      paddingHorizontal: 10,
-                      paddingVertical: 5,
+                      paddingHorizontal: 12,
+                      paddingVertical: 6,
                       borderRadius: 999,
                       backgroundColor: included ? C.lilac : C.paper,
                       borderWidth: 1,
                       borderColor: included ? C.berry : C.line,
                     }}
                   >
-                    <BText size={11.5} weight={600} color={included ? C.berry : C.soft}>
+                    <BText variant="caption2" weight={600} color={included ? C.berry : C.soft}>
                       + {prompt}
                     </BText>
                   </Pressable>
@@ -705,10 +706,10 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                 style={{
                   minHeight: 92,
                   paddingHorizontal: 12,
-                  paddingTop: 11,
+                  paddingTop: 12,
                   paddingBottom: 8,
                   fontSize: 14.5,
-                  fontFamily: 'Manrope_600SemiBold',
+                  ...font(600),
                   color: C.ink,
                   textAlignVertical: 'top',
                 }}
@@ -719,15 +720,15 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   paddingHorizontal: 12,
-                  paddingVertical: 7,
+                  paddingVertical: 8,
                   borderTopWidth: 1,
                   borderTopColor: C.line,
                 }}
               >
-                <BText size={11.5} color={C.soft}>
+                <BText variant="caption2" color={C.soft}>
                   {noteDraft.trim() ? 'Tersimpan otomatis' : 'Tersimpan di perangkat'}
                 </BText>
-                <BText size={11.5} color={C.soft} tabular>
+                <BText variant="caption2" color={C.soft} tabular>
                   {noteDraft.length}/500
                 </BText>
               </View>
@@ -877,18 +878,18 @@ const HydrationCard = React.memo(function HydrationCard({
         backgroundColor: C.card,
         borderWidth: 1,
         borderColor: C.line,
-        padding: 18,
-        gap: 14,
+        padding: 16,
+        gap: 12,
       }}
     >
       {/* Header row */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
           <View
             style={{
               width: 34,
               height: 34,
-              borderRadius: 11,
+              borderRadius: 12,
               backgroundColor: progress.completed ? C.mint : `${goal.accent}1E`,
               alignItems: 'center',
               justifyContent: 'center',
@@ -897,8 +898,8 @@ const HydrationCard = React.memo(function HydrationCard({
             <AppIcon name="droplet" size={17} color={accent} />
           </View>
           <View style={{ flex: 1 }}>
-            <BText title size={18} weight={700}>Air minum</BText>
-            <BText size={12.5} weight={600} color={accent} tabular>
+            <BText title variant="callout" weight={700}>Air minum</BText>
+            <BText variant="caption1" weight={600} color={accent} tabular>
               {goal.phaseLabel} · {formatWaterMl(goal.targetMl)} ml
             </BText>
           </View>
@@ -912,9 +913,9 @@ const HydrationCard = React.memo(function HydrationCard({
             flexDirection: 'row',
             alignItems: 'center',
             gap: 6,
-            paddingHorizontal: 11,
+            paddingHorizontal: 12,
             minHeight: 36,
-            borderRadius: 11,
+            borderRadius: 12,
             borderWidth: 1,
             borderColor: waterSettings.waterRemind ? `${goal.accent}66` : C.line,
             backgroundColor: waterSettings.waterRemind ? `${goal.accent}1A` : C.paper,
@@ -925,7 +926,7 @@ const HydrationCard = React.memo(function HydrationCard({
             size={14}
             color={waterSettings.waterRemind ? goal.accent : C.soft}
           />
-          <BText size={12.5} weight={600} color={waterSettings.waterRemind ? goal.accent : C.soft}>
+          <BText variant="caption1" weight={600} color={waterSettings.waterRemind ? goal.accent : C.soft}>
             {waterSettings.waterRemind ? reminderStatus.nextLabel : 'Pengingat'}
           </BText>
         </Pressable>
@@ -936,9 +937,9 @@ const HydrationCard = React.memo(function HydrationCard({
         <View
           accessibilityLiveRegion="polite"
           style={{
-            paddingHorizontal: 13,
-            paddingVertical: 11,
-            borderRadius: 14,
+            paddingHorizontal: 12,
+            paddingVertical: 12,
+            borderRadius: 16,
             backgroundColor: `${goal.accent}14`,
             borderWidth: 1,
             borderColor: `${goal.accent}44`,
@@ -946,12 +947,12 @@ const HydrationCard = React.memo(function HydrationCard({
             flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: 10,
+            gap: 12,
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 170 }}>
             <AppIcon name="clock" size={15} color={goal.accent} />
-            <BText size={13} weight={600} color={C.ink} style={{ flex: 1 }}>
+            <BText variant="caption1" weight={600} color={C.ink} style={{ flex: 1 }}>
               Waktunya minum segelas air ({formatWaterMl(WATER_GLASS_ML)} ml)
             </BText>
           </View>
@@ -960,29 +961,29 @@ const HydrationCard = React.memo(function HydrationCard({
               onPress={handleSnooze}
               style={{
                 minHeight: 32,
-                paddingHorizontal: 10,
+                paddingHorizontal: 12,
                 paddingVertical: 4,
-                borderRadius: 9,
+                borderRadius: 8,
                 borderWidth: 1,
                 borderColor: C.line,
                 backgroundColor: C.card,
                 justifyContent: 'center',
               }}
             >
-              <BText size={12} weight={600} color={C.soft}>Tunda</BText>
+              <BText variant="caption1" weight={600} color={C.soft}>Tunda</BText>
             </Pressable>
             <Pressable
               onPress={() => recordWater(todayMl + WATER_GLASS_ML)}
               style={{
                 minHeight: 32,
-                paddingHorizontal: 11,
+                paddingHorizontal: 12,
                 paddingVertical: 4,
-                borderRadius: 9,
+                borderRadius: 8,
                 backgroundColor: goal.accent,
                 justifyContent: 'center',
               }}
             >
-              <BText size={12} weight={700} color="#FFFFFF">Sudah minum</BText>
+              <BText variant="caption1" weight={700} color="#FFFFFF">Sudah minum</BText>
             </Pressable>
           </View>
         </View>
@@ -1019,7 +1020,7 @@ const HydrationCard = React.memo(function HydrationCard({
                 <AppIcon name="check" size={22} color={C.leaf} />
               </Pop>
             ) : (
-              <BText size={16} weight={800} color={C.ink} tabular>
+              <BText variant="callout" weight={800} color={C.ink} tabular>
                 {progress.pct}%
               </BText>
             )}
@@ -1028,14 +1029,14 @@ const HydrationCard = React.memo(function HydrationCard({
 
         <View style={{ flex: 1, gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4, flexWrap: 'wrap' }}>
-            <BText title size={25} weight={800} color={C.ink} tabular>
+            <BText title variant="title3" weight={800} color={C.ink} tabular>
               {formatWaterMl(progress.currentMl)}
             </BText>
-            <BText size={13.5} weight={600} color={C.soft} tabular>
+            <BText variant="footnote" weight={600} color={C.soft} tabular>
               / {formatWaterMl(progress.targetMl)} ml
             </BText>
           </View>
-          <BText size={12.5} weight={600} color={progress.completed ? C.leaf : C.soft} tabular>
+          <BText variant="caption1" weight={600} color={progress.completed ? C.leaf : C.soft} tabular>
             {progress.completed
               ? 'Target hari ini tercapai!'
               : `Kurang ${formatWaterMl(progress.remainingMl)} ml · ${progress.glassesDone}/${progress.glassesTotal} gelas`}
@@ -1060,11 +1061,11 @@ const HydrationCard = React.memo(function HydrationCard({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 5,
+              gap: 6,
             }}
           >
             <AppIcon name="plus" size={15} color={progress.completed ? C.leaf : '#FFFFFF'} />
-            <BText size={13.5} weight={700} color={progress.completed ? C.leaf : '#FFFFFF'}>250 ml</BText>
+            <BText variant="footnote" weight={700} color={progress.completed ? C.leaf : '#FFFFFF'}>250 ml</BText>
           </Pressable>
           <Pressable
             onPress={() => recordWater(todayMl + WATER_GLASS_ML * 2)}
@@ -1079,11 +1080,11 @@ const HydrationCard = React.memo(function HydrationCard({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 5,
+              gap: 6,
             }}
           >
             <AppIcon name="plus" size={14} color={C.ink} />
-            <BText size={13.5} weight={600} color={C.ink}>500 ml</BText>
+            <BText variant="footnote" weight={600} color={C.ink}>500 ml</BText>
           </Pressable>
           <Pressable
             disabled={todayMl <= 0}
@@ -1126,9 +1127,9 @@ const HydrationCard = React.memo(function HydrationCard({
 
       {/* Expandable reminder settings */}
       {showReminder && onSettings && (
-        <View style={{ padding: 13, borderRadius: 14, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, gap: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-            <BText size={13.5} weight={700}>Pengingat berkala</BText>
+        <View style={{ padding: 12, borderRadius: 16, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, gap: 12 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <BText variant="footnote" weight={700}>Pengingat berkala</BText>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               {[true, false].map((val) => {
                 const active = waterSettings.waterRemind === val;
@@ -1142,14 +1143,14 @@ const HydrationCard = React.memo(function HydrationCard({
                       minHeight: 32,
                       paddingHorizontal: 12,
                       paddingVertical: 4,
-                      borderRadius: 9,
+                      borderRadius: 8,
                       borderWidth: 1,
                       borderColor: active ? (val ? goal.accent : C.stroke) : C.line,
                       backgroundColor: active ? (val ? `${goal.accent}1A` : C.card) : val ? C.card : 'transparent',
                       justifyContent: 'center',
                     }}
                   >
-                    <BText size={12.5} weight={600} color={active ? (val ? goal.accent : C.ink) : C.soft}>
+                    <BText variant="caption1" weight={600} color={active ? (val ? goal.accent : C.ink) : C.soft}>
                       {val ? 'Aktif' : 'Mati'}
                     </BText>
                   </Pressable>
@@ -1159,7 +1160,7 @@ const HydrationCard = React.memo(function HydrationCard({
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-            <BText size={12.5} weight={600} color={C.soft}>Interval:</BText>
+            <BText variant="caption1" weight={600} color={C.soft}>Interval:</BText>
             {WATER_INTERVAL_OPTIONS.map((hrs) => {
               const active = waterSettings.waterIntervalHours === hrs;
               return (
@@ -1177,16 +1178,16 @@ const HydrationCard = React.memo(function HydrationCard({
                   }
                   style={{
                     minHeight: 30,
-                    paddingHorizontal: 10,
-                    paddingVertical: 3,
-                    borderRadius: 9,
+                    paddingHorizontal: 12,
+                    paddingVertical: 4,
+                    borderRadius: 8,
                     borderWidth: 1,
                     borderColor: active ? goal.accent : C.line,
                     backgroundColor: active ? `${goal.accent}1A` : C.card,
                     justifyContent: 'center',
                   }}
                 >
-                  <BText size={12} weight={600} color={active ? goal.accent : C.soft}>
+                  <BText variant="caption1" weight={600} color={active ? goal.accent : C.soft}>
                     {hrs} jam
                   </BText>
                 </Pressable>
@@ -1195,10 +1196,10 @@ const HydrationCard = React.memo(function HydrationCard({
           </View>
 
           <View style={{ gap: 6 }}>
-            <BText size={12.5} weight={600} color={C.soft}>
+            <BText variant="caption1" weight={600} color={C.soft}>
               Jam mulai: {formatHourMinute(waterSettings.waterStartHour)}
             </BText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {[6, 7, 8, 9, 10].map((h) => {
                 const active = waterSettings.waterStartHour === h;
                 return (
@@ -1209,8 +1210,8 @@ const HydrationCard = React.memo(function HydrationCard({
                     onPress={() => onSettings({ waterStartHour: h })}
                     style={{
                       minHeight: 28,
-                      paddingHorizontal: 9,
-                      paddingVertical: 3,
+                      paddingHorizontal: 8,
+                      paddingVertical: 4,
                       borderRadius: 8,
                       borderWidth: 1,
                       borderColor: active ? goal.accent : C.line,
@@ -1218,7 +1219,7 @@ const HydrationCard = React.memo(function HydrationCard({
                       justifyContent: 'center',
                     }}
                   >
-                    <BText size={12} weight={600} color={active ? goal.accent : C.soft} tabular>
+                    <BText variant="caption1" weight={600} color={active ? goal.accent : C.soft} tabular>
                       {formatHourMinute(h)}
                     </BText>
                   </Pressable>
@@ -1228,10 +1229,10 @@ const HydrationCard = React.memo(function HydrationCard({
           </View>
 
           <View style={{ gap: 6 }}>
-            <BText size={12.5} weight={600} color={C.soft}>
+            <BText variant="caption1" weight={600} color={C.soft}>
               Jam selesai: {formatHourMinute(waterSettings.waterEndHour)}
             </BText>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
               {[18, 19, 20, 21, 22, 23].map((h) => {
                 const active = waterSettings.waterEndHour === h;
                 return (
@@ -1242,8 +1243,8 @@ const HydrationCard = React.memo(function HydrationCard({
                     onPress={() => onSettings({ waterEndHour: h })}
                     style={{
                       minHeight: 28,
-                      paddingHorizontal: 9,
-                      paddingVertical: 3,
+                      paddingHorizontal: 8,
+                      paddingVertical: 4,
                       borderRadius: 8,
                       borderWidth: 1,
                       borderColor: active ? goal.accent : C.line,
@@ -1251,7 +1252,7 @@ const HydrationCard = React.memo(function HydrationCard({
                       justifyContent: 'center',
                     }}
                   >
-                    <BText size={12} weight={600} color={active ? goal.accent : C.soft} tabular>
+                    <BText variant="caption1" weight={600} color={active ? goal.accent : C.soft} tabular>
                       {formatHourMinute(h)}
                     </BText>
                   </Pressable>
@@ -1260,7 +1261,7 @@ const HydrationCard = React.memo(function HydrationCard({
             </View>
           </View>
 
-          <BText size={12} color={C.soft}>
+          <BText variant="caption1" color={C.soft}>
             {waterSettings.waterRemind
               ? `Aktif tiap ${waterSettings.waterIntervalHours} jam (${formatHourMinute(waterSettings.waterStartHour)}–${formatHourMinute(waterSettings.waterEndHour)}).`
               : 'Pengingat lembut muncul di Beranda selama Tide dibuka.'}
@@ -1271,24 +1272,24 @@ const HydrationCard = React.memo(function HydrationCard({
       {/* Quiet footer with tip & expandable glasses + 7-day history */}
       <View
         style={{
-          paddingTop: 10,
+          paddingTop: 12,
           borderTopWidth: 1,
           borderTopColor: C.line,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 10,
+          gap: 12,
         }}
       >
-        <BText size={12.5} color={C.soft} style={{ flex: 1, lineHeight: 18 }}>
+        <BText variant="caption1" color={C.soft} style={{ flex: 1, lineHeight: 18 }}>
           {goal.tip}
         </BText>
         <Pressable
           onPress={() => setShowDetail((v) => !v)}
           accessibilityRole="button"
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4 }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4 }}
         >
-          <BText size={12.5} weight={700} color={goal.accent}>
+          <BText variant="caption1" weight={700} color={goal.accent}>
             {showDetail ? 'Tutup' : 'Detail & 7 hr'}
           </BText>
           <AppIcon name={showDetail ? 'chevron-up' : 'chevron-down'} size={14} color={goal.accent} />
@@ -1297,7 +1298,7 @@ const HydrationCard = React.memo(function HydrationCard({
 
       {showDetail && (
         <View style={{ gap: 12 }}>
-          <BText size={12.5} color={C.soft} style={{ lineHeight: 18 }}>
+          <BText variant="caption1" color={C.soft} style={{ lineHeight: 18 }}>
             {goal.reason}
           </BText>
 
@@ -1308,9 +1309,9 @@ const HydrationCard = React.memo(function HydrationCard({
               flexDirection: 'row',
               flexWrap: 'wrap',
               justifyContent: 'space-between',
-              paddingHorizontal: 7,
-              paddingVertical: 9,
-              borderRadius: 13,
+              paddingHorizontal: 8,
+              paddingVertical: 8,
+              borderRadius: 12,
               backgroundColor: C.paper,
               borderWidth: 1,
               borderColor: C.line,
@@ -1349,13 +1350,13 @@ const HydrationCard = React.memo(function HydrationCard({
           {/* 7-day bar chart */}
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6, paddingTop: 2 }}>
             {recentDays.map((item) => (
-              <View key={item.date} style={{ flex: 1, alignItems: 'center', gap: 5 }}>
+              <View key={item.date} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                 <View
                   style={{
                     width: '100%',
                     maxWidth: 28,
                     height: 44,
-                    borderRadius: 9,
+                    borderRadius: 8,
                     backgroundColor: `${goal.accent}1A`,
                     justifyContent: 'flex-end',
                     overflow: 'hidden',
@@ -1368,11 +1369,11 @@ const HydrationCard = React.memo(function HydrationCard({
                       width: '100%',
                       height: `${Math.max(item.ml > 0 ? 12 : 0, item.pct)}%`,
                       backgroundColor: item.pct >= 100 ? C.leaf : goal.accent,
-                      borderRadius: 7,
+                      borderRadius: 8,
                     }}
                   />
                 </View>
-                <BText size={12} weight={item.isToday ? 700 : 500} color={item.isToday ? C.ink : C.soft}>
+                <BText variant="caption1" weight={item.isToday ? 700 : 500} color={item.isToday ? C.ink : C.soft}>
                   {item.label}
                 </BText>
               </View>
@@ -1436,15 +1437,15 @@ export const Home = React.memo(function Home({
   );
 
   return (
-    <FadeIn style={{ gap: 14 }}>
+    <FadeIn style={{ gap: 12 }}>
       <View
         style={{
-          borderRadius: 28,
+          borderRadius: 24,
           borderWidth: 1,
           borderColor: C.line,
           backgroundColor: heroBg,
-          paddingHorizontal: 18,
-          paddingTop: 18,
+          paddingHorizontal: 16,
+          paddingTop: 16,
           paddingBottom: 20,
           alignItems: 'center',
           shadowColor: C.berry,
@@ -1465,7 +1466,7 @@ export const Home = React.memo(function Home({
           }}
         >
           <View style={{ paddingVertical: 4 }}>
-            <BText size={13} weight={700} color={C.soft} tabular>
+            <BText variant="caption1" weight={700} color={C.soft} tabular>
               {s.empty ? PHASE_LABEL.empty : `${PHASE_LABEL[s.phase] || 'Siklus'} · Hari ke-${s.cycleDay}/${s.cycle}`}
             </BText>
           </View>
@@ -1486,34 +1487,34 @@ export const Home = React.memo(function Home({
           </CycleRing>
         )}
 
-        <BText title size={34} style={{ textAlign: 'center', marginTop: 14 }}>
+        <BText title variant="title1" style={{ textAlign: 'center', marginTop: 12 }}>
           {title}
         </BText>
-        <BText size={16} color={C.soft} style={{ textAlign: 'center', maxWidth: 280, marginTop: 4 }}>
+        <BText variant="callout" color={C.soft} style={{ textAlign: 'center', maxWidth: 280, marginTop: 4 }}>
           {tip}
         </BText>
 
         {!s.empty && (
-          <View style={{ width: '100%', flexDirection: 'row', marginTop: 22, paddingTop: 16, borderTopWidth: 1, borderTopColor: C.line }}>
+          <View style={{ width: '100%', flexDirection: 'row', marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: C.line }}>
             <View style={{ flex: 1, alignItems: 'center' }}>
-              <BText size={13} color={C.soft}>
+              <BText variant="caption1" color={C.soft}>
                 {ttc && daysToOv !== null && daysToOv >= 0 ? 'Ovulasi lagi' : s.daysLeft < 0 ? 'Telat' : 'Haid lagi'}
               </BText>
-              <BText size={18} weight={800} tabular>
+              <BText variant="callout" weight={800} tabular>
                 {ttc && daysToOv !== null && daysToOv >= 0
                   ? (daysToOv === 0 ? 'Hari ini' : `${daysToOv} hr`)
                   : s.daysLeft > 0 ? `${s.daysLeft} hr` : s.daysLeft === 0 ? 'Hari ini' : `${-s.daysLeft} hr`}
               </BText>
             </View>
             <View style={{ flex: 1, alignItems: 'center', borderLeftWidth: 1, borderLeftColor: C.line }}>
-              <BText size={13} color={C.soft}>{ttc ? 'Masa subur' : 'Perkiraan'}</BText>
-              <BText size={18} weight={800} tabular>
+              <BText variant="caption1" color={C.soft}>{ttc ? 'Masa subur' : 'Perkiraan'}</BText>
+              <BText variant="callout" weight={800} tabular>
                 {ttc && s.fertile ? `${fmt(s.fertile[0])}–${fmt(s.fertile[1]).split(' ')[0]}` : fmt(s.next)}
               </BText>
             </View>
             <View style={{ flex: 1, alignItems: 'center', borderLeftWidth: 1, borderLeftColor: C.line }}>
-              <BText size={13} color={C.soft}>Ovulasi</BText>
-              <BText size={18} weight={800} tabular>{fmt(s.ovulation)}</BText>
+              <BText variant="caption1" color={C.soft}>Ovulasi</BText>
+              <BText variant="callout" weight={800} tabular>{fmt(s.ovulation)}</BText>
             </View>
           </View>
         )}
@@ -1521,7 +1522,7 @@ export const Home = React.memo(function Home({
 
       {!!remind && (
         <Sketch fill={C.sun} pad={14}>
-          <BText size={17} color={C.amberInk}>
+          <BText variant="callout" color={C.amberInk}>
             Pengingat: {s.daysLeft === 0 ? 'haid diperkirakan hari ini.' : `haid diperkirakan ${s.daysLeft} hari lagi.`} Siapkan pembalut.
           </BText>
         </Sketch>
@@ -1548,18 +1549,18 @@ export const Home = React.memo(function Home({
               <View
                 style={{
                   backgroundColor: C.card,
-                  borderTopLeftRadius: 26,
-                  borderTopRightRadius: 26,
-                  paddingHorizontal: 18,
-                  paddingTop: 18,
-                  paddingBottom: 28,
-                  gap: 14,
+                  borderTopLeftRadius: 24,
+                  borderTopRightRadius: 24,
+                  paddingHorizontal: 16,
+                  paddingTop: 16,
+                  paddingBottom: 32,
+                  gap: 12,
                 }}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
                   <View style={{ flex: 1 }}>
-                    <BText title size={20} weight={700}>Mulai catat haid</BText>
-                    <BText size={13.5} color={C.soft} style={{ marginTop: 2 }}>
+                    <BText title variant="body" weight={700}>Mulai catat haid</BText>
+                    <BText variant="footnote" color={C.soft} style={{ marginTop: 2 }}>
                       Pilih cara mulai mencatat siklusmu.
                     </BText>
                   </View>
@@ -1570,7 +1571,7 @@ export const Home = React.memo(function Home({
                     style={{
                       width: 34,
                       height: 34,
-                      borderRadius: 17,
+                      borderRadius: 16,
                       backgroundColor: C.muted,
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1581,12 +1582,12 @@ export const Home = React.memo(function Home({
                 </View>
 
                 <View>
-                  <BText size={12} weight={600} color={C.soft} style={{ marginBottom: 6, marginLeft: 4 }}>
+                  <BText variant="caption1" weight={600} color={C.soft} style={{ marginBottom: 6, marginLeft: 4 }}>
                     Pilih cara mulai
                   </BText>
                   <View
                     style={{
-                      borderRadius: 18,
+                      borderRadius: 20,
                       backgroundColor: C.paper,
                       borderWidth: 1,
                       borderColor: C.line,
@@ -1638,31 +1639,31 @@ export const Home = React.memo(function Home({
 
       {!s.empty && hasTodaySnapshot && (
         <Sketch pad={14}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
-            <BText size={14} weight={700}>Ringkasan hari ini</BText>
-            <BText size={12.5} color={C.soft} tabular>{fmt(today)}</BText>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: C.line }}>
+            <BText variant="footnote" weight={700}>Ringkasan hari ini</BText>
+            <BText variant="caption1" color={C.soft} tabular>{fmt(today)}</BText>
           </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 10 }}>
-            <View style={{ width: '50%', paddingBottom: 10, paddingRight: 10 }}>
-              <BText size={12} color={C.soft}>Mood</BText>
-              <BText size={14.5} weight={700}>{todayMoodLabel || '—'}</BText>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 }}>
+            <View style={{ width: '50%', paddingBottom: 12, paddingRight: 12 }}>
+              <BText variant="caption1" color={C.soft}>Mood</BText>
+              <BText variant="footnote" weight={700}>{todayMoodLabel || '—'}</BText>
             </View>
-            <View style={{ width: '50%', paddingBottom: 10, paddingLeft: 10, borderLeftWidth: 1, borderLeftColor: C.line }}>
-              <BText size={12} color={C.soft}>Tidur</BText>
-              <BText size={14.5} weight={700} tabular>{todayLog.sleepHours > 0 ? `${todayLog.sleepHours} jam` : '—'}</BText>
+            <View style={{ width: '50%', paddingBottom: 12, paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: C.line }}>
+              <BText variant="caption1" color={C.soft}>Tidur</BText>
+              <BText variant="footnote" weight={700} tabular>{todayLog.sleepHours > 0 ? `${todayLog.sleepHours} jam` : '—'}</BText>
             </View>
-            <View style={{ width: '50%', paddingTop: 10, paddingRight: 10, borderTopWidth: 1, borderTopColor: C.line }}>
-              <BText size={12} color={C.soft}>Energi</BText>
-              <BText size={14.5} weight={700} tabular>{todayLog.energy >= 1 ? `${todayLog.energy}/5` : '—'}</BText>
+            <View style={{ width: '50%', paddingTop: 12, paddingRight: 12, borderTopWidth: 1, borderTopColor: C.line }}>
+              <BText variant="caption1" color={C.soft}>Energi</BText>
+              <BText variant="footnote" weight={700} tabular>{todayLog.energy >= 1 ? `${todayLog.energy}/5` : '—'}</BText>
             </View>
-            <View style={{ width: '50%', paddingTop: 10, paddingLeft: 10, borderTopWidth: 1, borderTopColor: C.line, borderLeftWidth: 1, borderLeftColor: C.line }}>
-              <BText size={12} color={C.soft}>Air minum</BText>
-              <BText size={14.5} weight={700} tabular>{todayWaterMl > 0 ? `${formatWaterMl(todayWaterMl)} ml` : '—'}</BText>
+            <View style={{ width: '50%', paddingTop: 12, paddingLeft: 12, borderTopWidth: 1, borderTopColor: C.line, borderLeftWidth: 1, borderLeftColor: C.line }}>
+              <BText variant="caption1" color={C.soft}>Air minum</BText>
+              <BText variant="footnote" weight={700} tabular>{todayWaterMl > 0 ? `${formatWaterMl(todayWaterMl)} ml` : '—'}</BText>
             </View>
           </View>
           {(todaySymptoms.length > 0 || todayLog.painLevel !== undefined) && (
-            <View style={{ marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line }}>
-              <BText size={12.5} color={C.soft}>
+            <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line }}>
+              <BText variant="caption1" color={C.soft}>
                 {todaySymptoms.length > 0 ? `Keluhan: ${todaySymptoms.join(', ')}` : ''}
                 {todaySymptoms.length > 0 && todayLog.painLevel !== undefined ? ' · ' : ''}
                 {todayLog.painLevel !== undefined ? `Nyeri: ${todayLog.painLevel}/5` : ''}
@@ -1752,10 +1753,10 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
   const future = toDay(picked) > toDay(today);
 
   return (
-    <FadeIn style={{ gap: 14 }}>
+    <FadeIn style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <IconButton name="back" label="Bulan sebelumnya" onPress={() => move(-1)} />
-        <BText title size={26}>{BULAN[m - 1]} {y}</BText>
+        <BText title variant="title2">{BULAN[m - 1]} {y}</BText>
         <IconButton name="next" label="Bulan berikutnya" onPress={() => move(1)} />
       </View>
 
@@ -1764,7 +1765,7 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
           flexDirection: 'row',
           gap: 4,
           padding: 4,
-          borderRadius: 14,
+          borderRadius: 16,
           backgroundColor: C.card,
           borderWidth: 1,
           borderColor: C.line,
@@ -1784,7 +1785,7 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
               style={{
                 flex: 1,
                 minHeight: 34,
-                borderRadius: 10,
+                borderRadius: 12,
                 backgroundColor: active ? C.card : 'transparent',
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -1795,7 +1796,7 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
               {opt.id === 'fertile' && (
                 <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: active ? C.berry : C.soft }} />
               )}
-              <BText size={13.5} weight={active ? 700 : 600} color={active ? C.ink : C.soft}>
+              <BText variant="footnote" weight={active ? 700 : 600} color={active ? C.ink : C.soft}>
                 {opt.label}
               </BText>
             </Pressable>
@@ -1806,15 +1807,15 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
       {filterMode === 'fertile' && (
         <View
           style={{
-            paddingHorizontal: 14,
-            paddingVertical: 10,
-            borderRadius: 14,
+            paddingHorizontal: 12,
+            paddingVertical: 12,
+            borderRadius: 16,
             backgroundColor: C.muted,
             borderWidth: 1,
             borderColor: C.line,
           }}
         >
-          <BText size={13.5} weight={700} color={C.ink}>{fertileInfo.summaryLabel}</BText>
+          <BText variant="footnote" weight={700} color={C.ink}>{fertileInfo.summaryLabel}</BText>
         </View>
       )}
 
@@ -1822,7 +1823,7 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
         <View style={{ flexDirection: 'row', marginBottom: 4 }}>
           {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((d) => (
             <View key={d} style={{ flex: 1, alignItems: 'center' }}>
-              <BText size={14} color={C.soft}>{d}</BText>
+              <BText variant="footnote" color={C.soft}>{d}</BText>
             </View>
           ))}
         </View>
@@ -1879,7 +1880,7 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
                     <Sticker id={data.logs[d].sticker} size={16} />
                   </View>
                 ) : hasLog(data.logs[d]) ? (
-                  <View style={{ position: 'absolute', bottom: 3, width: 5, height: 5, borderRadius: 3, backgroundColor: C.stroke }} />
+                  <View style={{ position: 'absolute', bottom: 3, width: 5, height: 5, borderRadius: 4, backgroundColor: C.stroke }} />
                 ) : null}
               </Pressable>
             );
@@ -1887,7 +1888,7 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
         </View>
       </Sketch>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
         {(filterMode === 'fertile'
           ? [
               ['Subur', C.mint, false],
@@ -1905,21 +1906,21 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
               style={{
                 width: 14,
                 height: 14,
-                borderRadius: 7,
+                borderRadius: 8,
                 backgroundColor: c,
                 borderWidth: 1.5,
                 borderStyle: dashed ? 'dashed' : 'solid',
                 borderColor: dashed ? C.berry : C.stroke,
               }}
             />
-            <BText size={15} color={C.soft}>{t}</BText>
+            <BText variant="subheadline" color={C.soft}>{t}</BText>
           </View>
         ))}
       </View>
 
       {future ? (
         <Sketch pad={22} style={{ alignItems: 'center' }}>
-          <BText title size={24}>{fmt(picked)} belum tiba</BText>
+          <BText title variant="title3">{fmt(picked)} belum tiba</BText>
           <BText color={C.soft} style={{ textAlign: 'center', marginTop: 6 }}>
             Tanggal ini belum bisa dicatat. Pilih hari ini atau sebelumnya.
           </BText>
@@ -1927,8 +1928,8 @@ export const Calendar = React.memo(function Calendar({ data, today, initialDate,
       ) : (
         <>
           <Sketch pad={14}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <BText title size={23} tabular>{fmt(picked)} {picked.slice(0, 4)}</BText>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <BText title variant="title3" tabular>{fmt(picked)} {picked.slice(0, 4)}</BText>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {starts ? (
                   <Button label={`Hapus haid ${fmt(picked)}`} color={C.berry} size="sm" onPress={() => onRemove(picked)} />
@@ -1964,16 +1965,16 @@ export const History = React.memo(function History({ data }) {
     <View style={{ gap: GAP }}>
       <View style={{ flexDirection: 'row', gap: 12 }}>
         <Sketch fill={C.card} style={{ flex: 1 }}>
-          <BText title size={36} tabular>{s.cycle}</BText>
+          <BText title variant="title1" tabular>{s.cycle}</BText>
           <BText color={C.soft}>hari per siklus</BText>
         </Sketch>
         <Sketch fill={C.card} style={{ flex: 1 }}>
-          <BText title size={36} tabular>{s.period}</BText>
+          <BText title variant="title1" tabular>{s.period}</BText>
           <BText color={C.soft}>hari lama haid</BText>
         </Sketch>
       </View>
 
-      <BText size={16} color={C.soft}>
+      <BText variant="callout" color={C.soft}>
         {data.settings.manual
           ? 'Memakai angka yang kamu atur.'
           : s.samples
@@ -1983,9 +1984,9 @@ export const History = React.memo(function History({ data }) {
 
       {top.length > 0 && (
         <Sketch>
-          <BText title size={25} style={{ marginBottom: 4 }}>Keluhan tersering</BText>
+          <BText title variant="title3" style={{ marginBottom: 4 }}>Keluhan tersering</BText>
           {top.map(([name, n]) => (
-            <View key={name} style={{ marginTop: 10 }}>
+            <View key={name} style={{ marginTop: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 }}>
                 <BText>{name}</BText>
                 <BText color={C.soft} tabular>{n} hari</BText>
@@ -1998,22 +1999,22 @@ export const History = React.memo(function History({ data }) {
 
       {items.length === 0 ? (
         <Sketch pad={22} style={{ alignItems: 'center' }}>
-          <BText title size={24}>Belum ada catatan haid</BText>
+          <BText title variant="title3">Belum ada catatan haid</BText>
           <BText color={C.soft} style={{ textAlign: 'center', marginTop: 4 }}>
             Tandai hari pertama haid di Beranda atau Kalender agar riwayat muncul di sini.
           </BText>
         </Sketch>
       ) : (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           {items.map((p, i) => {
             const newer = items[i - 1];
             const gap = newer ? toDay(newer.start) - toDay(p.start) : null;
             return (
               <Sketch key={p.start} pad={14} lift={2}>
-                <BText size={20} weight={800} tabular>
+                <BText variant="body" weight={800} tabular>
                   {fmt(p.start)} {p.start.slice(0, 4)} – {p.end ? fmt(p.end) : 'berlangsung'}
                 </BText>
-                <BText size={16} color={C.soft} tabular>
+                <BText variant="callout" color={C.soft} tabular>
                   {gap !== null ? `Siklus ${gap} hari` : 'Siklus saat ini'}
                 </BText>
               </Sketch>
@@ -2022,7 +2023,7 @@ export const History = React.memo(function History({ data }) {
         </View>
       )}
 
-      <BText size={15} color={C.soft}>
+      <BText variant="subheadline" color={C.soft}>
         Prediksi hanya perkiraan. Jangan dipakai sebagai kontrasepsi atau diagnosis.
       </BText>
     </View>

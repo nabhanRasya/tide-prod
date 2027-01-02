@@ -22,8 +22,8 @@ import {C, Chip} from './theme';
 
 type SheetId = 'photo' | 'name' | 'bio' | 'year' | 'sticker' | 'goal' | 'health' | 'activity' | 'account';
 
-const hint: React.CSSProperties = {color: C.soft, fontSize: 13, lineHeight: 1.55, margin: '10px 0 0'};
-const fieldLabel = 'flex flex-col gap-1.5 text-[13px] font-semibold';
+const hint: React.CSSProperties = {color: C.soft, fontSize: 13, lineHeight: 1.55, margin: '12px 0 0'};
+const fieldLabel = 'flex flex-col gap-1.5 text-footnote font-semibold';
 const secondary: React.CSSProperties = {
   minHeight: 46,
   width: '100%',
@@ -210,10 +210,10 @@ export const ProfileView = React.memo(function ProfileView({
   return (
     <FadeIn className="mx-auto w-full max-w-[860px]">
       <div className="mb-5 hidden items-center justify-between md:flex">
-        <h1 className="font-display m-0 text-[28px] font-bold tracking-[-0.025em]" style={{color: C.ink}}>
+        <h1 className="font-display m-0 text-title1 font-bold tracking-[-0.025em]" style={{color: C.ink}}>
           Profil
         </h1>
-        <button type="button" onClick={onBack} className="bk-press rounded-xl px-3.5 py-2 text-[13px] font-semibold" style={{border: `1px solid ${C.line}`, background: C.card, color: C.ink}}>
+        <button type="button" onClick={onBack} className="bk-press rounded-xl px-3 py-2 text-footnote font-semibold" style={{border: `1px solid ${C.line}`, background: C.card, color: C.ink}}>
           Kembali
         </button>
       </div>
@@ -225,7 +225,7 @@ export const ProfileView = React.memo(function ProfileView({
               {photo ? (
                 <img src={photo} alt="" referrerPolicy="no-referrer" className="h-24 w-24 rounded-full object-cover" />
               ) : (
-                <span className="font-display flex h-24 w-24 items-center justify-center rounded-full text-[36px] font-bold" style={{backgroundColor: C.muted, color: C.ink}}>
+                <span className="font-display flex h-24 w-24 items-center justify-center rounded-full text-large-title font-bold" style={{backgroundColor: C.muted, color: C.ink}}>
                   {(name || 'T').slice(0, 1).toUpperCase()}
                 </span>
               )}
@@ -238,15 +238,15 @@ export const ProfileView = React.memo(function ProfileView({
                 </span>
               )}
             </button>
-            <h2 className="font-display mt-3 mb-0 max-w-full text-[22px] font-bold break-words" style={{color: C.ink}}>
+            <h2 className="font-display mt-3 mb-0 max-w-full text-title2 font-bold break-words" style={{color: C.ink}}>
               {name || 'Sahabat Tide'}
             </h2>
             {profile.bio?.trim() && (
-              <p className="mt-1 mb-0 max-w-full text-[13.5px] break-words" style={{color: C.soft}}>
+              <p className="mt-1 mb-0 max-w-full text-footnote break-words" style={{color: C.soft}}>
                 {profile.bio}
               </p>
             )}
-            <p className="mt-2 mb-0 max-w-full text-[12px] font-semibold break-words" style={{color: C.soft}}>
+            <p className="mt-2 mb-0 max-w-full text-caption1 font-semibold break-words" style={{color: C.soft}}>
               {user ? `${user.email || providerLabel} · ${syncLabel}` : 'Tersimpan di perangkat ini'}
             </p>
           </header>
@@ -254,8 +254,8 @@ export const ProfileView = React.memo(function ProfileView({
           <dl className="m-0 grid grid-cols-3 rounded-2xl py-3" style={{backgroundColor: C.card, border: `1px solid ${C.line}`}}>
             {numbers.map((n, i) => (
               <div key={n.label} className="flex flex-col-reverse px-2 text-center" style={{borderLeft: i ? `1px solid ${C.line}` : 'none'}}>
-                <dt className="text-[11.5px]" style={{color: C.soft}}>{n.label}</dt>
-                <dd className="font-display m-0 text-[20px] font-bold tabular-nums" style={{color: C.ink}}>{n.value}</dd>
+                <dt className="text-caption2" style={{color: C.soft}}>{n.label}</dt>
+                <dd className="font-display m-0 text-title3 font-bold tabular-nums" style={{color: C.ink}}>{n.value}</dd>
               </div>
             ))}
           </dl>
@@ -290,7 +290,7 @@ export const ProfileView = React.memo(function ProfileView({
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void handlePhoto(e)} style={{display: 'none'}} />
 
       <Sheet open={open === 'photo'} onClose={close} title="Foto profil" description="JPG, PNG, atau WebP">
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           <PrimaryButton disabled={busy} onClick={() => fileRef.current?.click()}>
             {busy ? 'Memproses…' : photo ? 'Ganti foto' : 'Unggah foto'}
           </PrimaryButton>
@@ -304,7 +304,7 @@ export const ProfileView = React.memo(function ProfileView({
       </Sheet>
 
       <Sheet open={open === 'name'} onClose={close} title="Nama panggilan">
-        <form onSubmit={submitName} className="flex flex-col gap-2.5">
+        <form onSubmit={submitName} className="flex flex-col gap-3">
           <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={60} aria-label="Nama panggilan" style={inputStyle} />
           <PrimaryButton type="submit" disabled={busy}>Simpan</PrimaryButton>
         </form>
@@ -317,17 +317,17 @@ export const ProfileView = React.memo(function ProfileView({
             e.preventDefault();
             void save({bio: draft.trim().slice(0, 160)});
           }}
-          className="flex flex-col gap-2.5"
+          className="flex flex-col gap-3"
         >
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={160} rows={3} aria-label="Bio" style={{...inputStyle, resize: 'none'}} />
-          <span className="text-right text-[12px] tabular-nums" style={{color: C.soft}}>{draft.length}/160</span>
+          <span className="text-right text-caption1 tabular-nums" style={{color: C.soft}}>{draft.length}/160</span>
           <PrimaryButton type="submit" disabled={busy}>Simpan</PrimaryButton>
         </form>
         {errorLine}
       </Sheet>
 
       <Sheet open={open === 'year'} onClose={close} title="Tahun lahir">
-        <form onSubmit={submitYear} className="flex flex-col gap-2.5">
+        <form onSubmit={submitYear} className="flex flex-col gap-3">
           <input value={draft} onChange={(e) => setDraft(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" placeholder="2000" aria-label="Tahun lahir" style={inputStyle} />
           <PrimaryButton type="submit" disabled={busy}>Simpan</PrimaryButton>
         </form>
@@ -364,7 +364,7 @@ export const ProfileView = React.memo(function ProfileView({
             ))}
           </div>
           <div>
-            <span className="mb-2 block text-[13px] font-semibold" style={{color: C.soft}}>Kondisi yang pernah didiagnosis</span>
+            <span className="mb-2 block text-footnote font-semibold" style={{color: C.soft}}>Kondisi yang pernah didiagnosis</span>
             <div className="flex flex-wrap gap-2">
               {HEALTH_CONDITIONS.map((c) => {
                 const on = healthDraft.conditions.includes(c);
@@ -385,9 +385,9 @@ export const ProfileView = React.memo(function ProfileView({
               <input value={healthDraft[key]} maxLength={120} placeholder={placeholder} onChange={(e) => setHealthDraft({...healthDraft, [key]: e.target.value})} style={inputStyle} />
             </label>
           ))}
-          <label className="flex items-start gap-3 rounded-2xl p-3.5" style={{backgroundColor: C.muted}}>
+          <label className="flex items-start gap-3 rounded-2xl p-3" style={{backgroundColor: C.muted}}>
             <input type="checkbox" checked={healthDraft.shareWithBinar} onChange={(e) => setHealthDraft({...healthDraft, shareWithBinar: e.target.checked})} className="mt-1 h-4 w-4 shrink-0" style={{accentColor: C.berry}} />
-            <span className="text-[13px]" style={{color: C.ink}}>
+            <span className="text-footnote" style={{color: C.ink}}>
               <strong>Izinkan Binar memakai data ini.</strong> Data dikirim ke layanan AI saat kamu mengobrol.
             </span>
           </label>
@@ -415,10 +415,10 @@ export const ProfileView = React.memo(function ProfileView({
             <ul className="m-0 list-none p-0">
               {activityItems.map((item) => (
                 <li key={item.key} className="py-3" style={{borderBottom: `1px solid ${C.line}`}}>
-                  <span className="text-[12px] font-semibold" style={{color: C.soft}}>
+                  <span className="text-caption1 font-semibold" style={{color: C.soft}}>
                     {item.kind} · #{(TOPIC_MAP[item.topic] || TOPIC_MAP.umum).label} · {formatRelativeTime(item.at)}
                   </span>
-                  <p className="mt-1 mb-0 text-[14px] break-words whitespace-pre-wrap" style={{color: C.ink}}>{item.text}</p>
+                  <p className="mt-1 mb-0 text-footnote break-words whitespace-pre-wrap" style={{color: C.ink}}>{item.text}</p>
                 </li>
               ))}
             </ul>
@@ -451,7 +451,7 @@ export const ProfileView = React.memo(function ProfileView({
         ) : (
           <>
             <p style={{...hint, margin: '0 0 16px'}}>Masuk agar catatanmu tidak hilang saat ganti perangkat.</p>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3">
               <ProviderButton provider="google" busy={busy} onPress={() => void signIn('google')} />
               <ProviderButton provider="apple" busy={busy} onPress={() => void signIn('apple')} />
             </div>

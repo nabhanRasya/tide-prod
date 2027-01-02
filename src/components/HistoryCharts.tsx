@@ -36,7 +36,7 @@ const MOOD_SCORE_LABEL: Record<number, string> = {
 const tooltipBoxStyle: React.CSSProperties = {
   backgroundColor: C.card,
   border: `1.5px solid ${C.stroke}`,
-  borderRadius: 14,
+  borderRadius: 16,
   padding: '8px 12px',
   boxShadow: '0 6px 16px -10px rgba(36, 28, 64, 0.2)',
   fontFamily: 'var(--font-body)',
@@ -79,31 +79,31 @@ const NotebookTooltip = React.memo(function NotebookTooltip({
 
   return (
     <div style={tooltipBoxStyle}>
-      <BText size={16} tabular style={{display: 'block'}}>
+      <BText variant="callout" tabular style={{display: 'block'}}>
         {mode === 'mood-line' || mode === 'symptom-line' ? item.fullDate : item.name}
       </BText>
       {mode === 'mood-line' && (
-        <BText size={15} color={C.soft} style={{display: 'block'}}>
+        <BText variant="subheadline" color={C.soft} style={{display: 'block'}}>
           {item.moodLabel ? `Suasana hati: ${item.moodLabel}` : 'Belum dicatat'}
         </BText>
       )}
       {mode === 'mood-bar' && (
-        <BText size={15} color={C.soft} tabular style={{display: 'block'}}>
+        <BText variant="subheadline" color={C.soft} tabular style={{display: 'block'}}>
           {item.count} hari
         </BText>
       )}
       {mode === 'symptom-bar' && (
-        <BText size={15} color={C.soft} tabular style={{display: 'block'}}>
+        <BText variant="subheadline" color={C.soft} tabular style={{display: 'block'}}>
           Muncul {item.count} hari
         </BText>
       )}
       {mode === 'symptom-line' && (
         <div style={{marginTop: 2}}>
-          <BText size={15} color={C.soft} tabular style={{display: 'block'}}>
+          <BText variant="subheadline" color={C.soft} tabular style={{display: 'block'}}>
             {item.count > 0 ? `${item.count} gejala tercatat` : 'Tidak ada keluhan'}
           </BText>
           {item.list.length > 0 && (
-            <BText size={14} color={C.ink} style={{display: 'block', maxWidth: 190}}>
+            <BText variant="footnote" color={C.ink} style={{display: 'block', maxWidth: 190}}>
               {item.list.join(', ')}
             </BText>
           )}
@@ -111,10 +111,10 @@ const NotebookTooltip = React.memo(function NotebookTooltip({
       )}
       {mode === 'water' && (
         <div style={{marginTop: 2}}>
-          <BText size={15} color={C.ink} tabular style={{display: 'block'}}>
+          <BText variant="subheadline" color={C.ink} tabular style={{display: 'block'}}>
             {item.waterMl > 0 ? `${item.waterMl.toLocaleString('id-ID')} ml` : 'Belum tercatat'}
           </BText>
-          <BText size={13.5} color={C.soft} tabular style={{display: 'block'}}>
+          <BText variant="footnote" color={C.soft} tabular style={{display: 'block'}}>
             Target: {item.targetMl.toLocaleString('id-ID')} ml
           </BText>
         </div>
@@ -122,22 +122,22 @@ const NotebookTooltip = React.memo(function NotebookTooltip({
       {mode === 'wellness' && (
         <div style={{marginTop: 2, display: 'flex', flexDirection: 'column', gap: 2}}>
           {item.sleepHours !== null && (
-            <BText size={14} color={C.ink} tabular style={{display: 'block'}}>
+            <BText variant="footnote" color={C.ink} tabular style={{display: 'block'}}>
               Tidur: {item.sleepHours} jam
             </BText>
           )}
           {item.energy !== null && (
-            <BText size={14} color={C.ink} tabular style={{display: 'block'}}>
+            <BText variant="footnote" color={C.ink} tabular style={{display: 'block'}}>
               Energi: {item.energy}/5
             </BText>
           )}
           {item.painLevel !== null && (
-            <BText size={14} color={C.ink} tabular style={{display: 'block'}}>
+            <BText variant="footnote" color={C.ink} tabular style={{display: 'block'}}>
               Nyeri: {item.painLevel}/5
             </BText>
           )}
           {item.sleepHours === null && item.energy === null && item.painLevel === null && (
-            <BText size={14} color={C.soft} style={{display: 'block'}}>
+            <BText variant="footnote" color={C.soft} style={{display: 'block'}}>
               Belum dicatat
             </BText>
           )}
@@ -185,7 +185,7 @@ function EmptyChartState({
         gap: 12,
       }}
     >
-      <BText size={17} color={C.soft} style={{maxWidth: 260}}>
+      <BText variant="callout" color={C.soft} style={{maxWidth: 260}}>
         {message}
       </BText>
       <Button label="Catat di Beranda" size="sm" fill={buttonFill} onPress={onGoLog} />
@@ -412,10 +412,10 @@ export const HistoryCharts = React.memo(function HistoryCharts({
         {/* Card 1: Suasana Hati */}
         <Sketch pad={20}>
           <div style={{marginBottom: 12}}>
-            <BText title size={20} weight={700} style={{display: 'block'}}>
+            <BText title variant="body" weight={700} style={{display: 'block'}}>
               Tren suasana hati
             </BText>
-            <BText size={13.5} color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
+            <BText variant="footnote" color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
               {moodDaysLogged > 0
                 ? `${moodDaysLogged} hari tercatat dalam ${range} hari terakhir`
                 : `Belum ada catatan dalam ${range} hari terakhir`}
@@ -507,10 +507,10 @@ export const HistoryCharts = React.memo(function HistoryCharts({
         {/* Card 2: Gejala Fisik */}
         <Sketch pad={20}>
           <div style={{marginBottom: 12}}>
-            <BText title size={20} weight={700} style={{display: 'block'}}>
+            <BText title variant="body" weight={700} style={{display: 'block'}}>
               Tren gejala fisik
             </BText>
-            <BText size={13.5} color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
+            <BText variant="footnote" color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
               {totalSymptoms > 0
                 ? `${totalSymptoms} keluhan dari ${symptomDaysLogged} hari tercatat`
                 : `Belum ada catatan dalam ${range} hari terakhir`}
@@ -605,10 +605,10 @@ export const HistoryCharts = React.memo(function HistoryCharts({
         {/* Card 3: Hidrasi harian */}
         <Sketch pad={20}>
           <div style={{marginBottom: 12}}>
-            <BText title size={20} weight={700} style={{display: 'block'}}>
+            <BText title variant="body" weight={700} style={{display: 'block'}}>
               Hidrasi harian (ml)
             </BText>
-            <BText size={13.5} color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
+            <BText variant="footnote" color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
               {waterDaysLogged > 0
                 ? `${waterDaysLogged} hari tercatat · target hari ini ${waterTargetRef.toLocaleString('id-ID')} ml`
                 : `Belum ada catatan air minum dalam ${range} hari terakhir`}
@@ -656,10 +656,10 @@ export const HistoryCharts = React.memo(function HistoryCharts({
         {/* Card 4: Tidur, Energi & Nyeri */}
         <Sketch pad={20}>
           <div style={{marginBottom: 12}}>
-            <BText title size={20} weight={700} style={{display: 'block'}}>
+            <BText title variant="body" weight={700} style={{display: 'block'}}>
               Tidur, energi & nyeri
             </BText>
-            <BText size={13.5} color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
+            <BText variant="footnote" color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
               {wellnessDaysLogged > 0
                 ? `${wellnessDaysLogged} hari tercatat dalam ${range} hari terakhir`
                 : `Belum ada catatan tubuh dalam ${range} hari terakhir`}
@@ -727,15 +727,15 @@ export const HistoryCharts = React.memo(function HistoryCharts({
             </div>
           )}
           {wellnessDaysLogged > 0 && (
-            <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 8}}>
+            <div style={{display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 8}}>
               {[
                 ['Tidur (jam)', '#5AA9E6'],
                 ['Energi (1–5)', C.leaf],
                 ['Nyeri (0–5)', C.berry],
               ].map(([label, col]) => (
-                <div key={label} style={{display: 'flex', alignItems: 'center', gap: 5}}>
+                <div key={label} style={{display: 'flex', alignItems: 'center', gap: 6}}>
                   <span style={{width: 10, height: 10, borderRadius: 99, backgroundColor: col, display: 'inline-block'}} />
-                  <BText size={12} color={C.soft}>
+                  <BText variant="caption1" color={C.soft}>
                     {label}
                   </BText>
                 </div>

@@ -68,16 +68,16 @@ export default function ConnectorConsent() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-3 p-5">
-      <BText size={20} weight={700} color={C.ink}>
+      <BText variant="body" weight={700} color={C.ink}>
         Sambungkan ke Tide
       </BText>
       {info && (
         <>
-          <BText size={14} color={C.ink} style={{lineHeight: 1.5}}>
+          <BText variant="footnote" color={C.ink} style={{lineHeight: 1.5}}>
             <b>{info.clientName}</b> meminta membaca ringkasan siklus dan catatan harianmu. Setelah
             diizinkan, kamu akan kembali ke <b>{info.redirectHost}</b>.
           </BText>
-          <BText size={12.5} color={C.soft} style={{lineHeight: 1.5}}>
+          <BText variant="caption1" color={C.soft} style={{lineHeight: 1.5}}>
             Data yang dibaca diproses oleh penyedia AI tersebut sesuai kebijakan mereka. Akses bisa
             diputus kapan saja di Pengaturan → Konektor AI. Jangan lanjutkan jika bukan kamu yang
             memulai.
@@ -85,14 +85,14 @@ export default function ConnectorConsent() {
           {info.canWrite && (
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={allowWrite} onChange={(e) => setAllowWrite(e.target.checked)} />
-              <BText size={13} color={C.ink}>
+              <BText variant="caption1" color={C.ink}>
                 Izinkan juga mencatat haid dan kondisi harian
               </BText>
             </label>
           )}
           {user ? (
             <>
-              <BText size={12.5} color={C.soft}>
+              <BText variant="caption1" color={C.soft}>
                 Masuk sebagai {user.email || user.displayName}
               </BText>
               <Button label={busy ? 'Menyambungkan…' : 'Izinkan'} disabled={busy} fill={C.ink} color={C.paper} onPress={() => void approve()} />
@@ -108,7 +108,7 @@ export default function ConnectorConsent() {
         </>
       )}
       {!!error && (
-        <BText size={13} color={C.danger}>
+        <BText variant="caption1" color={C.danger}>
           {error}
         </BText>
       )}

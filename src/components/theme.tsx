@@ -1,3 +1,4 @@
+import {CONTROL, TYPE} from '../lib/tokens';
 import React from 'react';
 
 // Tide theme tokens backed by CSS custom properties so dark mode & pastel palettes switch cleanly app-wide.
@@ -127,22 +128,12 @@ export const RoughLine = React.memo(function RoughLine({
   );
 });
 
-// Skala tipografi terkalibrasi agar hirarki antara caption, body, subjudul, dan judul terasa jelas dan nyaman dibaca.
-function resolveTypeSize(size: number): number {
-  if (size >= 38) return 27;
-  if (size >= 32) return 23;
-  if (size >= 26) return 20;
-  if (size >= 22) return 17.5;
-  if (size >= 19) return 15.5;
-  if (size >= 17) return 14;
-  if (size >= 15) return 13;
-  if (size >= 13.5) return 12;
-  return 11.5;
-}
+type TypeVariant = keyof typeof TYPE;
 
 export function BText({
   children,
-  size = 18,
+  variant = 'callout',
+  size,
   color = C.ink,
   title = false,
   tabular = false,
@@ -151,6 +142,8 @@ export function BText({
   className = '',
 }: {
   children: React.ReactNode;
+  variant?: TypeVariant;
+  /** Hanya untuk ukuran yang dihitung, mis. inisial avatar. */
   size?: number;
   color?: string;
   title?: boolean;
@@ -159,19 +152,19 @@ export function BText({
   style?: React.CSSProperties;
   className?: string;
 }) {
-  const scaled = resolveTypeSize(size);
-  const hasBaseSizeClass = /(?:^|\s)text-\[/.test(className);
+  const [fontSize, leading] = TYPE[variant];
+  const hasBaseSizeClass = /(?:^|\s)text-(caption|footnote|subheadline|callout|body|title\d|large-title|display|hero)/.test(className);
   const resolvedWeight = weight ?? (title ? 700 : 500);
   return (
     <span
       className={`${title ? 'bk-title' : ''} ${tabular ? 'bk-tabular' : ''} ${className}`}
       style={{
         fontFamily: title ? 'var(--font-title)' : 'var(--font-body)',
-        ...(hasBaseSizeClass ? null : {fontSize: scaled}),
+        ...(hasBaseSizeClass ? null : {fontSize: size ?? fontSize}),
         fontWeight: resolvedWeight,
         color,
-        lineHeight: title ? 1.22 : 1.52,
-        letterSpacing: title ? '-0.025em' : undefined,
+        lineHeight: size || hasBaseSizeClass ? 1.3 : `${leading}px`,
+        letterSpacing: title ? '-0.01em' : undefined,
         ...style,
       }}
     >
@@ -232,7 +225,7 @@ export function Button({
 }) {
   const padY = size === 'sm' ? 5 : size === 'lg' ? 8 : 7;
   const padX = size === 'sm' ? 11 : size === 'lg' ? 18 : 14;
-  const fontSize = size === 'sm' ? 13 : size === 'lg' ? 15.5 : 14;
+  const variant: TypeVariant = size === 'sm' ? 'footnote' : size === 'lg' ? 'body' : 'subheadline';
   const radius = size === 'lg' ? 13 : 11;
   const isPrimary = fill === C.berry;
   const isCardSurface = fill === C.card && !stroke;
@@ -249,7 +242,7 @@ export function Button({
         border: isCardSurface ? `1px solid ${C.stroke}` : 'none',
         borderRadius: radius,
         padding: 0,
-        minHeight: size === 'sm' ? 32 : size === 'lg' ? 40 : 36,
+        minHeight: CONTROL[size],
         display: 'inline-flex',
         alignItems: 'stretch',
         justifyContent: 'center',
@@ -280,10 +273,10 @@ export function Button({
         }}
       >
         <BText
-          size={fontSize}
+          variant={variant}
           color={isPrimary ? C.onBerry : color}
           weight={700}
-          className={size === 'sm' ? 'text-[12px] lg:text-[12.5px]' : size === 'lg' ? 'text-[13.5px] lg:text-[14px]' : 'text-[12.5px] lg:text-[13px]'}
+          className={size === 'sm' ? 'text-caption1 lg:text-caption1' : size === 'lg' ? 'text-footnote lg:text-footnote' : 'text-caption1 lg:text-footnote'}
           style={{lineHeight: 1.25}}
         >
           {label}
@@ -332,13 +325,13 @@ export function Chip({
           position: 'relative',
           display: 'inline-flex',
           alignItems: 'center',
-          gap: 5,
-          padding: '5px 11px',
+          gap: 6,
+          padding: '6px 12px',
           whiteSpace: 'nowrap',
         }}
       >
         {on && <Glyph name="check" size={11} color={C.ink} width={2.8} />}
-        <BText size={13.5} color={on ? C.ink : C.soft} weight={on ? 700 : 600}>
+        <BText variant="footnote" color={on ? C.ink : C.soft} weight={on ? 700 : 600}>
           {label}
         </BText>
       </span>
@@ -446,7 +439,7 @@ export function IconButton({
             justifyContent: 'center',
           }}
         >
-          <BText size={10.5} color={C.paper} weight={700} tabular style={{lineHeight: '12px'}}>
+          <BText variant="caption2" color={C.paper} weight={700} tabular style={{lineHeight: '12px'}}>
             {badge}
           </BText>
         </span>
@@ -471,7 +464,7 @@ export function Heading({
   children: React.ReactNode;
 }) {
   return (
-    <BText title size={20} weight={700} style={{display: 'block'}}>
+    <BText title variant="body" weight={700} style={{display: 'block'}}>
       {children}
     </BText>
   );
@@ -518,7 +511,7 @@ export function Tabs<T extends string>({
   }, [items.length]);
 
   return (
-    <div style={{position: 'relative', borderRadius: 15, background: C.line, overflow: 'hidden'}}>
+    <div style={{position: 'relative', borderRadius: 16, background: C.line, overflow: 'hidden'}}>
       <div
         ref={scrollRef}
         role="tablist"
@@ -542,7 +535,7 @@ export function Tabs<T extends string>({
               role="tab"
               aria-selected={on}
               onClick={() => onChange(it.id)}
-              className="bk-press px-1.5 md:px-2 lg:px-3.5"
+              className="bk-press px-1.5 md:px-2 lg:px-3"
               style={{
                 flex: '1 0 auto',
                 minHeight: 36,
@@ -551,7 +544,7 @@ export function Tabs<T extends string>({
                 justifyContent: 'center',
                 gap: 4,
                 border: 'none',
-                borderRadius: 11,
+                borderRadius: 12,
                 background: on ? C.card : 'transparent',
                 boxShadow: on ? '0 1px 4px rgba(31, 29, 26, 0.08)' : 'none',
                 whiteSpace: 'nowrap',
@@ -559,10 +552,10 @@ export function Tabs<T extends string>({
               }}
             >
               <BText
-                size={12.5}
+                variant="caption1"
                 weight={on ? 700 : 600}
                 color={on ? C.ink : C.soft}
-                className="text-[12px] lg:text-[13.5px]"
+                className="text-caption1 lg:text-footnote"
                 style={{whiteSpace: 'nowrap'}}
               >
                 {it.label}
@@ -570,7 +563,7 @@ export function Tabs<T extends string>({
               {it.filled && (
                 <span
                   aria-label="sudah diisi"
-                  style={{width: 5, height: 5, borderRadius: 3, background: C.berry, flexShrink: 0}}
+                  style={{width: 5, height: 5, borderRadius: 4, background: C.berry, flexShrink: 0}}
                 />
               )}
             </button>

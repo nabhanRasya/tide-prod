@@ -106,7 +106,7 @@ export const ShimmerButton = React.memo(function ShimmerButton({
         justifyContent: 'center',
         gap: 8,
         minHeight,
-        padding: '10px 20px',
+        padding: '12px 20px',
         borderRadius: 16,
         border: isDefaultPrimary ? 'none' : `1px solid ${stroke}`,
         ...(isDefaultPrimary ? {} : {backgroundColor: fill}),

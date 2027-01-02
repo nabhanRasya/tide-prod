@@ -46,7 +46,7 @@ function FrequencyGroup({
   return (
     <div className="print-avoid-break">
       <h4
-        className="text-[12px] font-semibold tracking-[0.01em]"
+        className="text-caption1 font-semibold tracking-[0.01em]"
         style={{color: C.soft, marginBottom: 8}}
       >
         {title}
@@ -55,7 +55,7 @@ function FrequencyGroup({
         {items.map((item) => {
           const pct = Math.max(10, Math.round((item.count / max) * 100));
           return (
-            <div key={item.name} className="grid grid-cols-[minmax(0,1fr)_88px_36px] items-center gap-3 text-[13px]">
+            <div key={item.name} className="grid grid-cols-[minmax(0,1fr)_88px_36px] items-center gap-3 text-footnote">
               <span className="truncate font-medium" style={{color: C.ink}}>
                 {MOOD_LABELS[item.name] || item.name}
               </span>
@@ -123,12 +123,12 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
       <div className="no-print flex flex-wrap items-end justify-between gap-4 px-1">
         <div>
           <h2
-            className="font-display text-[22px] font-bold tracking-[-0.02em] sm:text-[24px]"
+            className="font-display text-title2 font-bold tracking-[-0.02em] sm:text-title2"
             style={{color: C.ink}}
           >
             Laporan Dokter (6 Bulan)
           </h2>
-          <p className="mt-1 text-[13.5px]" style={{color: C.soft}}>
+          <p className="mt-1 text-footnote" style={{color: C.soft}}>
             Ringkasan siklus, gejala, dan pola kebugaran dalam satu lembar rapi siap cetak atau simpan PDF.
           </p>
         </div>
@@ -137,7 +137,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
           <button
             type="button"
             onClick={handleCopy}
-            className="bk-press inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-[13.5px] font-semibold whitespace-nowrap transition-colors"
+            className="bk-press inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-footnote font-semibold whitespace-nowrap transition-colors"
             style={{
               backgroundColor: C.muted,
               color: C.ink,
@@ -150,7 +150,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="bk-press inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-[13.5px] font-semibold whitespace-nowrap transition-colors"
+            className="bk-press inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-footnote font-semibold whitespace-nowrap transition-colors"
             style={{
               backgroundColor: C.berry,
               color: 'var(--c-on-berry)',
@@ -181,18 +181,18 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
         >
           <div>
             <span
-              className="font-display text-[22px] font-extrabold leading-none tracking-[-0.03em]"
+              className="font-display text-title2 font-extrabold leading-none tracking-[-0.03em]"
               style={{color: C.berry}}
             >
               tide
             </span>
             <h3
-              className="font-display mt-2 text-[22px] font-bold leading-tight tracking-[-0.02em] sm:text-[26px]"
+              className="font-display mt-2 text-title2 font-bold leading-tight tracking-[-0.02em] sm:text-title1"
               style={{color: C.ink}}
             >
               Ringkasan Siklus &amp; Kesehatan
             </h3>
-            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]" style={{color: C.soft}}>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-footnote" style={{color: C.soft}}>
               {doc.patientName && (
                 <>
                   <span>Pasien: <strong className="font-semibold" style={{color: C.ink}}>{doc.patientName}</strong></span>
@@ -211,7 +211,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
             </p>
           </div>
 
-          <div className="text-left text-[12px] sm:text-right" style={{color: C.soft}}>
+          <div className="text-left text-caption1 sm:text-right" style={{color: C.soft}}>
             <div className="font-semibold tabular-nums" style={{color: C.ink}}>
               {doc.periodCount6m} catatan haid
             </div>
@@ -224,21 +224,21 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
         {/* Quiet clinical observation banner (only when warnings exist) */}
         {warn.length > 0 && (
           <section
-            className="print-avoid-break mt-5 rounded-2xl px-4 py-3.5"
+            className="print-avoid-break mt-5 rounded-2xl px-4 py-3"
             style={{backgroundColor: C.sun, color: C.amberInk}}
           >
-            <div className="flex items-start gap-2.5">
+            <div className="flex items-start gap-3">
               <AlertTriangle size={17} className="mt-0.5 shrink-0" />
               <div className="min-w-0">
-                <div className="text-[13.5px] font-bold">
+                <div className="text-footnote font-bold">
                   Perlu diperhatikan saat konsultasi
                 </div>
-                <ul className="mt-1 space-y-0.5 text-[13px] leading-snug">
+                <ul className="mt-1 space-y-0.5 text-footnote leading-snug">
                   {warn.map((w: string) => (
                     <li key={w}>• {w}</li>
                   ))}
                 </ul>
-                <p className="mt-1.5 text-[12px] opacity-90">
+                <p className="mt-1.5 text-caption1 opacity-90">
                   Variasi sesekali wajar terjadi. Sampaikan ke dokter bila berulang atau mengganggu aktivitas.
                 </p>
               </div>
@@ -255,14 +255,14 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
             className="py-4 pr-4 sm:border-r"
             style={{borderColor: C.line}}
           >
-            <div className="text-[12px] font-medium" style={{color: C.soft}}>
+            <div className="text-caption1 font-medium" style={{color: C.soft}}>
               Rata-rata siklus
             </div>
-            <div className="mt-1 flex items-baseline gap-1 font-display text-[26px] font-bold leading-none tabular-nums" style={{color: C.ink}}>
+            <div className="mt-1 flex items-baseline gap-1 font-display text-title1 font-bold leading-none tabular-nums" style={{color: C.ink}}>
               {doc.avgCycle}
-              <span className="font-sans text-[13px] font-medium" style={{color: C.soft}}>hr</span>
+              <span className="font-sans text-footnote font-medium" style={{color: C.soft}}>hr</span>
             </div>
-            <div className="mt-1.5 text-[11.5px] tabular-nums" style={{color: C.soft}}>
+            <div className="mt-1.5 text-caption2 tabular-nums" style={{color: C.soft}}>
               {doc.cycleRange
                 ? doc.cycleRange.min === doc.cycleRange.max
                   ? `Konsisten ${doc.cycleRange.min} hr`
@@ -275,14 +275,14 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
             className="border-l py-4 pl-4 sm:border-l-0 sm:border-r sm:px-4"
             style={{borderColor: C.line}}
           >
-            <div className="text-[12px] font-medium" style={{color: C.soft}}>
+            <div className="text-caption1 font-medium" style={{color: C.soft}}>
               Lama haid
             </div>
-            <div className="mt-1 flex items-baseline gap-1 font-display text-[26px] font-bold leading-none tabular-nums" style={{color: C.ink}}>
+            <div className="mt-1 flex items-baseline gap-1 font-display text-title1 font-bold leading-none tabular-nums" style={{color: C.ink}}>
               {doc.avgPeriod}
-              <span className="font-sans text-[13px] font-medium" style={{color: C.soft}}>hr</span>
+              <span className="font-sans text-footnote font-medium" style={{color: C.soft}}>hr</span>
             </div>
-            <div className="mt-1.5 text-[11.5px]" style={{color: C.soft}}>
+            <div className="mt-1.5 text-caption2" style={{color: C.soft}}>
               Normal umum 2–7 hr
             </div>
           </div>
@@ -291,14 +291,14 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
             className="border-t py-4 pr-4 sm:border-t-0 sm:border-r sm:px-4"
             style={{borderColor: C.line}}
           >
-            <div className="text-[12px] font-medium" style={{color: C.soft}}>
+            <div className="text-caption1 font-medium" style={{color: C.soft}}>
               Hari tercatat
             </div>
-            <div className="mt-1 flex items-baseline gap-1 font-display text-[26px] font-bold leading-none tabular-nums" style={{color: C.ink}}>
+            <div className="mt-1 flex items-baseline gap-1 font-display text-title1 font-bold leading-none tabular-nums" style={{color: C.ink}}>
               {doc.loggedDays}
-              <span className="font-sans text-[13px] font-medium" style={{color: C.soft}}>hr</span>
+              <span className="font-sans text-footnote font-medium" style={{color: C.soft}}>hr</span>
             </div>
-            <div className="mt-1.5 text-[11.5px] tabular-nums" style={{color: C.soft}}>
+            <div className="mt-1.5 text-caption2 tabular-nums" style={{color: C.soft}}>
               {doc.periodCount6m} periode tercatat
             </div>
           </div>
@@ -307,16 +307,16 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
             className="border-l border-t py-4 pl-4 sm:border-l-0 sm:border-t-0"
             style={{borderColor: C.line}}
           >
-            <div className="text-[12px] font-medium" style={{color: C.soft}}>
+            <div className="text-caption1 font-medium" style={{color: C.soft}}>
               Rata-rata BBT
             </div>
-            <div className="mt-1 flex items-baseline gap-1 font-display text-[26px] font-bold leading-none tabular-nums" style={{color: C.ink}}>
+            <div className="mt-1 flex items-baseline gap-1 font-display text-title1 font-bold leading-none tabular-nums" style={{color: C.ink}}>
               {doc.wellness.avgBbt !== null ? doc.wellness.avgBbt.toFixed(2) : '—'}
               {doc.wellness.avgBbt !== null && (
-                <span className="font-sans text-[13px] font-medium" style={{color: C.soft}}>°C</span>
+                <span className="font-sans text-footnote font-medium" style={{color: C.soft}}>°C</span>
               )}
             </div>
-            <div className="mt-1.5 text-[11.5px]" style={{color: C.soft}}>
+            <div className="mt-1.5 text-caption2" style={{color: C.soft}}>
               {doc.wellness.avgBbt !== null ? 'Suhu basal tubuh' : 'Belum ada data suhu'}
             </div>
           </div>
@@ -326,15 +326,15 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
         {chartPeriods.some((p) => typeof p.cycleGapDays === 'number' && p.cycleGapDays > 0) && (
           <section className="print-avoid-break mt-7">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h4 className="text-[14px] font-bold" style={{color: C.ink}}>
+              <h4 className="text-footnote font-bold" style={{color: C.ink}}>
                 Pola jarak antar siklus
               </h4>
-              <span className="text-[12px]" style={{color: C.soft}}>
+              <span className="text-caption1" style={{color: C.soft}}>
                 Area lembut menunjukkan rentang normal 21–35 hari
               </span>
             </div>
 
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-3 space-y-3">
               {chartPeriods.map((p) => {
                 if (typeof p.cycleGapDays !== 'number' || p.cycleGapDays <= 0) return null;
                 const barPct = Math.min(100, Math.max(6, (p.cycleGapDays / maxGapScale) * 100));
@@ -342,7 +342,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
                 return (
                   <div
                     key={`chart-${p.start}`}
-                    className="grid grid-cols-[54px_minmax(0,1fr)_64px] items-center gap-2.5 text-[12.5px] sm:grid-cols-[64px_minmax(0,1fr)_112px] sm:gap-3"
+                    className="grid grid-cols-[54px_minmax(0,1fr)_64px] items-center gap-3 text-caption1 sm:grid-cols-[64px_minmax(0,1fr)_112px] sm:gap-3"
                   >
                     <span className="font-medium tabular-nums" style={{color: C.soft}}>
                       {p.shortStartLabel}
@@ -389,16 +389,16 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
         <section className="mt-7 grid grid-cols-1 gap-8 md:grid-cols-[1.15fr_0.85fr]">
           {/* Left: Period history ledger table */}
           <div className="print-avoid-break">
-            <h4 className="text-[14px] font-bold" style={{color: C.ink}}>
+            <h4 className="text-footnote font-bold" style={{color: C.ink}}>
               Riwayat haid (6 bulan)
             </h4>
             {recentPeriods.length === 0 ? (
-              <p className="mt-2.5 text-[13px]" style={{color: C.soft}}>
+              <p className="mt-3 text-footnote" style={{color: C.soft}}>
                 Belum ada catatan haid dalam 6 bulan terakhir.
               </p>
             ) : (
-              <div className="mt-2.5">
-                <table className="w-full border-collapse text-left text-[13px]">
+              <div className="mt-3">
+                <table className="w-full border-collapse text-left text-footnote">
                   <thead>
                     <tr className="border-b" style={{borderColor: C.line, color: C.soft}}>
                       <th className="py-2 pr-2 font-semibold">Rentang tanggal</th>
@@ -427,26 +427,26 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
                           className="border-b last:border-b-0"
                           style={{borderColor: C.line}}
                         >
-                          <td className="py-2.5 pr-2 font-medium tabular-nums" style={{color: C.ink}}>
+                          <td className="py-3 pr-2 font-medium tabular-nums" style={{color: C.ink}}>
                             <div className="sm:whitespace-nowrap">
                               <span className="sm:hidden">{p.shortStartLabel} – {p.end ? p.endLabel.replace(/\s\d{4}$/, '') : '…'}</span>
                               <span className="hidden sm:inline">{p.startLabel} – {p.end ? p.endLabel : '…'}</span>
                             </div>
                             <div
-                              className="mt-0.5 text-[11.5px] font-medium sm:hidden"
+                              className="mt-0.5 text-caption2 font-medium sm:hidden"
                               style={{color: statusAlert ? C.amberInk : C.soft}}
                             >
                               {statusLabel}
                             </div>
                           </td>
-                          <td className="px-2 py-2.5 text-right align-top whitespace-nowrap tabular-nums sm:align-middle" style={{color: C.ink}}>
+                          <td className="px-2 py-3 text-right align-top whitespace-nowrap tabular-nums sm:align-middle" style={{color: C.ink}}>
                             {p.durationDays ? `${p.durationDays} hr` : '—'}
                           </td>
-                          <td className="py-2.5 pl-2 text-right align-top whitespace-nowrap tabular-nums sm:px-2 sm:align-middle" style={{color: C.soft}}>
+                          <td className="py-3 pl-2 text-right align-top whitespace-nowrap tabular-nums sm:px-2 sm:align-middle" style={{color: C.soft}}>
                             {p.cycleGapDays ? `${p.cycleGapDays} hr` : '—'}
                           </td>
                           <td
-                            className="hidden py-2.5 pl-2 text-right font-medium whitespace-nowrap sm:table-cell"
+                            className="hidden py-3 pl-2 text-right font-medium whitespace-nowrap sm:table-cell"
                             style={{color: statusAlert ? C.amberInk : C.soft}}
                           >
                             {statusLabel}
@@ -462,11 +462,11 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
 
           {/* Right: Structured symptoms, meds, cervical, exercise */}
           <div className="space-y-5">
-            <h4 className="text-[14px] font-bold" style={{color: C.ink}}>
+            <h4 className="text-footnote font-bold" style={{color: C.ink}}>
               Keluhan &amp; indikator tubuh
             </h4>
             {!hasClinicalCounts ? (
-              <p className="text-[13px]" style={{color: C.soft}}>
+              <p className="text-footnote" style={{color: C.soft}}>
                 Belum ada gejala, obat, cairan serviks, atau olahraga tercatat.
               </p>
             ) : (
@@ -497,39 +497,39 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
             className="print-avoid-break mt-7 border-t pt-6"
             style={{borderColor: C.line}}
           >
-            <h4 className="text-[14px] font-bold" style={{color: C.ink}}>
+            <h4 className="text-footnote font-bold" style={{color: C.ink}}>
               Rata-rata kebugaran (6 bulan)
             </h4>
             <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
               {doc.wellness.avgSleep !== null && (
                 <div>
-                  <div className="text-[12px]" style={{color: C.soft}}>Tidur</div>
-                  <div className="mt-0.5 text-[18px] font-bold tabular-nums" style={{color: C.ink}}>
-                    {doc.wellness.avgSleep} <span className="text-[12.5px] font-normal" style={{color: C.soft}}>jam</span>
+                  <div className="text-caption1" style={{color: C.soft}}>Tidur</div>
+                  <div className="mt-0.5 text-body font-bold tabular-nums" style={{color: C.ink}}>
+                    {doc.wellness.avgSleep} <span className="text-caption1 font-normal" style={{color: C.soft}}>jam</span>
                   </div>
                 </div>
               )}
               {doc.wellness.avgEnergy !== null && (
                 <div>
-                  <div className="text-[12px]" style={{color: C.soft}}>Energi</div>
-                  <div className="mt-0.5 text-[18px] font-bold tabular-nums" style={{color: C.ink}}>
-                    {doc.wellness.avgEnergy} <span className="text-[12.5px] font-normal" style={{color: C.soft}}>/ 5</span>
+                  <div className="text-caption1" style={{color: C.soft}}>Energi</div>
+                  <div className="mt-0.5 text-body font-bold tabular-nums" style={{color: C.ink}}>
+                    {doc.wellness.avgEnergy} <span className="text-caption1 font-normal" style={{color: C.soft}}>/ 5</span>
                   </div>
                 </div>
               )}
               {doc.wellness.avgPain !== null && (
                 <div>
-                  <div className="text-[12px]" style={{color: C.soft}}>Tingkat nyeri</div>
-                  <div className="mt-0.5 text-[18px] font-bold tabular-nums" style={{color: C.ink}}>
-                    {doc.wellness.avgPain} <span className="text-[12.5px] font-normal" style={{color: C.soft}}>/ 5</span>
+                  <div className="text-caption1" style={{color: C.soft}}>Tingkat nyeri</div>
+                  <div className="mt-0.5 text-body font-bold tabular-nums" style={{color: C.ink}}>
+                    {doc.wellness.avgPain} <span className="text-caption1 font-normal" style={{color: C.soft}}>/ 5</span>
                   </div>
                 </div>
               )}
               {doc.wellness.avgWaterMl !== null && (
                 <div>
-                  <div className="text-[12px]" style={{color: C.soft}}>Hidrasi harian</div>
-                  <div className="mt-0.5 text-[18px] font-bold tabular-nums" style={{color: C.ink}}>
-                    {doc.wellness.avgWaterMl.toLocaleString('id-ID')} <span className="text-[12.5px] font-normal" style={{color: C.soft}}>ml</span>
+                  <div className="text-caption1" style={{color: C.soft}}>Hidrasi harian</div>
+                  <div className="mt-0.5 text-body font-bold tabular-nums" style={{color: C.ink}}>
+                    {doc.wellness.avgWaterMl.toLocaleString('id-ID')} <span className="text-caption1 font-normal" style={{color: C.soft}}>ml</span>
                   </div>
                 </div>
               )}
@@ -545,7 +545,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
           <div className="no-print">
             <label
               htmlFor="doctor-consult-note"
-              className="block text-[14px] font-bold"
+              className="block text-footnote font-bold"
               style={{color: C.ink}}
             >
               Catatan atau pertanyaan untuk dokter (opsional)
@@ -556,7 +556,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
               value={consultNote}
               onChange={(e) => setConsultNote(e.target.value)}
               placeholder="Contoh: Kram terasa lebih berat di hari ke-2, ingin tanya apakah perlu cek hormon."
-              className="mt-2 w-full resize-y rounded-xl px-3.5 py-2.5 text-[13.5px] leading-relaxed outline-none"
+              className="mt-2 w-full resize-y rounded-xl px-3 py-3 text-footnote leading-relaxed outline-none"
               style={{
                 backgroundColor: C.paper,
                 border: `1px solid ${C.line}`,
@@ -567,10 +567,10 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
 
           {consultNote.trim() && (
             <div className="print-only-note">
-              <h4 className="text-[13.5px] font-bold" style={{color: C.ink}}>
+              <h4 className="text-footnote font-bold" style={{color: C.ink}}>
                 Catatan &amp; pertanyaan untuk dokter
               </h4>
-              <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed" style={{color: C.ink}}>
+              <p className="mt-1.5 whitespace-pre-wrap text-footnote leading-relaxed" style={{color: C.ink}}>
                 {consultNote.trim()}
               </p>
             </div>
@@ -579,7 +579,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
 
         {/* Disclaimer footer */}
         <footer
-          className="print-avoid-break mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-[11.5px]"
+          className="print-avoid-break mt-6 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-caption2"
           style={{borderColor: C.line, color: C.soft}}
         >
           <span>

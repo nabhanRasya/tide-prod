@@ -46,7 +46,7 @@ function Box({
           style={{
             position: 'relative',
             width: '100%',
-            padding: '10px 14px',
+            padding: '12px 12px',
             background: 'transparent',
             border: 'none',
             fontSize: 14.5,
@@ -72,7 +72,7 @@ function Box({
             position: 'relative',
             width: '100%',
             minHeight: 44,
-            padding: '10px 14px',
+            padding: '12px 12px',
             background: 'transparent',
             border: 'none',
             fontSize: 15,
@@ -141,12 +141,12 @@ export function Lock({
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: 14,
+            gap: 12,
             textAlign: 'center',
           }}
         >
           <Mascot phase="kunci" size={116} />
-          <BText title size={26} weight={700}>
+          <BText title variant="title2" weight={700}>
             Tide terkunci
           </BText>
           <Box
@@ -174,10 +174,10 @@ export function Lock({
           {bad && (
             <div style={{display: 'flex', alignItems: 'center', gap: 6}}>
               <Glyph name="alert" size={16} color={C.danger} />
-              <BText size={14} weight={600} color={C.danger}>PIN salah.</BText>
+              <BText variant="footnote" weight={600} color={C.danger}>PIN salah.</BText>
             </div>
           )}
-          <BText size={14} color={C.soft}>
+          <BText variant="footnote" color={C.soft}>
             Lupa PIN? Satu-satunya jalan adalah menghapus semua data.
           </BText>
           <ResetButton onReset={onForget} />

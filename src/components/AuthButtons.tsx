@@ -68,7 +68,7 @@ export function ProviderButton({
       type="button"
       disabled={busy}
       onClick={onPress}
-      className={`bk-press flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-2xl px-4 text-[15px] font-bold ${
+      className={`bk-press flex min-h-[48px] w-full items-center justify-center gap-3 rounded-2xl px-4 text-subheadline font-bold ${
         isApple ? 'bk-btn-apple border-none' : 'bk-btn-surface border'
       }`}
       style={{

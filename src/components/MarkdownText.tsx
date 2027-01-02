@@ -45,8 +45,8 @@ function renderInline(nodes: InlineNode[], keyPrefix = 'i'): React.ReactNode[] {
             style={{
               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
               fontSize: '0.9em',
-              padding: '1px 5px',
-              borderRadius: 6,
+              padding: '2px 6px',
+              borderRadius: 8,
               backgroundColor: C.muted,
               border: `1px solid ${C.line}`,
               color: C.ink,
@@ -166,7 +166,7 @@ export const MarkdownText = React.memo(function MarkdownText({
                 key={key}
                 style={{
                   margin: 0,
-                  paddingLeft: 18,
+                  paddingLeft: 16,
                   display: 'flex',
                   flexDirection: 'column',
                   gap: compact ? 3 : 4,
@@ -206,7 +206,7 @@ export const MarkdownText = React.memo(function MarkdownText({
                 key={key}
                 style={{
                   margin: 0,
-                  padding: '6px 10px',
+                  padding: '6px 12px',
                   borderLeft: `2px solid ${C.line}`,
                   backgroundColor: C.muted,
                   borderRadius: '0 8px 8px 0',
@@ -224,8 +224,8 @@ export const MarkdownText = React.memo(function MarkdownText({
                 className="bk-scroll"
                 style={{
                   margin: 0,
-                  padding: '9px 11px',
-                  borderRadius: 10,
+                  padding: '8px 12px',
+                  borderRadius: 12,
                   backgroundColor: C.muted,
                   border: `1px solid ${C.line}`,
                   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
@@ -245,7 +245,7 @@ export const MarkdownText = React.memo(function MarkdownText({
                 className="bk-scroll"
                 style={{
                   overflowX: 'auto',
-                  borderRadius: 10,
+                  borderRadius: 12,
                   border: `1px solid ${C.line}`,
                 }}
               >
@@ -263,7 +263,7 @@ export const MarkdownText = React.memo(function MarkdownText({
                           key={`${key}-h-${hIdx}`}
                           style={{
                             textAlign: 'left',
-                            padding: '6px 9px',
+                            padding: '6px 8px',
                             fontWeight: 700,
                             borderBottom: `1px solid ${C.line}`,
                             whiteSpace: 'nowrap',
@@ -281,7 +281,7 @@ export const MarkdownText = React.memo(function MarkdownText({
                           <td
                             key={`${key}-c-${rIdx}-${cIdx}`}
                             style={{
-                              padding: '6px 9px',
+                              padding: '6px 8px',
                               borderBottom: rIdx < block.rows.length - 1 ? `1px solid ${C.line}` : 'none',
                               verticalAlign: 'top',
                             }}

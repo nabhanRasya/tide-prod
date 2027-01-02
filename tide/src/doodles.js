@@ -268,7 +268,7 @@ export const Mascot = React.memo(function Mascot({ phase = 'empty', size = 160, 
             shadowOffset: { width: 0, height: 3 },
           }}
         >
-          <BText size={13} weight={800} color={C.ink}>
+          <BText variant="caption1" weight={800} color={C.ink}>
             {SAYS[key][(taps - 1) % 3]}
           </BText>
         </View>

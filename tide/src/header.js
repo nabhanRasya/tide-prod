@@ -40,7 +40,7 @@ export const ProfileButton = ({ name, photoURL, active, onPress }) => {
       {safeUrl ? (
         <Image source={{ uri: safeUrl }} style={{ width: '100%', height: '100%' }} />
       ) : (
-        <BText title size={15} color={C.ink}>
+        <BText title variant="subheadline" color={C.ink}>
           {initial}
         </BText>
       )}
@@ -59,7 +59,7 @@ export function MoreMenu({ items }) {
         style={{
           width: 34,
           height: 34,
-          borderRadius: 11,
+          borderRadius: 12,
           borderWidth: 1,
           borderColor: open ? C.ink : C.line,
           backgroundColor: open ? C.ink : C.card,
@@ -80,7 +80,7 @@ export function MoreMenu({ items }) {
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable onPress={() => setOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(30,18,48,0.28)', alignItems: 'flex-end', paddingTop: 84, paddingHorizontal: 14, paddingBottom: 24 }}>
+        <Pressable onPress={() => setOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(30,18,48,0.28)', alignItems: 'flex-end', paddingTop: 84, paddingHorizontal: 12, paddingBottom: 24 }}>
           <Pressable
             onPress={(e) => e.stopPropagation()}
             style={{
@@ -102,8 +102,8 @@ export function MoreMenu({ items }) {
               {items.map((it) => (
                 <React.Fragment key={it.id}>
                   {it.sectionLabel && (
-                    <View style={{ paddingHorizontal: 10, paddingTop: 6, paddingBottom: 4 }}>
-                      <BText size={11.5} weight={700} color={C.soft} style={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>
+                    <View style={{ paddingHorizontal: 12, paddingTop: 6, paddingBottom: 4 }}>
+                      <BText variant="caption2" weight={700} color={C.soft} style={{ textTransform: 'uppercase', letterSpacing: 0.6 }}>
                         {it.sectionLabel}
                       </BText>
                     </View>
@@ -116,18 +116,18 @@ export function MoreMenu({ items }) {
                     style={{
                       flexDirection: 'row',
                       alignItems: 'center',
-                      gap: 10,
-                      padding: 9,
+                      gap: 12,
+                      padding: 8,
                       borderRadius: 16,
                       backgroundColor: it.active ? C.lilac : 'transparent',
                     }}
                   >
-                    <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: it.tint, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: it.tint, alignItems: 'center', justifyContent: 'center' }}>
                       {it.icon}
                     </View>
                     <View style={{ flex: 1 }}>
-                      <BText size={15} weight={700}>{it.label}</BText>
-                      <BText size={12.5} color={C.soft}>{it.hint}</BText>
+                      <BText variant="subheadline" weight={700}>{it.label}</BText>
+                      <BText variant="caption1" color={C.soft}>{it.hint}</BText>
                     </View>
                   </Pressable>
                   {it.dividerAfter && (
@@ -146,15 +146,15 @@ export function MoreMenu({ items }) {
 export function AppBar({ left, title, subtitle, right, lines = 1 }) {
   return (
     <View style={{ backgroundColor: 'transparent', paddingBottom: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 6, minHeight: 48 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 6, minHeight: 48 }}>
         {left}
         <View style={{ flex: 1, minWidth: 0 }}>
-          <BText title size={lines > 1 ? 16 : 18} numberOfLines={lines > 1 ? 2 : 1}>
+          <BText title variant={lines > 1 ? 'callout' : 'callout'} numberOfLines={lines > 1 ? 2 : 1}>
             {title}
           </BText>
           {!!subtitle && (
             <BText
-              size={12}
+              variant="caption1"
               weight={lines > 1 ? 700 : 500}
               color={lines > 1 ? C.ink : C.soft}
               numberOfLines={1}
@@ -171,7 +171,7 @@ export function AppBar({ left, title, subtitle, right, lines = 1 }) {
 
 export function BottomNav({ activeTab, missionsOpen, onSelectTab }) {
   return (
-    <View style={{ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10, backgroundColor: 'transparent' }}>
+    <View style={{ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 12, backgroundColor: 'transparent' }}>
       <View
         style={{
           flexDirection: 'row',
@@ -206,7 +206,7 @@ export function BottomNav({ activeTab, missionsOpen, onSelectTab }) {
                 style={{
                   width: 40,
                   height: 30,
-                  borderRadius: 11,
+                  borderRadius: 12,
                   backgroundColor: active ? C.muted : 'transparent',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -263,7 +263,7 @@ export const WeekStrip = React.memo(function WeekStrip({ data, today, onPress, c
 
   return (
     <View accessibilityLabel="Kalender minggu ini" style={{ paddingHorizontal: compact ? 0 : 10, paddingBottom: compact ? 0 : 6 }}>
-      <View style={{ flexDirection: 'row', gap: 5 }}>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
         {days.map(({ d, kind }) => {
           const now = d === today;
           return (
@@ -277,22 +277,22 @@ export const WeekStrip = React.memo(function WeekStrip({ data, today, onPress, c
                 position: 'relative',
                 alignItems: 'center',
                 paddingVertical: 4,
-                gap: 1,
+                gap: 2,
                 opacity: pressed ? 0.85 : 1,
               })}
             >
               <Rough fill={now ? C.ink : C.card} stroke={now ? 'none' : C.line} radius={11} shadow={now ? 1 : 0} />
-              <BText size={10.5} color={now ? C.paper : C.soft}>
+              <BText variant="caption2" color={now ? C.paper : C.soft}>
                 {dayName(d).slice(0, 3)}
               </BText>
-              <BText size={14} tabular weight={700} color={now ? C.paper : C.ink}>
+              <BText variant="footnote" tabular weight={700} color={now ? C.paper : C.ink}>
                 {Number(d.slice(8))}
               </BText>
               <View
                 style={{
                   width: 4,
                   height: 4,
-                  borderRadius: 3,
+                  borderRadius: 4,
                   backgroundColor: now && kind ? C.paper : (kind && DOT[kind]) || 'transparent',
                 }}
               />

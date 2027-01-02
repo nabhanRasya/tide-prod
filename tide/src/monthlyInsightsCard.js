@@ -233,9 +233,9 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
   const maxGapVal = Math.max(35, ...analytics.recentGaps.map((g) => g.days));
 
   return (
-    <View style={{ gap: 14 }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <BText size={14} weight={700} color={C.soft} tabular>
+    <View style={{ gap: 12 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <BText variant="footnote" weight={700} color={C.soft} tabular>
           {analytics.periodCount} haid tercatat · {analytics.logCount} hari jurnal ({rangeDays} hari terakhir)
         </BText>
         <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -244,37 +244,37 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
         </View>
       </View>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <Sketch fill={C.card} pad={13} lift={2} style={{ width: '48.2%' }}>
-          <BText size={13} color={C.soft} weight={800}>Rata-rata siklus</BText>
-          <BText title size={28} tabular>{analytics.avgCycle} hr</BText>
-          <BText size={13} color={C.soft}>{analytics.regularityLabel}</BText>
+          <BText variant="caption1" color={C.soft} weight={800}>Rata-rata siklus</BText>
+          <BText title variant="title2" tabular>{analytics.avgCycle} hr</BText>
+          <BText variant="caption1" color={C.soft}>{analytics.regularityLabel}</BText>
         </Sketch>
         <Sketch fill={C.card} pad={13} lift={2} style={{ width: '48.2%' }}>
-          <BText size={13} color={C.soft} weight={800}>Durasi haid</BText>
-          <BText title size={28} tabular>{analytics.avgPeriod} hr</BText>
-          <BText size={13} color={C.soft} tabular>
+          <BText variant="caption1" color={C.soft} weight={800}>Durasi haid</BText>
+          <BText title variant="title2" tabular>{analytics.avgPeriod} hr</BText>
+          <BText variant="caption1" color={C.soft} tabular>
             {analytics.minDur !== null && analytics.maxDur !== null
               ? analytics.minDur === analytics.maxDur ? `Stabil ${analytics.minDur} hari` : `Rentang ${analytics.minDur}–${analytics.maxDur} hari`
               : 'Mengikuti pengaturan awal'}
           </BText>
         </Sketch>
         <Sketch fill={C.card} pad={13} lift={2} style={{ width: '48.2%' }}>
-          <BText size={13} color={C.soft} weight={800}>Konsistensi jurnal</BText>
-          <BText title size={28} tabular>{analytics.consistencyPct}%</BText>
-          <BText size={13} color={C.soft} tabular>{analytics.logCount} dari {rangeDays} hari terisi</BText>
+          <BText variant="caption1" color={C.soft} weight={800}>Konsistensi jurnal</BText>
+          <BText title variant="title2" tabular>{analytics.consistencyPct}%</BText>
+          <BText variant="caption1" color={C.soft} tabular>{analytics.logCount} dari {rangeDays} hari terisi</BText>
         </Sketch>
         <Sketch fill={C.card} pad={13} lift={2} style={{ width: '48.2%' }}>
-          <BText size={13} color={C.soft} weight={800}>Suasana hati terbanyak</BText>
-          <BText title size={24}>{analytics.topMood ? analytics.topMood.label : 'Belum ada'}</BText>
-          <BText size={13} color={C.soft} tabular>
+          <BText variant="caption1" color={C.soft} weight={800}>Suasana hati terbanyak</BText>
+          <BText title variant="title3">{analytics.topMood ? analytics.topMood.label : 'Belum ada'}</BText>
+          <BText variant="caption1" color={C.soft} tabular>
             {analytics.topMood ? `${analytics.topMood.count} hari (${analytics.topMood.pct}%)` : 'Catat mood di Beranda'}
           </BText>
         </Sketch>
       </View>
 
       {['avgWaterMl', 'avgSleep', 'avgEnergy', 'avgPain', 'avgBbt'].some((k) => analytics.wellness[k] !== null) && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {[
             ['Rata-rata air', analytics.wellness.avgWaterMl, (v) => `${v.toLocaleString('id-ID')} ml`, analytics.wellness.waterCount],
             ['Rata-rata tidur', analytics.wellness.avgSleep, (v) => `${v} jam`, analytics.wellness.sleepCount],
@@ -283,20 +283,20 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
             ...(analytics.wellness.avgBbt !== null ? [['Rata-rata BBT', analytics.wellness.avgBbt, (v) => `${v.toFixed(2)} °C`, analytics.wellness.bbtCount]] : []),
           ].map(([label, value, show, count]) => (
             <Sketch key={label} pad={13} lift={0} style={{ width: '48.2%' }}>
-              <BText size={12} color={C.soft}>{label}</BText>
-              <BText title size={20} tabular>{value !== null ? show(value) : '—'}</BText>
-              <BText size={12} color={C.soft} tabular>{count > 0 ? `${count} hr tercatat` : 'Belum dicatat'}</BText>
+              <BText variant="caption1" color={C.soft}>{label}</BText>
+              <BText title variant="body" tabular>{value !== null ? show(value) : '—'}</BText>
+              <BText variant="caption1" color={C.soft} tabular>{count > 0 ? `${count} hr tercatat` : 'Belum dicatat'}</BText>
             </Sketch>
           ))}
         </View>
       )}
 
       <Sketch pad={16} lift={2.5}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <Mascot phase="analisis" size={44} animate={false} />
           <View style={{ flex: 1 }}>
-            <BText title size={24}>Ringkasan & pola bulanan</BText>
-            <BText size={14.5} color={C.soft}>Wawasan kesehatan dari catatan siklus, suasana hati, dan keluhanmu.</BText>
+            <BText title variant="title3">Ringkasan & pola bulanan</BText>
+            <BText variant="footnote" color={C.soft}>Wawasan kesehatan dari catatan siklus, suasana hati, dan keluhanmu.</BText>
           </View>
         </View>
 
@@ -313,42 +313,42 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
           </View>
         )}
 
-        <RoughLine style={{ marginVertical: 14 }} />
+        <RoughLine style={{ marginVertical: 12 }} />
 
         {!analytics.hasEnoughData ? (
-          <View style={{ alignItems: 'center', gap: 10, paddingVertical: 8 }}>
-            <BText size={15.5} color={C.soft} style={{ textAlign: 'center' }}>
+          <View style={{ alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+            <BText variant="subheadline" color={C.soft} style={{ textAlign: 'center' }}>
               Belum ada catatan haid atau jurnal harian untuk dianalisis. Catat di Beranda agar Binar bisa merangkum pola bulanan.
             </BText>
             <Button label="Mulai catat di Beranda" size="sm" fill={C.muted} onPress={onGoLog} />
           </View>
         ) : loading ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
             <ActivityIndicator color={C.berry} />
-            <BText size={15} color={C.soft}>Binar sedang membaca pola siklus, suasana hati, dan keluhanmu…</BText>
+            <BText variant="subheadline" color={C.soft}>Binar sedang membaca pola siklus, suasana hati, dan keluhanmu…</BText>
           </View>
         ) : error ? (
-          <View style={{ backgroundColor: C.sun, borderRadius: 16, padding: 12, gap: 10 }}>
+          <View style={{ backgroundColor: C.sun, borderRadius: 16, padding: 12, gap: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
               <Glyph name="alert" size={18} color={C.amberInk} />
-              <BText size={15} color={C.amberInk} style={{ flex: 1 }}>{error}</BText>
+              <BText variant="subheadline" color={C.amberInk} style={{ flex: 1 }}>{error}</BText>
             </View>
             <Button label="Coba lagi" size="sm" fill={C.card} onPress={generateInsight} />
           </View>
         ) : current ? (
           <View style={{ gap: 12 }}>
-            <BText title size={22} color={C.berry}>{current.insight.headline}</BText>
-            <BText size={16}>{current.insight.summary}</BText>
+            <BText title variant="title3" color={C.berry}>{current.insight.headline}</BText>
+            <BText variant="callout">{current.insight.summary}</BText>
 
             {current.insight.patterns.length > 0 && (
               <View style={{ gap: 8 }}>
-                <BText title size={19}>Pola yang terlihat</BText>
+                <BText title variant="body">Pola yang terlihat</BText>
                 {current.insight.patterns.map((p, idx) => {
                   const tone = TONE_STYLE[p.tone] || TONE_STYLE.neutral;
                   return (
                     <View key={`${p.title}-${idx}`} style={{ backgroundColor: tone.bg, borderColor: tone.border, borderWidth: 1, borderRadius: 16, padding: 12 }}>
-                      <BText size={16} weight={800} color={tone.ink}>{p.title}</BText>
-                      <BText size={15} style={{ marginTop: 2 }}>{p.detail}</BText>
+                      <BText variant="callout" weight={800} color={tone.ink}>{p.title}</BText>
+                      <BText variant="subheadline" style={{ marginTop: 2 }}>{p.detail}</BText>
                     </View>
                   );
                 })}
@@ -357,11 +357,11 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
 
             {current.insight.tips.length > 0 && (
               <View style={{ gap: 6 }}>
-                <BText title size={19}>Saran untukmu</BText>
+                <BText title variant="body">Saran untukmu</BText>
                 {current.insight.tips.map((tip, idx) => (
                   <View key={idx} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
                     <Glyph name="check" size={16} color={C.violet} />
-                    <BText size={15.5} style={{ flex: 1 }}>{tip}</BText>
+                    <BText variant="subheadline" style={{ flex: 1 }}>{tip}</BText>
                   </View>
                 ))}
               </View>
@@ -370,55 +370,55 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
             {!!current.insight.doctorNote && (
               <View style={{ backgroundColor: C.sun, borderRadius: 16, padding: 12, flexDirection: 'row', gap: 8 }}>
                 <Glyph name="alert" size={18} color={C.amberInk} />
-                <BText size={15} color={C.amberInk} style={{ flex: 1 }}>{current.insight.doctorNote}</BText>
+                <BText variant="subheadline" color={C.amberInk} style={{ flex: 1 }}>{current.insight.doctorNote}</BText>
               </View>
             )}
 
-            <BText size={13} color={C.soft}>
+            <BText variant="caption1" color={C.soft}>
               {current.insight.dataBasis}{current.generatedAt ? ` · Diperbarui ${formatUpdatedAt(current.generatedAt)}` : ''} · Bukan diagnosis medis.
             </BText>
           </View>
         ) : (
-          <BText size={15} color={C.soft}>
+          <BText variant="subheadline" color={C.soft}>
             Ketuk Buat analisis pola di atas untuk merangkum keteraturan siklus, perubahan suasana hati, dan saran perawatan diri.
           </BText>
         )}
       </Sketch>
 
       <Sketch pad={16} lift={2}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <BText title size={21}>Ritme & prediksi siklus</BText>
-          <BText size={13} color={C.soft}>{PHASE_LABELS[analytics.cycleSummary.phase || 'empty']}</BText>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+          <BText title variant="body">Ritme & prediksi siklus</BText>
+          <BText variant="caption1" color={C.soft}>{PHASE_LABELS[analytics.cycleSummary.phase || 'empty']}</BText>
         </View>
         {!analytics.cycleSummary.empty ? (
-          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
-            <View style={{ flex: 1, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 10 }}>
-              <BText size={12.5} color={C.soft}>Siklus berjalan</BText>
-              <BText title size={21} tabular>Hari ke-{analytics.cycleSummary.cycleDay}</BText>
-              <BText size={12.5} color={C.berry}>{PHASE_LABELS[analytics.cycleSummary.phase || 'empty']}</BText>
+          <View style={{ flexDirection: 'row', gap: 12, marginBottom: 12 }}>
+            <View style={{ flex: 1, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 12 }}>
+              <BText variant="caption1" color={C.soft}>Siklus berjalan</BText>
+              <BText title variant="body" tabular>Hari ke-{analytics.cycleSummary.cycleDay}</BText>
+              <BText variant="caption1" color={C.berry}>{PHASE_LABELS[analytics.cycleSummary.phase || 'empty']}</BText>
             </View>
-            <View style={{ flex: 1, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 10 }}>
-              <BText size={12.5} color={C.soft}>Haid berikutnya</BText>
-              <BText title size={21} color={C.berry} tabular>{fmt(analytics.cycleSummary.next)}</BText>
-              <BText size={12.5} color={C.soft} tabular>
+            <View style={{ flex: 1, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 12 }}>
+              <BText variant="caption1" color={C.soft}>Haid berikutnya</BText>
+              <BText title variant="body" color={C.berry} tabular>{fmt(analytics.cycleSummary.next)}</BText>
+              <BText variant="caption1" color={C.soft} tabular>
                 {analytics.cycleSummary.daysLeft > 0 ? `${analytics.cycleSummary.daysLeft} hari lagi` : analytics.cycleSummary.daysLeft === 0 ? 'Diperkirakan hari ini' : `Lewat ${Math.abs(analytics.cycleSummary.daysLeft)} hari`}
               </BText>
             </View>
           </View>
         ) : (
-          <BText size={14.5} color={C.soft} style={{ marginBottom: 10 }}>Catat minimal 1 tanggal haid untuk melihat prediksi.</BText>
+          <BText variant="footnote" color={C.soft} style={{ marginBottom: 12 }}>Catat minimal 1 tanggal haid untuk melihat prediksi.</BText>
         )}
 
         {analytics.recentGaps.length > 0 && (
           <View style={{ gap: 8 }}>
-            <BText size={15} weight={800}>Riwayat panjang antar-siklus</BText>
+            <BText variant="subheadline" weight={800}>Riwayat panjang antar-siklus</BText>
             {analytics.recentGaps.map((gap, i) => {
               const widthPct = Math.min(100, Math.max(18, Math.round((gap.days / maxGapVal) * 100)));
               return (
-                <View key={`${gap.label}-${i}`} style={{ gap: 3 }}>
+                <View key={`${gap.label}-${i}`} style={{ gap: 4 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <BText size={13} color={C.soft}>{gap.label}</BText>
-                    <BText size={13.5} weight={800} tabular>{gap.days} hari</BText>
+                    <BText variant="caption1" color={C.soft}>{gap.label}</BText>
+                    <BText variant="footnote" weight={800} tabular>{gap.days} hari</BText>
                   </View>
                   <View style={{ height: 8, borderRadius: 999, backgroundColor: C.muted, overflow: 'hidden' }}>
                     <View style={{ width: `${widthPct}%`, height: '100%', borderRadius: 999, backgroundColor: C.berry }} />
@@ -431,16 +431,16 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
       </Sketch>
 
       <Sketch pad={16} lift={2}>
-        <BText title size={21} style={{ marginBottom: 10 }}>Peta suasana hati & gejala ({rangeDays} hari)</BText>
+        <BText title variant="body" style={{ marginBottom: 12 }}>Peta suasana hati & gejala ({rangeDays} hari)</BText>
         {analytics.moodTotal === 0 ? (
-          <BText size={14} color={C.soft}>Belum ada catatan suasana hati dalam {rangeDays} hari terakhir.</BText>
+          <BText variant="footnote" color={C.soft}>Belum ada catatan suasana hati dalam {rangeDays} hari terakhir.</BText>
         ) : (
           <View style={{ gap: 8 }}>
             {analytics.moodBreakdown.map((m) => (
-              <View key={m.id} style={{ gap: 3 }}>
+              <View key={m.id} style={{ gap: 4 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <BText size={14} weight={800}>{m.label}</BText>
-                  <BText size={13} color={C.soft} tabular>{m.count} hari · {m.pct}%</BText>
+                  <BText variant="footnote" weight={800}>{m.label}</BText>
+                  <BText variant="caption1" color={C.soft} tabular>{m.count} hari · {m.pct}%</BText>
                 </View>
                 <View style={{ height: 8, borderRadius: 999, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, overflow: 'hidden' }}>
                   <View style={{ width: `${m.pct}%`, height: '100%', borderRadius: 999, backgroundColor: m.color }} />
@@ -451,15 +451,15 @@ export const MonthlyInsightsCard = React.memo(function MonthlyInsightsCard({ dat
         )}
 
         {analytics.topSymptoms.length > 0 && (
-          <View style={{ marginTop: 14, gap: 8 }}>
-            <BText title size={19}>Gejala tersering & fase munculnya</BText>
+          <View style={{ marginTop: 12, gap: 8 }}>
+            <BText title variant="body">Gejala tersering & fase munculnya</BText>
             {analytics.topSymptoms.map((sym) => {
               const pct = Math.max(14, Math.round((sym.count / maxSymptomVal) * 100));
               return (
-                <View key={sym.name} style={{ gap: 3 }}>
+                <View key={sym.name} style={{ gap: 4 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <BText size={14} weight={800}>{sym.name}</BText>
-                    <BText size={12.5} color={C.soft} tabular>
+                    <BText variant="footnote" weight={800}>{sym.name}</BText>
+                    <BText variant="caption1" color={C.soft} tabular>
                       {sym.topPhase && sym.topPhase !== 'Lainnya' ? `Sering di fase ${sym.topPhase} · ` : ''}{sym.count}×
                     </BText>
                   </View>

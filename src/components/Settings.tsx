@@ -13,7 +13,7 @@ import {C, Chip} from './theme';
 
 type SheetId = 'cycle' | 'goal' | 'period' | 'water' | 'calendar' | 'mode' | 'pin' | 'backup' | 'reset' | 'connector';
 
-const hint: React.CSSProperties = {color: C.soft, fontSize: 13, lineHeight: 1.55, margin: '10px 0 0'};
+const hint: React.CSSProperties = {color: C.soft, fontSize: 13, lineHeight: 1.55, margin: '12px 0 0'};
 const secondary: React.CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -159,7 +159,7 @@ export function Settings({
 
   return (
     <FadeIn className="mx-auto w-full max-w-[860px]">
-      <h1 className="font-display mt-0 mb-5 hidden text-[28px] font-bold tracking-[-0.025em] md:block" style={{color: C.ink}}>
+      <h1 className="font-display mt-0 mb-5 hidden text-title1 font-bold tracking-[-0.025em] md:block" style={{color: C.ink}}>
         Pengaturan
       </h1>
 
@@ -272,7 +272,7 @@ export function Settings({
                 ['Jam selesai', 'waterEndHour', [18, 19, 20, 21, 22, 23]],
               ] as const
             ).map(([label, key, hours]) => (
-              <label key={key} className="flex flex-col gap-1.5 text-[13px] font-semibold" style={{color: C.soft}}>
+              <label key={key} className="flex flex-col gap-1.5 text-footnote font-semibold" style={{color: C.soft}}>
                 {label}
                 <select value={waterSettings[key]} onChange={(e) => onSettings({[key]: Number(e.target.value)})} style={inputStyle}>
                   {hours.map((h) => (
@@ -288,7 +288,7 @@ export function Settings({
       </Sheet>
 
       <Sheet open={open === 'calendar'} onClose={close} title="Notifikasi dan kalender">
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           {notifPerm !== 'unsupported' && (
             <button type="button" style={secondary} onClick={() => void requestNotifications()}>
               <Bell size={15} /> {notifPerm === 'granted' ? 'Uji notifikasi' : 'Aktifkan notifikasi'}
@@ -335,7 +335,7 @@ export function Settings({
             Matikan kunci
           </button>
         ) : (
-          <form onSubmit={submitPin} className="flex flex-col gap-2.5">
+          <form onSubmit={submitPin} className="flex flex-col gap-3">
             <input
               type="password"
               inputMode="numeric"
@@ -356,7 +356,7 @@ export function Settings({
 
       <Sheet open={open === 'backup'} onClose={close} title="Cadangkan dan pulihkan" description="Data kesehatan di Profil tidak ikut dalam berkas ini">
         <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={(e) => void handleBackupFile(e)} style={{display: 'none'}} aria-label="Pilih berkas cadangan" />
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           <button type="button" style={secondary} onClick={downloadBackup}>
             <Download size={15} /> Unduh cadangan
           </button>
@@ -386,7 +386,7 @@ export function Settings({
 
       <Sheet open={open === 'reset'} onClose={close} title="Hapus semua data?" description="Tindakan ini tidak bisa dibatalkan">
         <p style={{...hint, margin: '0 0 16px'}}>Catatan haid, jurnal, PIN, dan data kesehatan di perangkat ini akan dihapus.</p>
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           <PrimaryButton
             style={{backgroundColor: C.danger}}
             onClick={() => {

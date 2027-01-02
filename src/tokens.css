@@ -1,0 +1,52 @@
+/* Dibuat otomatis dari design/tokens.json. Jangan diedit langsung. */
+@theme {
+  --text-caption2: 0.6875rem;
+  --text-caption2--line-height: 0.8125rem;
+  --text-caption1: 0.75rem;
+  --text-caption1--line-height: 1rem;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.125rem;
+  --text-subheadline: 0.9375rem;
+  --text-subheadline--line-height: 1.25rem;
+  --text-callout: 1rem;
+  --text-callout--line-height: 1.3125rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.375rem;
+  --text-title3: 1.25rem;
+  --text-title3--line-height: 1.5625rem;
+  --text-title2: 1.375rem;
+  --text-title2--line-height: 1.75rem;
+  --text-title1: 1.75rem;
+  --text-title1--line-height: 2.125rem;
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 2.5625rem;
+  --text-display: 3rem;
+  --text-display--line-height: 3.5rem;
+  --text-hero: 4.5rem;
+  --text-hero--line-height: 4.75rem;
+}
+
+:root {
+  --radius-tide-xs: 4px;
+  --radius-tide-sm: 8px;
+  --radius-tide-md: 12px;
+  --radius-tide-lg: 16px;
+  --radius-tide-xl: 20px;
+  --radius-tide-xxl: 24px;
+  --radius-tide-pill: 999px;
+  --control-sm: 32px;
+  --control-md: 44px;
+  --control-lg: 52px;
+  --type-caption2: 0.6875rem;
+  --type-caption1: 0.75rem;
+  --type-footnote: 0.8125rem;
+  --type-subheadline: 0.9375rem;
+  --type-callout: 1rem;
+  --type-body: 1.0625rem;
+  --type-title3: 1.25rem;
+  --type-title2: 1.375rem;
+  --type-title1: 1.75rem;
+  --type-large-title: 2.125rem;
+  --type-display: 3rem;
+  --type-hero: 4.5rem;
+}

@@ -22,7 +22,7 @@ function Stepper({ label, value, min, max, onChange }) {
       <BText>{label}</BText>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Button label="−" size="sm" disabled={value <= min} onPress={() => onChange(Math.max(min, value - 1))} />
-        <BText size={20} tabular style={{ minWidth: 68, textAlign: 'center' }}>{value} hari</BText>
+        <BText variant="body" tabular style={{ minWidth: 68, textAlign: 'center' }}>{value} hari</BText>
         <Button label="+" size="sm" disabled={value >= max} onPress={() => onChange(Math.min(max, value + 1))} />
       </View>
     </View>
@@ -133,23 +133,23 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
   };
 
   return (
-    <FadeIn style={{ gap: 14 }}>
+    <FadeIn style={{ gap: 12 }}>
       <Sketch>
         <Heading>Siklusku</Heading>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
           <Chip label="Otomatis" on={!s.manual} fill={C.lilac} onPress={() => onSettings({ manual: false })} />
           <Chip label="Atur sendiri" on={s.manual} fill={C.lilac} onPress={() => onSettings({ manual: true })} />
         </View>
-        <BText size={14} color={C.soft} style={{ marginTop: 8 }}>
+        <BText variant="footnote" color={C.soft} style={{ marginTop: 8 }}>
           {s.manual
             ? 'Prediksi memakai angkamu sendiri.'
             : `Otomatis: ${auto.cycle} hari siklus, ${auto.period} hari haid. Angka di bawah dipakai jika catatan belum cukup.`}
         </BText>
-        <RoughLine style={{ marginVertical: 10 }} />
+        <RoughLine style={{ marginVertical: 12 }} />
         <Stepper label="Panjang siklus" value={s.cycle} min={21} max={45} onChange={(cycle) => onSettings({ cycle })} />
         <Stepper label="Lama haid" value={s.period} min={2} max={10} onChange={(period) => onSettings({ period })} />
-        <RoughLine style={{ marginVertical: 10 }} />
-        <BText size={13.5} weight={600} color={C.soft} style={{ marginBottom: 6 }}>Tujuan siklus</BText>
+        <RoughLine style={{ marginVertical: 12 }} />
+        <BText variant="footnote" weight={600} color={C.soft} style={{ marginBottom: 6 }}>Tujuan siklus</BText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {CYCLE_GOAL_CHOICES.map((choice) => (
             <Chip
@@ -161,14 +161,14 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
             />
           ))}
         </View>
-        <BText size={12.5} color={C.soft} style={{ marginTop: 6 }}>
+        <BText variant="caption1" color={C.soft} style={{ marginTop: 6 }}>
           {CYCLE_GOAL_CHOICES.find((c) => c.id === activeGoal)?.desc}
         </BText>
       </Sketch>
 
       <Sketch>
         <Heading>Pengingat & Kalender</Heading>
-        <BText size={13.5} weight={600} color={C.soft} style={{ marginTop: 10 }}>Pengingat jadwal haid</BText>
+        <BText variant="footnote" weight={600} color={C.soft} style={{ marginTop: 12 }}>Pengingat jadwal haid</BText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
           {[0, 1, 3, 5].map((d) => (
             <Chip
@@ -180,7 +180,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
             />
           ))}
         </View>
-        <BText size={13} color={C.soft} style={{ marginTop: 6 }}>
+        <BText variant="caption1" color={C.soft} style={{ marginTop: 6 }}>
           {s.remindDays > 0
             ? !cycleSummary.empty && cycleSummary.next
               ? `Pengingat H-${s.remindDays} sebelum perkiraan haid (${fmt(cycleSummary.next)}).`
@@ -191,7 +191,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
         </BText>
 
         <RoughLine style={{ marginVertical: 12 }} />
-        <BText size={13.5} weight={600} color={C.soft}>Pengingat air minum (sesuai fase siklus)</BText>
+        <BText variant="footnote" weight={600} color={C.soft}>Pengingat air minum (sesuai fase siklus)</BText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
           <Chip label="Mati" on={!waterSettings.waterRemind} fill={C.lilac} onPress={() => onSettings({ waterRemind: false })} />
           {[1, 2, 3, 4].map((hrs) => (
@@ -213,12 +213,12 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
         </View>
 
         {waterSettings.waterRemind && (
-          <View style={{ marginTop: 10, padding: 12, borderRadius: 14, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, gap: 8 }}>
+          <View style={{ marginTop: 12, padding: 12, borderRadius: 16, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, gap: 8 }}>
             <View style={{ gap: 6 }}>
-              <BText size={12.5} weight={600} color={C.soft}>
+              <BText variant="caption1" weight={600} color={C.soft}>
                 Jam mulai: {formatHourMinute(waterSettings.waterStartHour)}
               </BText>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {[6, 7, 8, 9, 10].map((h) => {
                   const active = waterSettings.waterStartHour === h;
                   return (
@@ -229,7 +229,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                       onPress={() => onSettings({ waterStartHour: h })}
                       style={{
                         minHeight: 30,
-                        paddingHorizontal: 10,
+                        paddingHorizontal: 12,
                         paddingVertical: 4,
                         borderRadius: 8,
                         borderWidth: 1,
@@ -238,7 +238,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                         justifyContent: 'center',
                       }}
                     >
-                      <BText size={12} weight={600} color={active ? C.berry : C.soft} tabular>
+                      <BText variant="caption1" weight={600} color={active ? C.berry : C.soft} tabular>
                         {formatHourMinute(h)}
                       </BText>
                     </Pressable>
@@ -247,10 +247,10 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
               </View>
             </View>
             <View style={{ gap: 6 }}>
-              <BText size={12.5} weight={600} color={C.soft}>
+              <BText variant="caption1" weight={600} color={C.soft}>
                 Jam selesai: {formatHourMinute(waterSettings.waterEndHour)}
               </BText>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {[18, 19, 20, 21, 22, 23].map((h) => {
                   const active = waterSettings.waterEndHour === h;
                   return (
@@ -261,7 +261,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                       onPress={() => onSettings({ waterEndHour: h })}
                       style={{
                         minHeight: 30,
-                        paddingHorizontal: 10,
+                        paddingHorizontal: 12,
                         paddingVertical: 4,
                         borderRadius: 8,
                         borderWidth: 1,
@@ -270,7 +270,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                         justifyContent: 'center',
                       }}
                     >
-                      <BText size={12} weight={600} color={active ? C.berry : C.soft} tabular>
+                      <BText variant="caption1" weight={600} color={active ? C.berry : C.soft} tabular>
                         {formatHourMinute(h)}
                       </BText>
                     </Pressable>
@@ -278,7 +278,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                 })}
               </View>
             </View>
-            <BText size={12} color={C.soft} tabular>
+            <BText variant="caption1" color={C.soft} tabular>
               Aktif tiap {waterSettings.waterIntervalHours} jam ({formatHourMinute(waterSettings.waterStartHour)}–{formatHourMinute(waterSettings.waterEndHour)}).
             </BText>
           </View>
@@ -287,7 +287,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
         {upcomingEvents.length > 0 && (
           <>
             <RoughLine style={{ marginVertical: 12 }} />
-            <BText size={13.5} weight={600} color={C.soft} style={{ marginBottom: 8 }}>Sinkron kalender</BText>
+            <BText variant="footnote" weight={600} color={C.soft} style={{ marginBottom: 8 }}>Sinkron kalender</BText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               <Button
                 label="Ekspor jadwal (.ics)"
@@ -325,7 +325,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
 
       <Sketch>
         <Heading>Tampilan & Kunci PIN</Heading>
-        <BText size={13.5} weight={600} color={C.soft} style={{ marginTop: 10 }}>Mode warna</BText>
+        <BText variant="footnote" weight={600} color={C.soft} style={{ marginTop: 12 }}>Mode warna</BText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
           <Chip label="Terang" on={(s.colorMode || 'light') !== 'dark'} fill={C.lilac} onPress={() => onSettings({ colorMode: 'light' })} />
           <Chip label="Gelap" on={s.colorMode === 'dark'} fill={C.lilac} onPress={() => onSettings({ colorMode: 'dark' })} />
@@ -334,20 +334,20 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
         <RoughLine style={{ marginVertical: 12 }} />
 
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <BText size={14} weight={700}>Kunci PIN layar</BText>
+          <BText variant="footnote" weight={700}>Kunci PIN layar</BText>
           {hasPin && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Glyph name="lock" size={15} color={C.leaf} />
-              <BText size={13.5} weight={700} color={C.leaf}>Aktif</BText>
+              <BText variant="footnote" weight={700} color={C.leaf}>Aktif</BText>
             </View>
           )}
         </View>
         {hasPin ? (
-          <View style={{ marginTop: 10, alignItems: 'flex-start' }}>
+          <View style={{ marginTop: 12, alignItems: 'flex-start' }}>
             <Button label="Matikan kunci" size="sm" onPress={() => { onPin(null); setMsg(''); }} />
           </View>
         ) : (
-          <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' }}>
             <Box
               value={pin}
               keyboardType="number-pad"
@@ -371,17 +371,17 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
         {!!msg && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}>
             <Glyph name="alert" size={15} color={C.berry} />
-            <BText size={13.5} weight={600} color={C.berry}>{msg}</BText>
+            <BText variant="footnote" weight={600} color={C.berry}>{msg}</BText>
           </View>
         )}
-        <BText size={13} color={C.soft} style={{ marginTop: 8 }}>
+        <BText variant="caption1" color={C.soft} style={{ marginTop: 8 }}>
           PIN ini menjaga privasi layar aplikasi di perangkatmu.
         </BText>
       </Sketch>
 
       <Sketch>
         <Heading>Profil & penyimpanan</Heading>
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, alignItems: 'center' }}>
           <Box
             value={nick}
             onChangeText={(v) => {
@@ -400,10 +400,10 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
             onPress={submitNick}
           />
         </View>
-        <BText size={13.5} color={C.soft} style={{ marginTop: 8 }}>
+        <BText variant="footnote" color={C.soft} style={{ marginTop: 8 }}>
           Semua data tersimpan pribadi langsung di perangkat ini (atau tersinkron saat masuk akun).
         </BText>
-        <RoughLine style={{ marginVertical: 10 }} />
+        <RoughLine style={{ marginVertical: 12 }} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           {onShareApp && <Button label="Bagikan Tide ke teman" size="sm" fill={C.muted} color={C.ink} onPress={onShareApp} />}
           <ResetButton onReset={onReset} />
@@ -412,10 +412,10 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
 
       <Sketch>
         <Heading>Cadangan berkas</Heading>
-        <BText size={13.5} color={C.soft} style={{ marginTop: 6 }}>
+        <BText variant="footnote" color={C.soft} style={{ marginTop: 6 }}>
           Unduh cadangan data pribadi atau andalkan sinkronisasi akun otomatis saat masuk di Profilku.
         </BText>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
           <Button
             label="Ekspor cadangan (.json)"
             fill={C.muted}
@@ -475,11 +475,11 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
             </>
           )}
         </View>
-        {!!backupNotice && <BText size={13.5} weight={600} color={C.leaf} style={{ marginTop: 8 }}>{backupNotice}</BText>}
-        {!!backupError && <BText size={13.5} weight={600} color={C.berry} style={{ marginTop: 8 }}>{backupError}</BText>}
+        {!!backupNotice && <BText variant="footnote" weight={600} color={C.leaf} style={{ marginTop: 8 }}>{backupNotice}</BText>}
+        {!!backupError && <BText variant="footnote" weight={600} color={C.berry} style={{ marginTop: 8 }}>{backupError}</BText>}
         {pendingRestore && (
-          <View style={{ marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, gap: 8 }}>
-            <BText size={13.5} weight={700}>
+          <View style={{ marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, gap: 8 }}>
+            <BText variant="footnote" weight={700}>
               Berkas valid ({pendingRestore.periods?.length || 0} haid · {Object.keys(pendingRestore.logs || {}).length} hari jurnal)
             </BText>
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -518,19 +518,19 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  paddingVertical: 11,
+                  paddingVertical: 12,
                   borderTopWidth: idx > 0 ? 1 : 0,
                   borderTopColor: C.line,
-                  gap: 10,
+                  gap: 12,
                 }}
               >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
-                  <View style={{ width: 34, height: 34, borderRadius: 11, backgroundColor: C.muted, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 }}>
+                  <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: C.muted, alignItems: 'center', justifyContent: 'center' }}>
                     <AppIcon name={item.icon} size={16} color={C.ink} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <BText size={14.5} weight={700} color={C.ink}>{item.label}</BText>
-                    <BText size={12.5} color={C.soft}>{item.desc}</BText>
+                    <BText variant="footnote" weight={700} color={C.ink}>{item.label}</BText>
+                    <BText variant="caption1" color={C.soft}>{item.desc}</BText>
                   </View>
                 </View>
                 <AppIcon name="chevron-right" size={16} color={C.soft} />
@@ -545,11 +545,11 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
           onPress={() => setConnectorOpen((v) => !v)}
           accessibilityRole="button"
           accessibilityState={{ expanded: connectorOpen }}
-          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}
         >
           <View>
             <Heading>Konektor AI</Heading>
-            <BText size={12.5} color={C.soft} style={{ marginTop: 2 }}>
+            <BText variant="caption1" color={C.soft} style={{ marginTop: 2 }}>
               Integrasi lanjutan · Claude · ChatGPT · Gemini
             </BText>
           </View>
@@ -557,7 +557,7 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
         </Pressable>
         {connectorOpen && (
           <View style={{ gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.line }}>
-            <BText size={13.5} color={C.soft}>
+            <BText variant="footnote" color={C.soft}>
               Salin tautan di bawah ke aplikasi AI, lalu masuk dan setujui di halaman Tide.
             </BText>
             {mobileConnectors.map((item) => {
@@ -570,17 +570,17 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                     borderWidth: 1,
                     borderColor: C.line,
                     backgroundColor: C.paper,
-                    padding: 10,
+                    padding: 12,
                     gap: 6,
                   }}
                 >
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                     <View style={{ flex: 1 }}>
-                      <BText size={13.5} weight={700} color={C.ink}>{item.name}</BText>
-                      <BText size={11.5} color={C.soft}>{item.protocol}</BText>
+                      <BText variant="footnote" weight={700} color={C.ink}>{item.name}</BText>
+                      <BText variant="caption2" color={C.soft}>{item.protocol}</BText>
                     </View>
                   </View>
-                  <BText size={11.5} color={C.soft} numberOfLines={1}>{item.url}</BText>
+                  <BText variant="caption2" color={C.soft} numberOfLines={1}>{item.url}</BText>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                     <Button
                       label={copiedId === item.id ? 'Tersalin!' : 'Salin URL'}
@@ -594,19 +594,19 @@ export function Settings({ data, hasPin, onSettings, onPin, onRestore, onReset, 
                       }}
                     />
                     <Pressable onPress={() => setOpenGuide(expanded ? null : item.id)} style={{ paddingVertical: 6, paddingHorizontal: 4 }}>
-                      <BText size={12} weight={600} color={C.soft}>{expanded ? 'Tutup' : 'Panduan'}</BText>
+                      <BText variant="caption1" weight={600} color={C.soft}>{expanded ? 'Tutup' : 'Panduan'}</BText>
                     </Pressable>
                   </View>
                   {expanded && (
-                    <View style={{ borderRadius: 10, backgroundColor: C.muted, padding: 8 }}>
-                      <BText size={12} color={C.ink}>{guideByPlatform[item.id]}</BText>
+                    <View style={{ borderRadius: 12, backgroundColor: C.muted, padding: 8 }}>
+                      <BText variant="caption1" color={C.ink}>{guideByPlatform[item.id]}</BText>
                     </View>
                   )}
                 </View>
               );
             })}
             {!!uid && <Button label="Putuskan semua akses AI" size="sm" onPress={disconnectAi} />}
-            {!!revokeMsg && <BText size={12} color={C.soft}>{revokeMsg}</BText>}
+            {!!revokeMsg && <BText variant="caption1" color={C.soft}>{revokeMsg}</BText>}
           </View>
         )}
       </Sketch>
@@ -639,20 +639,20 @@ export function Extras({ data, today }) {
         <Sketch fill={C.sun}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Glyph name="alert" size={20} color={C.amberInk} />
-            <BText title size={24} color={C.amberInk}>Perlu diperhatikan</BText>
+            <BText title variant="title3" color={C.amberInk}>Perlu diperhatikan</BText>
           </View>
           {warn.map((w) => (
             <BText key={w} color={C.amberInk} style={{ marginTop: 4 }}>{w}</BText>
           ))}
-          <BText size={15} color={C.amberInk} style={{ marginTop: 6 }}>
+          <BText variant="subheadline" color={C.amberInk} style={{ marginTop: 6 }}>
             Sesekali bisa terjadi. Kalau berulang atau mengganggu, bicarakan dengan dokter.
           </BText>
         </Sketch>
       )}
 
       <Sketch>
-        <BText title size={24}>Laporan Dokter (6 Bulan)</BText>
-        <BText size={14.5} color={C.soft} style={{ marginTop: 4 }}>
+        <BText title variant="title3">Laporan Dokter (6 Bulan)</BText>
+        <BText variant="footnote" color={C.soft} style={{ marginTop: 4 }}>
           Ringkasan riwayat haid dan catatan 6 bulan terakhir dalam format siap cetak atau PDF.
         </BText>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
@@ -674,77 +674,77 @@ export function Extras({ data, today }) {
             }}
           />
         </View>
-        {!!msg && <BText size={13.5} color={C.leaf} style={{ marginTop: 8 }}>{msg}</BText>}
+        {!!msg && <BText variant="footnote" color={C.leaf} style={{ marginTop: 8 }}>{msg}</BText>}
 
-        <View style={{ marginTop: 14, padding: 14, borderRadius: 16, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, gap: 10 }}>
+        <View style={{ marginTop: 12, padding: 12, borderRadius: 16, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, gap: 12 }}>
           <View>
-            <BText size={16} weight={800}>Laporan Siklus & Kesehatan Tide</BText>
-            <BText size={12.5} color={C.soft}>
+            <BText variant="callout" weight={800}>Laporan Siklus & Kesehatan Tide</BText>
+            <BText variant="caption1" color={C.soft}>
               {doc.patientName ? `Nama: ${doc.patientName} · ` : ''}Dibuat {doc.generatedLabel}
               {doc.isExample ? ' · Data Contoh' : ''}
             </BText>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            <View style={{ flex: 1, minWidth: '45%', backgroundColor: C.card, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: C.line }}>
-              <BText size={11.5} color={C.soft}>Rata-rata siklus</BText>
-              <BText size={15} weight={800} tabular>{doc.avgCycle} hr</BText>
+            <View style={{ flex: 1, minWidth: '45%', backgroundColor: C.card, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line }}>
+              <BText variant="caption2" color={C.soft}>Rata-rata siklus</BText>
+              <BText variant="subheadline" weight={800} tabular>{doc.avgCycle} hr</BText>
             </View>
-            <View style={{ flex: 1, minWidth: '45%', backgroundColor: C.card, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: C.line }}>
-              <BText size={11.5} color={C.soft}>Lama haid</BText>
-              <BText size={15} weight={800} tabular>{doc.avgPeriod} hr</BText>
+            <View style={{ flex: 1, minWidth: '45%', backgroundColor: C.card, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line }}>
+              <BText variant="caption2" color={C.soft}>Lama haid</BText>
+              <BText variant="subheadline" weight={800} tabular>{doc.avgPeriod} hr</BText>
             </View>
-            <View style={{ flex: 1, minWidth: '45%', backgroundColor: C.card, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: C.line }}>
-              <BText size={11.5} color={C.soft}>Hari tercatat</BText>
-              <BText size={15} weight={800} tabular>{doc.loggedDays} hr</BText>
+            <View style={{ flex: 1, minWidth: '45%', backgroundColor: C.card, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line }}>
+              <BText variant="caption2" color={C.soft}>Hari tercatat</BText>
+              <BText variant="subheadline" weight={800} tabular>{doc.loggedDays} hr</BText>
             </View>
-            <View style={{ flex: 1, minWidth: '45%', backgroundColor: C.card, borderRadius: 10, padding: 10, borderWidth: 1, borderColor: C.line }}>
-              <BText size={11.5} color={C.soft}>Rata-rata BBT</BText>
-              <BText size={15} weight={800} tabular>{doc.wellness.avgBbt !== null ? `${doc.wellness.avgBbt.toFixed(2)} °C` : '—'}</BText>
+            <View style={{ flex: 1, minWidth: '45%', backgroundColor: C.card, borderRadius: 12, padding: 12, borderWidth: 1, borderColor: C.line }}>
+              <BText variant="caption2" color={C.soft}>Rata-rata BBT</BText>
+              <BText variant="subheadline" weight={800} tabular>{doc.wellness.avgBbt !== null ? `${doc.wellness.avgBbt.toFixed(2)} °C` : '—'}</BText>
             </View>
           </View>
           <View style={{ gap: 6 }}>
-            <BText size={13} weight={700} color={C.ink}>Riwayat haid (6 bulan)</BText>
+            <BText variant="caption1" weight={700} color={C.ink}>Riwayat haid (6 bulan)</BText>
             {doc.recentPeriods.length === 0 ? (
-              <BText size={12.5} color={C.soft}>Belum ada catatan haid.</BText>
+              <BText variant="caption1" color={C.soft}>Belum ada catatan haid.</BText>
             ) : (
               doc.recentPeriods.slice(0, 6).map((p) => (
                 <View key={p.start} style={{ flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: C.line, paddingTop: 6 }}>
-                  <BText size={13} weight={600}>{p.startLabel} – {p.endLabel}</BText>
-                  <BText size={13} color={C.soft} tabular>{p.durationDays ? `${p.durationDays} hr` : 'Aktif'}</BText>
+                  <BText variant="caption1" weight={600}>{p.startLabel} – {p.endLabel}</BText>
+                  <BText variant="caption1" color={C.soft} tabular>{p.durationDays ? `${p.durationDays} hr` : 'Aktif'}</BText>
                 </View>
               ))
             )}
           </View>
           <View style={{ gap: 6 }}>
-            <BText size={13} weight={700} color={C.ink}>Keluhan & indikator tubuh</BText>
+            <BText variant="caption1" weight={700} color={C.ink}>Keluhan & indikator tubuh</BText>
             {doc.topSymptoms.length === 0 && doc.topMeds.length === 0 && doc.topCervical.length === 0 && doc.topExercise.length === 0 ? (
-              <BText size={12.5} color={C.soft}>Belum ada gejala atau indikator tubuh tercatat.</BText>
+              <BText variant="caption1" color={C.soft}>Belum ada gejala atau indikator tubuh tercatat.</BText>
             ) : (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {doc.topSymptoms.map((s) => (
                   <View key={`s-${s.name}`} style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: C.blush }}>
-                    <BText size={12} weight={600} color={C.ink}>{s.name} ({s.count}×)</BText>
+                    <BText variant="caption1" weight={600} color={C.ink}>{s.name} ({s.count}×)</BText>
                   </View>
                 ))}
                 {doc.topCervical.map((c) => (
                   <View key={`c-${c.name}`} style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: C.mint }}>
-                    <BText size={12} weight={600} color={C.leaf}>Serviks: {c.name} ({c.count}×)</BText>
+                    <BText variant="caption1" weight={600} color={C.leaf}>Serviks: {c.name} ({c.count}×)</BText>
                   </View>
                 ))}
                 {doc.topMeds.map((m) => (
                   <View key={`m-${m.name}`} style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: C.lilac }}>
-                    <BText size={12} weight={600} color={C.violet}>{m.name} ({m.count}×)</BText>
+                    <BText variant="caption1" weight={600} color={C.violet}>{m.name} ({m.count}×)</BText>
                   </View>
                 ))}
                 {doc.topExercise.map((ex) => (
                   <View key={`e-${ex.name}`} style={{ borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: C.sky }}>
-                    <BText size={12} weight={600} color={C.ink}>{ex.name} ({ex.count}×)</BText>
+                    <BText variant="caption1" weight={600} color={C.ink}>{ex.name} ({ex.count}×)</BText>
                   </View>
                 ))}
               </View>
             )}
           </View>
-          <BText size={11.5} color={C.soft}>Bukan pengganti diagnosis medis profesional.</BText>
+          <BText variant="caption2" color={C.soft}>Bukan pengganti diagnosis medis profesional.</BText>
         </View>
       </Sketch>
     </View>
@@ -770,7 +770,7 @@ export function Lock({ pin, onOpen, onForget }) {
           <Sketch pad={22} style={{ width: '100%', maxWidth: 340 }}>
             <View style={{ alignItems: 'center', gap: 12 }}>
               <Mascot phase="kunci" size={120} />
-              <BText title size={28}>Tide terkunci</BText>
+              <BText title variant="title2">Tide terkunci</BText>
               <Box
                 value={text}
                 keyboardType="number-pad"
@@ -800,7 +800,7 @@ export function Lock({ pin, onOpen, onForget }) {
               {bio && (
                 <Button label="Buka dengan biometrik" size="sm" fill={C.lilac} onPress={() => askBiometric().then((s) => s && onOpen())} />
               )}
-              <BText size={15} color={C.soft} style={{ textAlign: 'center' }}>
+              <BText variant="subheadline" color={C.soft} style={{ textAlign: 'center' }}>
                 Lupa PIN? Satu-satunya jalan adalah menghapus semua data.
               </BText>
               <ResetButton onReset={onForget} />
@@ -845,19 +845,19 @@ export function QuickSetup({
     <SafeAreaView style={{ flex: 1, backgroundColor: C.paper }}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 20 }}>
         <Sketch pad={22} style={{ width: '100%', maxWidth: 420, alignSelf: 'center' }}>
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 12 }}>
             <View style={{ alignItems: 'center', gap: 6 }}>
               <TideLogo size={24} />
-              <BText title size={25} style={{ textAlign: 'center' }}>
+              <BText title variant="title3" style={{ textAlign: 'center' }}>
                 Atur cepat{name ? `, ${name}` : ''}
               </BText>
-              <BText size={13.5} color={C.soft} style={{ textAlign: 'center' }}>
+              <BText variant="footnote" color={C.soft} style={{ textAlign: 'center' }}>
                 Sesuaikan siklus dan suasanamu dalam sekejap.
               </BText>
             </View>
             <View
               style={{
-                borderRadius: 18,
+                borderRadius: 20,
                 backgroundColor: C.paper,
                 borderWidth: 1,
                 borderColor: C.line,
@@ -866,7 +866,7 @@ export function QuickSetup({
               }}
             >
               <View style={{ gap: 6 }}>
-                <BText size={13} weight={700}>Haid terakhir (opsional)</BText>
+                <BText variant="caption1" weight={700}>Haid terakhir (opsional)</BText>
                 <Box
                   value={lastStart}
                   onChangeText={(v) => {
@@ -877,14 +877,14 @@ export function QuickSetup({
                   keyboardType="number-pad"
                   placeholder="HH-BB-TTTT"
                 />
-                {!!dateError && <BText size={12.5} color={C.berry}>{dateError}</BText>}
+                {!!dateError && <BText variant="caption1" color={C.berry}>{dateError}</BText>}
               </View>
               <RoughLine style={{ marginVertical: 4 }} />
               <Stepper label="Panjang siklus" value={cycle} min={21} max={45} onChange={setCycle} />
               <Stepper label="Lama haid" value={period} min={2} max={10} onChange={setPeriod} />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <BText size={13.5} weight={700}>Tampilan</BText>
+              <BText variant="footnote" weight={700}>Tampilan</BText>
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 <Chip label="Terang" on={colorMode === 'light'} fill={C.lilac} onPress={() => pickMode('light')} />
                 <Chip label="Gelap" on={colorMode === 'dark'} fill={C.lilac} onPress={() => pickMode('dark')} />
@@ -906,7 +906,7 @@ export function QuickSetup({
               }}
             />
             <Pressable onPress={onSkip} style={{ paddingVertical: 6, alignSelf: 'center' }}>
-              <BText size={13.5} weight={600} color={C.soft}>Lewati dulu</BText>
+              <BText variant="footnote" weight={600} color={C.soft}>Lewati dulu</BText>
             </Pressable>
           </View>
         </Sketch>

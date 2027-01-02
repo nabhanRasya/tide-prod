@@ -220,7 +220,7 @@ function Cta({
       </span>
     </span>
   );
-  const className = `group font-semibold ${small ? 'py-1 pr-1 pl-4 text-xs' : 'py-1.5 pr-1.5 pl-6 text-sm'}`;
+  const className = `group font-semibold ${small ? 'py-1 pr-1 pl-4 text-caption1' : 'py-1.5 pr-1.5 pl-6 text-footnote'}`;
 
   if (interactive) {
     return (
@@ -488,7 +488,7 @@ function PlatformModal({
 
 function Tag({icon: Icon, children}: {icon: typeof Daun; children: string}) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/15 bg-white px-3.5 py-1.5 pl-2.5 text-xs font-semibold text-soft shadow-sm">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/15 bg-white px-3 py-1.5 pl-3 text-caption1 font-semibold text-soft shadow-sm">
       <Icon size={20} /> {children}
     </span>
   );
@@ -517,11 +517,11 @@ function Heading({
         animation="slideUp"
         once
         duration={0.9}
-        className="mt-4 text-3xl leading-tight font-semibold text-balance sm:text-[2.6rem]"
+        className="mt-4 text-title1 leading-tight font-semibold text-balance sm:text-display"
       >
         {title}
       </TextAnimate>
-      <p className="mx-auto mt-3 max-w-md text-sm text-pretty text-soft">{sub}</p>
+      <p className="mx-auto mt-3 max-w-md text-footnote text-pretty text-soft">{sub}</p>
     </BlurFade>
   );
 }
@@ -607,11 +607,11 @@ function Nav({
     <header className="absolute inset-x-0 top-0 z-30 px-4 pt-4 sm:px-10">
       <nav ref={navRef} aria-label={t.navAria} className="mx-auto max-w-6xl text-white">
         <div className="flex items-center justify-between gap-3">
-          <a href="#atas" aria-label={t.brandAria} className="flex items-center gap-2 font-display text-2xl font-extrabold">
+          <a href="#atas" aria-label={t.brandAria} className="flex items-center gap-2 font-display text-title2 font-extrabold">
             <img src={mascotMark} alt="" decoding="async" fetchPriority="high" className="h-9 w-9 object-contain drop-shadow-[0_3px_8px_rgba(40,20,80,0.16)]" />
             <span>tide</span>
           </a>
-          <div className="hidden gap-8 text-sm font-medium md:flex">
+          <div className="hidden gap-8 text-footnote font-medium md:flex">
             {t.nav.map(([label, h]) => (
               <a key={h} href={h} aria-current={aktif === h ? 'location' : undefined}>
                 {label}
@@ -709,12 +709,12 @@ function Hero({
           once
           delay={0.05}
           duration={0.5}
-          className="mt-4 text-4xl leading-[1.08] font-semibold text-balance drop-shadow-sm sm:text-6xl"
+          className="mt-4 text-large-title leading-[1.08] font-semibold text-balance drop-shadow-sm sm:text-display"
         >
           {t.hero.title}
         </TextAnimate>
         <BlurFade delay={0.15}>
-          <p className="mx-auto mt-4 max-w-md text-sm text-pretty sm:text-base">{t.hero.subtitle}</p>
+          <p className="mx-auto mt-4 max-w-md text-footnote text-pretty sm:text-callout">{t.hero.subtitle}</p>
         </BlurFade>
         <BlurFade delay={0.2} className="mt-6 flex justify-center">
           <Cta
@@ -789,7 +789,7 @@ function Meet({t}: {t: TranslationContent}) {
       <BlurFade inView className="mx-auto max-w-3xl text-center">
         <Tag icon={Daun}>{t.meet.tag}</Tag>
       </BlurFade>
-      <p ref={ref} className="mx-auto mt-5 max-w-3xl text-center font-display text-2xl leading-relaxed font-medium sm:text-[2rem] sm:leading-[1.5]">
+      <p ref={ref} className="mx-auto mt-5 max-w-3xl text-center font-display text-title2 leading-relaxed font-medium sm:text-large-title sm:leading-[1.5]">
         {isi.map((x, i) =>
           diam ? (
             <span key={i}>{x} </span>
@@ -885,8 +885,8 @@ function Features({t, locale}: {t: TranslationContent; locale: Locale}) {
                         </div>
                       </div>
                       <div className="px-2 py-3">
-                        <h3 className="text-lg font-semibold">{item.title}</h3>
-                        <p className="mt-1 text-xs leading-relaxed text-soft">{item.text}</p>
+                        <h3 className="text-body font-semibold">{item.title}</h3>
+                        <p className="mt-1 text-caption1 leading-relaxed text-soft">{item.text}</p>
                       </div>
                     </div>
                   </MagicCard>
@@ -914,8 +914,8 @@ function Step({i, t}: {i: number; t: TranslationContent}) {
           <span className="ikon-kotak">
             <Icon size={34} />
           </span>
-          <h3 className="mt-auto pt-10 text-lg font-semibold">{s.title}</h3>
-          <p className="mt-1.5 text-xs leading-relaxed text-soft">{s.text}</p>
+          <h3 className="mt-auto pt-10 text-body font-semibold">{s.title}</h3>
+          <p className="mt-1.5 text-caption1 leading-relaxed text-soft">{s.text}</p>
         </div>
       </MagicCard>
     </BlurFade>
@@ -978,7 +978,7 @@ function Faq({
                   aria-expanded={open === i}
                   aria-controls={`a${i}`}
                   onClick={() => setOpen(open === i ? null : i)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left font-sans text-sm font-semibold"
+                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left font-sans text-footnote font-semibold"
                 >
                   {q}
                   <span className="faq-panah">
@@ -998,7 +998,7 @@ function Faq({
                     transition={{duration: 0.3}}
                     className="overflow-hidden"
                   >
-                    <p className="px-5 pb-5 text-sm leading-relaxed text-soft">{a}</p>
+                    <p className="px-5 pb-5 text-footnote leading-relaxed text-soft">{a}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1022,8 +1022,8 @@ function Extras({t, locale}: {t: TranslationContent; locale: Locale}) {
           return (
             <div key={i} className="rounded-2xl bg-mist p-6">
               <Icon size={44} />
-              <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-soft">{text}</p>
+              <h3 className="mt-4 text-body font-semibold">{title}</h3>
+              <p className="mt-1 text-footnote leading-relaxed text-soft">{text}</p>
             </div>
           );
         })}
@@ -1196,10 +1196,10 @@ function Langganan({
 
   return (
     <form className="langganan" onSubmit={kirim} noValidate>
-      <label htmlFor="email-langganan" className="font-display text-lg font-semibold">
+      <label htmlFor="email-langganan" className="font-display text-body font-semibold">
         {t.footer.newsletterLabel}
       </label>
-      <p className="mt-1 text-xs text-soft">{t.footer.newsletterSub}</p>
+      <p className="mt-1 text-caption1 text-soft">{t.footer.newsletterSub}</p>
       <div className="langganan-baris">
         <input
           id="email-langganan"
@@ -1335,12 +1335,12 @@ function Closing({
           animation="slideUp"
           once
           duration={1}
-          className="mx-auto mt-4 max-w-xl text-3xl leading-tight font-semibold text-balance sm:text-[2.6rem]"
+          className="mx-auto mt-4 max-w-xl text-title1 leading-tight font-semibold text-balance sm:text-display"
         >
           {t.closing.title}
         </TextAnimate>
         <BlurFade inView delay={0.3}>
-          <p className="mx-auto mt-3 max-w-sm text-sm text-soft">{t.closing.sub}</p>
+          <p className="mx-auto mt-3 max-w-sm text-footnote text-soft">{t.closing.sub}</p>
           <div className="mt-6 flex justify-center">
             <Cta
               label={t.closing.cta}
@@ -1362,8 +1362,8 @@ function Closing({
             </Hidup>
             <div className="kaki-atas">
               <div>
-                <p className="flex items-center gap-2.5 font-display text-3xl font-bold text-[#2a1c66]">tide</p>
-                <p className="mt-3 max-w-xs text-sm leading-relaxed text-soft">{t.footer.tagline}</p>
+                <p className="flex items-center gap-3 font-display text-title1 font-bold text-[#2a1c66]">tide</p>
+                <p className="mt-3 max-w-xs text-footnote leading-relaxed text-soft">{t.footer.tagline}</p>
               </div>
               <Langganan t={t} locale={locale} subscribeUrl={config.subscribeUrl} />
             </div>
@@ -1371,7 +1371,7 @@ function Closing({
               {t.footer.columns.map(([title, links]) => (
                 <div key={title}>
                   <p className="kaki-judul">{title}</p>
-                  <ul className="mt-3 grid gap-0.5 text-sm text-soft">
+                  <ul className="mt-3 grid gap-0.5 text-footnote text-soft">
                     {links.map(([label, href]) => (
                       <li key={label}>
                         {href === '__waitlist__' ? (
@@ -1419,7 +1419,7 @@ function Closing({
               ))}
             </nav>
             <div className="kaki-toko">
-              <span className="text-sm font-semibold">{t.footer.getApp}</span>
+              <span className="text-footnote font-semibold">{t.footer.getApp}</span>
               <Stores t={t} storeUrl={config.storeUrl} onOpenPlatform={onOpenPlatform} />
             </div>
             <div className="kaki-bawah">

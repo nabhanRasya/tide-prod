@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { font } from './font';
 import { ActivityIndicator, Image, Linking, Modal, Platform, Pressable, TextInput, View } from 'react-native';
 import {
   askCommunityAI,
@@ -143,9 +144,9 @@ const ThreadReplies = React.memo(function ThreadReplies({
   return (
     <View style={{ marginTop: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: C.line, gap: 8 }}>
       {loading && <ActivityIndicator size="small" color={C.violet} />}
-      {!!error && <BText size={14} color={C.berry}>{error}</BText>}
+      {!!error && <BText variant="footnote" color={C.berry}>{error}</BText>}
       {!loading && !error && replies.length === 0 && (
-        <BText size={14} color={C.soft}>Belum ada balasan. Jadi yang pertama menyapa!</BText>
+        <BText variant="footnote" color={C.soft}>Belum ada balasan. Jadi yang pertama menyapa!</BText>
       )}
 
       {replies.map((reply) => {
@@ -160,21 +161,21 @@ const ThreadReplies = React.memo(function ThreadReplies({
               anonymous={reply.anonymous}
               size={28}
             />
-            <View style={{ flex: 1, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 8 }}>
+            <View style={{ flex: 1, backgroundColor: C.paper, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 8 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, flexWrap: 'wrap' }}>
-                  <BText size={14} weight={800}>{reply.authorName}</BText>
-                  <BText size={12} color={C.soft}>{formatRelativeTime(reply.createdAtMs)}</BText>
+                  <BText variant="footnote" weight={800}>{reply.authorName}</BText>
+                  <BText variant="caption1" color={C.soft}>{formatRelativeTime(reply.createdAtMs)}</BText>
                 </View>
 
                 {canDelete && (
                   confirmDeleteId === reply.id ? (
                     <View style={{ flexDirection: 'row', gap: 4 }}>
                       <Pressable onPress={() => void handleDeleteReply(reply.id)} style={{ backgroundColor: C.berry, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
-                        <BText size={11.5} weight={800} color="#FFFFFF">Hapus</BText>
+                        <BText variant="caption2" weight={800} color="#FFFFFF">Hapus</BText>
                       </Pressable>
-                      <Pressable onPress={() => setConfirmDeleteId(null)} style={{ backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2, borderWidth: 1, borderColor: C.line }}>
-                        <BText size={11.5} color={C.soft}>Batal</BText>
+                      <Pressable onPress={() => setConfirmDeleteId(null)} style={{ backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: C.line }}>
+                        <BText variant="caption2" color={C.soft}>Batal</BText>
                       </Pressable>
                     </View>
                   ) : (
@@ -184,7 +185,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
                   )
                 )}
               </View>
-              <BText size={13.5} color={C.ink} style={{ marginTop: 2 }}>{reply.content}</BText>
+              <BText variant="footnote" color={C.ink} style={{ marginTop: 2 }}>{reply.content}</BText>
             </View>
           </View>
         );
@@ -192,7 +193,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
 
       {/* Reply Composer */}
       <View style={{ gap: 6, marginTop: 2 }}>
-        <View style={{ flexDirection: 'row', gap: 7, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
           <TextInput
             value={draft}
             maxLength={MAX_REPLY_LEN}
@@ -203,13 +204,13 @@ const ThreadReplies = React.memo(function ThreadReplies({
             style={{
               flex: 1,
               paddingHorizontal: 12,
-              paddingVertical: 7,
+              paddingVertical: 8,
               borderRadius: 999,
               backgroundColor: C.paper,
               borderWidth: 1.5,
               borderColor: C.line,
               fontSize: 13.5,
-              fontFamily: 'Manrope_600SemiBold',
+              ...font(600),
               color: C.ink,
             }}
           />
@@ -220,7 +221,7 @@ const ThreadReplies = React.memo(function ThreadReplies({
             style={{
               width: 34,
               height: 34,
-              borderRadius: 17,
+              borderRadius: 16,
               backgroundColor: C.berry,
               alignItems: 'center',
               justifyContent: 'center',
@@ -235,18 +236,18 @@ const ThreadReplies = React.memo(function ThreadReplies({
               onPress={() => setAnon((v) => !v)}
               style={{
                 borderRadius: 999,
-                paddingHorizontal: 9,
-                paddingVertical: 3,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
                 backgroundColor: anon ? C.lilac : 'transparent',
                 borderWidth: 1,
                 borderColor: anon ? C.violet : C.line,
               }}
             >
-              <BText size={11.5} weight={700} color={anon ? C.violet : C.soft}>
+              <BText variant="caption2" weight={700} color={anon ? C.violet : C.soft}>
                 {anon ? 'Balas sebagai Anonim' : 'Balas anonim'}
               </BText>
             </Pressable>
-            <BText size={12} color={C.soft} tabular>{draft.length}/{MAX_REPLY_LEN}</BText>
+            <BText variant="caption1" color={C.soft} tabular>{draft.length}/{MAX_REPLY_LEN}</BText>
           </View>
         )}
       </View>
@@ -347,7 +348,7 @@ const PostCard = React.memo(function PostCard({
   const vStyle = verdictStyle(aiResult?.verdict);
   return (
     <Sketch pad={13} lift={2}>
-      <View style={{ flexDirection: 'row', gap: 10 }}>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
         <View style={{ alignItems: 'center', width: 40 }}>
           <Avatar
             name={post.authorName}
@@ -357,34 +358,34 @@ const PostCard = React.memo(function PostCard({
             size={38}
           />
           {(expanded || showAI || post.replyCount > 0) && (
-            <View style={{ width: 2, flex: 1, minHeight: 10, marginTop: 6, borderRadius: 2, backgroundColor: expanded || showAI ? C.violet : C.line, opacity: expanded || showAI ? 0.5 : 0.8 }} />
+            <View style={{ width: 2, flex: 1, minHeight: 10, marginTop: 6, borderRadius: 4, backgroundColor: expanded || showAI ? C.violet : C.line, opacity: expanded || showAI ? 0.5 : 0.8 }} />
           )}
         </View>
 
         <View style={{ flex: 1, minWidth: 0 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap', flex: 1 }}>
-              <BText size={15.5} weight={800} color={C.ink}>{post.authorName}</BText>
+              <BText variant="subheadline" weight={800} color={C.ink}>{post.authorName}</BText>
               {post.anonymous && (
-                <View style={{ backgroundColor: C.lilac, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1 }}>
-                  <BText size={10.5} weight={800} color={C.violet}>Anonim</BText>
+                <View style={{ backgroundColor: C.lilac, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                  <BText variant="caption2" weight={800} color={C.violet}>Anonim</BText>
                 </View>
               )}
-              <BText size={12.5} color={C.soft}>• {formatRelativeTime(post.createdAtMs)}</BText>
+              <BText variant="caption1" color={C.soft}>• {formatRelativeTime(post.createdAtMs)}</BText>
             </View>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ backgroundColor: topicMeta.tint, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
-                <BText size={11.5} weight={800} color={topicMeta.ink}>#{topicMeta.label}</BText>
+              <View style={{ backgroundColor: topicMeta.tint, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                <BText variant="caption2" weight={800} color={topicMeta.ink}>#{topicMeta.label}</BText>
               </View>
               {isOwner && (
                 confirmDelete ? (
                   <View style={{ flexDirection: 'row', gap: 4 }}>
                     <Pressable onPress={() => onDeletePost(post.id)} style={{ backgroundColor: C.berry, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
-                      <BText size={11.5} weight={800} color="#FFFFFF">Hapus</BText>
+                      <BText variant="caption2" weight={800} color="#FFFFFF">Hapus</BText>
                     </Pressable>
-                    <Pressable onPress={() => setConfirmDelete(false)} style={{ backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2, borderWidth: 1, borderColor: C.line }}>
-                      <BText size={11.5} color={C.soft}>Batal</BText>
+                    <Pressable onPress={() => setConfirmDelete(false)} style={{ backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: C.line }}>
+                      <BText variant="caption2" color={C.soft}>Batal</BText>
                     </Pressable>
                   </View>
                 ) : (
@@ -397,15 +398,15 @@ const PostCard = React.memo(function PostCard({
           </View>
 
           {isHiddenByReports ? (
-            <View style={{ marginVertical: 8, padding: 10, borderRadius: 14, backgroundColor: C.sun, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-              <BText size={13.5} color={C.amberInk}>Utas ini mendapat {post.reportCount} laporan komunitas.</BText>
-              <Pressable onPress={() => setRevealFlagged(true)} style={{ backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: `${C.amberInk}44` }}>
-                <BText size={12} weight={800} color={C.amberInk}>Lihat isi</BText>
+            <View style={{ marginVertical: 8, padding: 12, borderRadius: 16, backgroundColor: C.sun, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+              <BText variant="footnote" color={C.amberInk}>Utas ini mendapat {post.reportCount} laporan komunitas.</BText>
+              <Pressable onPress={() => setRevealFlagged(true)} style={{ backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, borderWidth: 1, borderColor: `${C.amberInk}44` }}>
+                <BText variant="caption1" weight={800} color={C.amberInk}>Lihat isi</BText>
               </Pressable>
             </View>
           ) : (
             <>
-              <BText size={14.5} color={C.ink} style={{ marginTop: 4, marginBottom: 6 }}>{post.content}</BText>
+              <BText variant="footnote" color={C.ink} style={{ marginTop: 4, marginBottom: 6 }}>{post.content}</BText>
               {!!post.imageData && (
                 <Pressable onPress={() => onPreviewImage(post.imageData)} style={{ marginBottom: 8, borderRadius: 16, overflow: 'hidden', borderWidth: 1.5, borderColor: C.line }}>
                   <Image source={{ uri: post.imageData }} style={{ width: '100%', height: 220 }} resizeMode="cover" />
@@ -426,22 +427,22 @@ const PostCard = React.memo(function PostCard({
                   borderWidth: 1,
                   borderColor: userVote === 1 ? `${C.leaf}55` : userVote === -1 ? `${C.berry}55` : C.line,
                   paddingHorizontal: 6,
-                  paddingVertical: 3,
+                  paddingVertical: 4,
                   gap: 6,
                 }}
               >
-                <Pressable onPress={() => onVote(post, 1)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                <Pressable onPress={() => onVote(post, 1)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Pop on={userVote === 1}>
                     <Glyph name="up" size={14} color={userVote === 1 ? C.leaf : C.soft} fill={userVote === 1 ? C.leaf : 'none'} />
                   </Pop>
-                  <BText size={13} weight={800} tabular color={userVote === 1 ? C.leaf : C.ink}>{post.upCount}</BText>
+                  <BText variant="caption1" weight={800} tabular color={userVote === 1 ? C.leaf : C.ink}>{post.upCount}</BText>
                 </Pressable>
-                <BText size={12.5} weight={800} tabular color={netScore > 0 ? C.leaf : netScore < 0 ? C.berry : C.soft}>
+                <BText variant="caption1" weight={800} tabular color={netScore > 0 ? C.leaf : netScore < 0 ? C.berry : C.soft}>
                   {netScore > 0 ? `+${netScore}` : netScore}
                 </BText>
-                <Pressable onPress={() => onVote(post, -1)} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                <Pressable onPress={() => onVote(post, -1)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                   <Glyph name="down" size={14} color={userVote === -1 ? C.berry : C.soft} fill={userVote === -1 ? C.berry : 'none'} />
-                  {post.downCount > 0 && <BText size={12.5} tabular color={userVote === -1 ? C.berry : C.soft}>{post.downCount}</BText>}
+                  {post.downCount > 0 && <BText variant="caption1" tabular color={userVote === -1 ? C.berry : C.soft}>{post.downCount}</BText>}
                 </Pressable>
               </View>
 
@@ -458,7 +459,7 @@ const PostCard = React.memo(function PostCard({
                 }}
               >
                 <Glyph name="chat" size={15} color={expanded ? C.violet : C.soft} />
-                <BText size={13.5} tabular color={expanded ? C.violet : C.soft}>{post.replyCount}</BText>
+                <BText variant="footnote" tabular color={expanded ? C.violet : C.soft}>{post.replyCount}</BText>
               </Pressable>
 
               <Pressable
@@ -475,19 +476,19 @@ const PostCard = React.memo(function PostCard({
                   borderWidth: 1,
                   borderColor: showAI || aiResult ? C.violet : C.line,
                   backgroundColor: showAI || aiResult ? C.lilac : C.paper,
-                  paddingHorizontal: 9,
+                  paddingHorizontal: 8,
                   paddingVertical: 4,
                 }}
               >
                 <Glyph name="sparkles" size={13} color={showAI || aiResult ? C.violet : C.soft} />
-                <BText size={12.5} weight={800} color={showAI || aiResult ? C.violet : C.ink}>Cek AI</BText>
+                <BText variant="caption1" weight={800} color={showAI || aiResult ? C.violet : C.ink}>Cek AI</BText>
               </Pressable>
             </View>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Pressable onPress={() => onCopyPost(post)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Glyph name={copied ? 'check' : 'share'} size={15} color={copied ? C.leaf : C.soft} />
-                {copied && <BText size={12} color={C.leaf}>Dibagikan</BText>}
+                {copied && <BText variant="caption1" color={C.leaf}>Dibagikan</BText>}
               </Pressable>
               {!isOwner && (
                 <Pressable
@@ -505,9 +506,9 @@ const PostCard = React.memo(function PostCard({
 
           {/* Report Drawer */}
           {showReport && !reported && (
-            <View style={{ marginTop: 8, padding: 10, borderRadius: 14, backgroundColor: C.blush, borderWidth: 1, borderColor: `${C.berry}44`, gap: 8 }}>
+            <View style={{ marginTop: 8, padding: 12, borderRadius: 16, backgroundColor: C.blush, borderWidth: 1, borderColor: `${C.berry}44`, gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <BText size={14} weight={800} color={C.berry}>Laporkan utas ini</BText>
+                <BText variant="footnote" weight={800} color={C.berry}>Laporkan utas ini</BText>
                 <Pressable onPress={() => setShowReport(false)}>
                   <Glyph name="close" size={15} color={C.berry} />
                 </Pressable>
@@ -526,12 +527,12 @@ const PostCard = React.memo(function PostCard({
 
           {/* AI Fact-Check & Q&A Drawer */}
           {showAI && (
-            <View style={{ marginTop: 8, padding: 11, borderRadius: 16, backgroundColor: C.paper, borderWidth: 1.5, borderColor: `${C.violet}33`, gap: 8 }}>
+            <View style={{ marginTop: 8, padding: 12, borderRadius: 16, backgroundColor: C.paper, borderWidth: 1.5, borderColor: `${C.violet}33`, gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
-                <BText size={14} weight={800} color={C.violet}>Asisten Fakta Tide</BText>
+                <BText variant="footnote" weight={800} color={C.violet}>Asisten Fakta Tide</BText>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Pressable disabled={aiLoading} onPress={() => void runAI('fact_check')} style={{ backgroundColor: C.lilac, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }}>
-                    <BText size={12} weight={800} color={C.violet}>Cek kebenaran</BText>
+                  <Pressable disabled={aiLoading} onPress={() => void runAI('fact_check')} style={{ backgroundColor: C.lilac, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 }}>
+                    <BText variant="caption1" weight={800} color={C.violet}>Cek kebenaran</BText>
                   </Pressable>
                   <Pressable onPress={() => setShowAI(false)}>
                     <Glyph name="close" size={15} color={C.soft} />
@@ -542,27 +543,27 @@ const PostCard = React.memo(function PostCard({
               {aiLoading ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }}>
                   <ActivityIndicator size="small" color={C.violet} />
-                  <BText size={13.5} color={C.soft}>Menganalisis utas dan referensi kesehatan…</BText>
+                  <BText variant="footnote" color={C.soft}>Menganalisis utas dan referensi kesehatan…</BText>
                 </View>
               ) : aiError ? (
-                <BText size={13.5} color={C.berry}>{aiError}</BText>
+                <BText variant="footnote" color={C.berry}>{aiError}</BText>
               ) : aiResult ? (
                 <View style={{ gap: 6 }}>
                   {!!aiResult.verdict && (
-                    <View style={{ alignSelf: 'flex-start', backgroundColor: vStyle.bg, borderWidth: 1, borderColor: vStyle.border, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
-                      <BText size={12} weight={800} color={vStyle.ink}>{aiResult.verdict}</BText>
+                    <View style={{ alignSelf: 'flex-start', backgroundColor: vStyle.bg, borderWidth: 1, borderColor: vStyle.border, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}>
+                      <BText variant="caption1" weight={800} color={vStyle.ink}>{aiResult.verdict}</BText>
                     </View>
                   )}
-                  <BText size={13.5} color={C.ink}>{aiResult.answer}</BText>
+                  <BText variant="footnote" color={C.ink}>{aiResult.answer}</BText>
                   {aiResult.sources?.length > 0 && (
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
                       {aiResult.sources.map((src) => (
                         <Pressable
                           key={src.url}
                           onPress={() => void Linking.openURL(src.url)}
-                          style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 }}
+                          style={{ backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4 }}
                         >
-                          <BText size={11.5} weight={700} color={C.violet}>{src.title || src.url}</BText>
+                          <BText variant="caption2" weight={700} color={C.violet}>{src.title || src.url}</BText>
                         </Pressable>
                       ))}
                     </View>
@@ -581,14 +582,14 @@ const PostCard = React.memo(function PostCard({
                   onSubmitEditing={() => void runAI('ask')}
                   style={{
                     flex: 1,
-                    paddingHorizontal: 11,
+                    paddingHorizontal: 12,
                     paddingVertical: 6,
                     borderRadius: 999,
                     backgroundColor: C.card,
                     borderWidth: 1,
                     borderColor: C.line,
                     fontSize: 13,
-                    fontFamily: 'Manrope_600SemiBold',
+                    ...font(600),
                     color: C.ink,
                   }}
                 />
@@ -852,8 +853,8 @@ export const Community = React.memo(function Community({
     <View style={{ gap: 12 }}>
       {/* Composer */}
       <Sketch pad={13} lift={2.5}>
-        <View style={{ gap: 10 }}>
-          <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start' }}>
+        <View style={{ gap: 12 }}>
+          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
             <Avatar
               name={authorLabel}
               photoURL={profile.photoURL && !profile.photoURL.startsWith('data:') ? profile.photoURL : user?.photoURL || undefined}
@@ -873,18 +874,18 @@ export const Community = React.memo(function Community({
                 style={{
                   minHeight: 58,
                   fontSize: 15,
-                  fontFamily: 'Manrope_600SemiBold',
+                  ...font(600),
                   color: C.ink,
                   padding: 0,
                   textAlignVertical: 'top',
                 }}
               />
               {!!imageData && (
-                <View style={{ position: 'relative', marginTop: 8, borderRadius: 14, overflow: 'hidden', borderWidth: 1.5, borderColor: C.line }}>
+                <View style={{ position: 'relative', marginTop: 8, borderRadius: 16, overflow: 'hidden', borderWidth: 1.5, borderColor: C.line }}>
                   <Image source={{ uri: imageData }} style={{ width: '100%', height: 180 }} resizeMode="cover" />
                   <Pressable
                     onPress={() => setImageData('')}
-                    style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(53,35,79,0.78)', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 12, backgroundColor: 'rgba(53,35,79,0.78)', alignItems: 'center', justifyContent: 'center' }}
                   >
                     <Glyph name="close" size={13} color="#FFFFFF" />
                   </Pressable>
@@ -905,11 +906,11 @@ export const Community = React.memo(function Community({
                     borderWidth: active ? 1.5 : 1,
                     borderColor: active ? t.ink : C.line,
                     backgroundColor: active ? t.tint : C.paper,
-                    paddingHorizontal: 9,
-                    paddingVertical: 3,
+                    paddingHorizontal: 8,
+                    paddingVertical: 4,
                   }}
                 >
-                  <BText size={12} weight={800} color={active ? t.ink : C.soft}>#{t.label}</BText>
+                  <BText variant="caption1" weight={800} color={active ? t.ink : C.soft}>#{t.label}</BText>
                 </Pressable>
               );
             })}
@@ -925,17 +926,17 @@ export const Community = React.memo(function Community({
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 5,
+                  gap: 6,
                   borderRadius: 999,
                   borderWidth: 1.5,
                   borderColor: imageData ? C.leaf : C.line,
                   backgroundColor: imageData ? C.mint : C.paper,
-                  paddingHorizontal: 10,
-                  paddingVertical: 5,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
                 }}
               >
                 <Glyph name="camera" size={14} color={imageData ? C.leaf : C.soft} />
-                <BText size={12.5} weight={800} color={imageData ? C.leaf : C.soft}>
+                <BText variant="caption1" weight={800} color={imageData ? C.leaf : C.soft}>
                   {imageBusy ? 'Memproses…' : imageData ? 'Ganti foto' : 'Tambah foto'}
                 </BText>
               </Pressable>
@@ -947,18 +948,18 @@ export const Community = React.memo(function Community({
                   borderWidth: 1.5,
                   borderColor: anonymous ? C.violet : C.line,
                   backgroundColor: anonymous ? C.lilac : C.paper,
-                  paddingHorizontal: 10,
-                  paddingVertical: 5,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
                 }}
               >
-                <BText size={12.5} weight={800} color={anonymous ? C.violet : C.soft}>
+                <BText variant="caption1" weight={800} color={anonymous ? C.violet : C.soft}>
                   {anonymous ? 'Anonim aktif' : 'Anonim'}
                 </BText>
               </Pressable>
             </View>
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <BText size={12} tabular color={draft.length > MAX_POST_LEN - 40 ? C.berry : C.soft}>
+              <BText variant="caption1" tabular color={draft.length > MAX_POST_LEN - 40 ? C.berry : C.soft}>
                 {draft.length}/{MAX_POST_LEN}
               </BText>
               <Button
@@ -992,7 +993,7 @@ export const Community = React.memo(function Community({
             onChangeText={setQueryText}
             placeholder="Cari cerita, topik, atau tips…"
             placeholderTextColor={C.soft}
-            style={{ flex: 1, fontSize: 13.5, fontFamily: 'Manrope_600SemiBold', color: C.ink, padding: 0 }}
+            style={{ flex: 1, fontSize: 13.5, ...font(600), color: C.ink, padding: 0 }}
           />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
@@ -1007,7 +1008,7 @@ export const Community = React.memo(function Community({
       {!!toast && (
         <FadeIn y={6}>
           <View style={{ alignSelf: 'center', borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, backgroundColor: C.card, opacity: 0.94, borderWidth: 1, borderColor: C.line }}>
-            <BText size={13.5} weight={700} color={C.ink} style={{ textAlign: 'center' }}>{toast}</BText>
+            <BText variant="footnote" weight={700} color={C.ink} style={{ textAlign: 'center' }}>{toast}</BText>
           </View>
         </FadeIn>
       )}
@@ -1016,7 +1017,7 @@ export const Community = React.memo(function Community({
       {loading ? (
         <Sketch pad={24} style={{ alignItems: 'center', gap: 8 }}>
           <ActivityIndicator color={C.berry} />
-          <BText size={14} color={C.soft}>Memuat utas terbaru…</BText>
+          <BText variant="footnote" color={C.soft}>Memuat utas terbaru…</BText>
         </Sketch>
       ) : loadError ? (
         <Sketch fill={C.sun} pad={16}>
@@ -1025,17 +1026,17 @@ export const Community = React.memo(function Community({
       ) : visiblePosts.length === 0 ? (
         <Sketch pad={24} style={{ alignItems: 'center', gap: 6 }}>
           <Mascot phase="komunitas" size={100} animate={false} />
-          <BText title size={24} style={{ textAlign: 'center' }}>
+          <BText title variant="title3" style={{ textAlign: 'center' }}>
             {posts.length === 0 ? 'Belum ada utas di sini' : 'Tidak ada utas yang cocok'}
           </BText>
-          <BText size={15} color={C.soft} style={{ textAlign: 'center' }}>
+          <BText variant="subheadline" color={C.soft} style={{ textAlign: 'center' }}>
             {posts.length === 0
               ? 'Yuk jadi yang pertama menyapa atau berbagi tips siklus hari ini!'
               : 'Coba pilih topik lain atau hapus kata pencarian.'}
           </BText>
         </Sketch>
       ) : (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 12 }}>
           {visiblePosts.map((post) => (
             <PostCard
               key={post.id}
@@ -1066,11 +1067,11 @@ export const Community = React.memo(function Community({
         <Pressable onPress={() => setShowAuthCard(false)} style={{ flex: 1, backgroundColor: 'rgba(30,18,48,0.56)', justifyContent: 'center', alignItems: 'center', padding: 16 }}>
           <Pressable onPress={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 400 }}>
             <Sketch fill={C.card} pad={18} lift={4}>
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: 12 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
                   <View style={{ flex: 1 }}>
-                    <BText title size={22}>Masuk untuk ikut mengobrol</BText>
-                    <BText size={14} color={C.soft}>
+                    <BText title variant="title3">Masuk untuk ikut mengobrol</BText>
+                    <BText variant="footnote" color={C.soft}>
                       Baca semua utas dengan bebas. Masuk dulu untuk kirim utas, foto, vote, atau membalas.
                     </BText>
                   </View>
@@ -1129,13 +1130,13 @@ export const Community = React.memo(function Community({
                     }}
                   />
                   <Pressable onPress={() => setAuthReg((v) => !v)}>
-                    <BText size={13} weight={700} color={C.violet} style={{ textAlign: 'center' }}>
+                    <BText variant="caption1" weight={700} color={C.violet} style={{ textAlign: 'center' }}>
                       {authReg ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar baru'}
                     </BText>
                   </Pressable>
                 </View>
 
-                {!!authMsg && <BText size={13.5} color={C.berry}>{authMsg}</BText>}
+                {!!authMsg && <BText variant="footnote" color={C.berry}>{authMsg}</BText>}
               </View>
             </Sketch>
           </Pressable>
@@ -1147,12 +1148,12 @@ export const Community = React.memo(function Community({
         <Pressable onPress={() => setLightboxImage(null)} style={{ flex: 1, backgroundColor: 'rgba(30,18,48,0.88)', justifyContent: 'center', alignItems: 'center', padding: 20 }}>
           <Pressable
             onPress={() => setLightboxImage(null)}
-            style={{ position: 'absolute', top: 44, right: 20, width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
+            style={{ position: 'absolute', top: 44, right: 20, width: 38, height: 38, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}
           >
             <Glyph name="close" size={20} color="#FFFFFF" />
           </Pressable>
           {!!lightboxImage && (
-            <Image source={{ uri: lightboxImage }} style={{ width: '100%', height: '75%', borderRadius: 18 }} resizeMode="contain" />
+            <Image source={{ uri: lightboxImage }} style={{ width: '100%', height: '75%', borderRadius: 20 }} resizeMode="contain" />
           )}
         </Pressable>
       </Modal>

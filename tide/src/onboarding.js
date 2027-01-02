@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { font } from './font';
 import {
   Animated,
   PanResponder,
@@ -163,7 +164,7 @@ const ArtChip = ({ w, text, dot }) => (
     <Rect x={-w / 2} y={-8} width={w} height={22} rx={11} fill="#3B2A7A" opacity={0.08} />
     <Rect x={-w / 2} y={-11} width={w} height={22} rx={11} fill="#FFFFFF" />
     <Circle cx={-w / 2 + 12} cy={0} r={4} fill={dot} />
-    <SvgText x={-w / 2 + 21} y={3.8} fontSize={10.5} fontFamily="Manrope_700Bold" fill={ART_INK}>
+    <SvgText x={-w / 2 + 21} y={3.8} fontSize={10.5} {...font(700)} fill={ART_INK}>
       {text}
     </SvgText>
   </G>
@@ -244,15 +245,15 @@ function OnboardingStageArtwork({ step }) {
           <G transform="translate(90 52) rotate(-3)">
             <G>
               <Path d="M-62 -6 C-62 -17 -53 -22 -42 -22 H44 C56 -22 64 -16 64 -6 C64 5 56 12 44 12 H-34 L-52 22 L-50 10 C-58 7 -62 2 -62 -6 Z" fill={url('indigo')} />
-              <SvgText x={1} y={-1} textAnchor="middle" fontSize={11} fontFamily="Manrope_700Bold" fill="#FFFFFF">Perutku kram…</SvgText>
+              <SvgText x={1} y={-1} textAnchor="middle" fontSize={11} {...font(700)} fill="#FFFFFF">Perutku kram…</SvgText>
             </G>
           </G>
           {/* Jawaban Binar */}
           <G transform="translate(278 82) rotate(3)">
             <G>
               <Path d="M-56 -8 C-56 -20 -46 -24 -34 -24 H36 C50 -24 58 -17 58 -7 V2 C58 13 50 18 38 18 H-30 L-50 30 L-46 15 C-53 11 -56 6 -56 -2 Z" fill="#FFFFFF" />
-              <SvgText x={1} y={-7} textAnchor="middle" fontSize={11} fontFamily="Manrope_700Bold" fill={INK}>Aku temani ya.</SvgText>
-              <SvgText x={1} y={8} textAnchor="middle" fontSize={10} fontFamily="Manrope_600SemiBold" fill="#6B6480">Kompres hangat</SvgText>
+              <SvgText x={1} y={-7} textAnchor="middle" fontSize={11} {...font(700)} fill={INK}>Aku temani ya.</SvgText>
+              <SvgText x={1} y={8} textAnchor="middle" fontSize={10} {...font(600)} fill="#6B6480">Kompres hangat</SvgText>
             </G>
           </G>
           {/* Foto label obat yang sedang dipindai */}
@@ -330,7 +331,7 @@ function OnboardingStageArtwork({ step }) {
 function StepperRow({ label, value, min, max, onChange }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8 }}>
-      <BText size={14.5} weight={600} color={C.ink}>{label}</BText>
+      <BText variant="footnote" weight={600} color={C.ink}>{label}</BText>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Pressable
           onPress={() => onChange(Math.max(min, value - 1))}
@@ -340,7 +341,7 @@ function StepperRow({ label, value, min, max, onChange }) {
           style={{
             width: 34,
             height: 34,
-            borderRadius: 17,
+            borderRadius: 16,
             backgroundColor: C.muted,
             alignItems: 'center',
             justifyContent: 'center',
@@ -349,7 +350,7 @@ function StepperRow({ label, value, min, max, onChange }) {
         >
           <AppIcon name="minus" size={16} color={C.ink} />
         </Pressable>
-        <BText size={16} weight={800} tabular style={{ minWidth: 64, textAlign: 'center' }}>
+        <BText variant="callout" weight={800} tabular style={{ minWidth: 64, textAlign: 'center' }}>
           {value} hari
         </BText>
         <Pressable
@@ -360,7 +361,7 @@ function StepperRow({ label, value, min, max, onChange }) {
           style={{
             width: 34,
             height: 34,
-            borderRadius: 17,
+            borderRadius: 16,
             backgroundColor: C.muted,
             alignItems: 'center',
             justifyContent: 'center',
@@ -490,7 +491,7 @@ export function Onboarding({
           flexGrow: 1,
           justifyContent: 'space-between',
           paddingHorizontal: 20,
-          paddingTop: 14,
+          paddingTop: 12,
           paddingBottom: 20,
         }}
         keyboardShouldPersistTaps="handled"
@@ -500,8 +501,8 @@ export function Onboarding({
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
             <TideLogo size={22} />
             {step < 2 ? (
-              <Pressable onPress={() => setStep(3)} hitSlop={10} style={{ paddingHorizontal: 10, paddingVertical: 8 }}>
-                <BText size={14} weight={600} color={C.ink}>Lewati</BText>
+              <Pressable onPress={() => setStep(3)} hitSlop={10} style={{ paddingHorizontal: 12, paddingVertical: 8 }}>
+                <BText variant="footnote" weight={600} color={C.ink}>Lewati</BText>
               </Pressable>
             ) : (
               <View style={{ width: 48 }} />
@@ -525,7 +526,7 @@ export function Onboarding({
               <AppIcon name="arrow-left" size={18} color={C.ink} />
             </Pressable>
             <TideLogo size={20} />
-            <BText size={12.5} weight={600} color={C.soft} tabular>
+            <BText variant="caption1" weight={600} color={C.soft} tabular>
               {isGoalStep ? '1 / 2' : '2 / 2'}
             </BText>
           </View>
@@ -548,7 +549,7 @@ export function Onboarding({
                 style={{
                   width: '100%',
                   height: Math.max(232, Math.min(340, Math.round(screenHeight * 0.37))),
-                  borderRadius: 28,
+                  borderRadius: 24,
                   backgroundColor: isDark ? activeIntro.darkStageBg : activeIntro.stageBg,
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -560,7 +561,7 @@ export function Onboarding({
               </View>
 
               {/* Segmented pill indicators */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 18 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 16 }}>
                 {INTRO_SLIDES.map((s, idx) => {
                   const active = idx === step;
                   return (
@@ -586,14 +587,14 @@ export function Onboarding({
 
               <BText
                 title
-                size={32}
+                variant="title1"
                 weight={800}
                 style={{ textAlign: 'center', lineHeight: 36, marginTop: 8 }}
               >
                 {activeIntro.title}
               </BText>
               <BText
-                size={14.5}
+                variant="footnote"
                 color={C.soft}
                 style={{ textAlign: 'center', marginTop: 12, lineHeight: 22, maxWidth: 310 }}
               >
@@ -604,13 +605,13 @@ export function Onboarding({
 
           {isGoalStep && (
             <View>
-              <BText title size={31} weight={800} style={{ lineHeight: 35 }}>
+              <BText title variant="title2" weight={800} style={{ lineHeight: 35 }}>
                 Kenali tujuanmu
               </BText>
-              <BText size={14.5} color={C.soft} style={{ marginTop: 6, marginBottom: 18, lineHeight: 21 }}>
+              <BText variant="footnote" color={C.soft} style={{ marginTop: 6, marginBottom: 16, lineHeight: 21 }}>
                 Pilih fokus utama agar Tide menyesuaikan ringkasan dan pencatatan harian untukmu.
               </BText>
-              <View style={{ gap: 11 }}>
+              <View style={{ gap: 12 }}>
                 {GOAL_CARDS.map((card) => {
                   const active = selectedGoal === card.id;
                   const activeBg = C[card.selectedBgKey] || C.heroFolikular;
@@ -623,10 +624,10 @@ export function Onboarding({
                       style={{
                         flexDirection: 'row',
                         alignItems: 'center',
-                        gap: 13,
+                        gap: 12,
                         minHeight: 82,
-                        padding: 15,
-                        borderRadius: 22,
+                        padding: 16,
+                        borderRadius: 24,
                         backgroundColor: active ? activeBg : C.card,
                         borderWidth: active ? 1.5 : 1,
                         borderColor: active ? card.selectedBorder : C.line,
@@ -643,10 +644,10 @@ export function Onboarding({
                     >
                       <GoalEmblem card={card} active={active} isDark={isDark} />
                       <View style={{ flex: 1 }}>
-                        <BText size={16} weight={800} color={C.ink}>{card.title}</BText>
-                        <BText size={13} color={C.soft} style={{ marginTop: 2, lineHeight: 18 }}>{card.desc}</BText>
+                        <BText variant="callout" weight={800} color={C.ink}>{card.title}</BText>
+                        <BText variant="caption1" color={C.soft} style={{ marginTop: 2, lineHeight: 18 }}>{card.desc}</BText>
                         {active && (
-                          <BText size={11.5} weight={600} color={C.ink} style={{ marginTop: 7, lineHeight: 16 }}>
+                          <BText variant="caption2" weight={600} color={C.ink} style={{ marginTop: 8, lineHeight: 16 }}>
                             {card.focusLine}
                           </BText>
                         )}
@@ -669,7 +670,7 @@ export function Onboarding({
                   );
                 })}
               </View>
-              <BText size={12.5} color={C.soft} style={{ textAlign: 'center', marginTop: 14 }}>
+              <BText variant="caption1" color={C.soft} style={{ textAlign: 'center', marginTop: 12 }}>
                 {selectedGoal
                   ? 'Fokus ini bisa diganti kapan saja di Pengaturan.'
                   : 'Pilih satu tujuan untuk melanjutkan.'}
@@ -679,16 +680,16 @@ export function Onboarding({
 
           {isProfileStep && (
             <View>
-              <BText title size={28} weight={800} style={{ lineHeight: 33 }}>
+              <BText title variant="title2" weight={800} style={{ lineHeight: 33 }}>
                 Atur profil & siklus
               </BText>
-              <BText size={14.5} color={C.soft} style={{ marginTop: 6, marginBottom: 18 }}>
+              <BText variant="footnote" color={C.soft} style={{ marginTop: 6, marginBottom: 16 }}>
                 Semua pengaturan ini bisa diubah kapan saja nanti.
               </BText>
 
-              <View style={{ gap: 14 }}>
+              <View style={{ gap: 12 }}>
                 <View style={{ gap: 6 }}>
-                  <BText size={13} weight={600} color={C.soft}>Nama panggilan</BText>
+                  <BText variant="caption1" weight={600} color={C.soft}>Nama panggilan</BText>
                   <Box
                     value={name}
                     onChangeText={setName}
@@ -698,7 +699,7 @@ export function Onboarding({
                 </View>
 
                 <View style={{ gap: 6 }}>
-                  <BText size={13} weight={600} color={C.soft}>Hari pertama haid terakhir (opsional)</BText>
+                  <BText variant="caption1" weight={600} color={C.soft}>Hari pertama haid terakhir (opsional)</BText>
                   <Box
                     value={lastStart}
                     onChangeText={(v) => {
@@ -709,7 +710,7 @@ export function Onboarding({
                     keyboardType="number-pad"
                     placeholder="HH-BB-TTTT"
                   />
-                  {!!dateError && <BText size={12.5} color={C.berry}>{dateError}</BText>}
+                  {!!dateError && <BText variant="caption1" color={C.berry}>{dateError}</BText>}
                 </View>
 
                 <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.line, paddingVertical: 4 }}>
@@ -719,7 +720,7 @@ export function Onboarding({
                 </View>
 
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <BText size={13.5} weight={700}>Tampilan</BText>
+                  <BText variant="footnote" weight={700}>Tampilan</BText>
                   <View style={{ flexDirection: 'row', gap: 6 }}>
                     <Chip
                       label="Terang"
@@ -760,12 +761,12 @@ export function Onboarding({
                 justifyContent: 'center',
               }}
             >
-              <BText size={15} weight={700} color={C.onBerry}>Lanjut</BText>
+              <BText variant="subheadline" weight={700} color={C.onBerry}>Lanjut</BText>
             </Pressable>
           )}
 
           {isIntro && step === 2 && (
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
               <Pressable
                 onPress={onSignIn || onDone}
                 accessibilityRole="button"
@@ -776,10 +777,10 @@ export function Onboarding({
                   backgroundColor: C.muted,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  paddingHorizontal: 18,
+                  paddingHorizontal: 16,
                 }}
               >
-                <BText size={15} weight={700} color={C.ink}>Masuk</BText>
+                <BText variant="subheadline" weight={700} color={C.ink}>Masuk</BText>
               </Pressable>
               <Pressable
                 onPress={next}
@@ -794,7 +795,7 @@ export function Onboarding({
                   paddingHorizontal: 20,
                 }}
               >
-                <BText size={15} weight={700} color={C.onBerry}>Mulai sekarang</BText>
+                <BText variant="subheadline" weight={700} color={C.onBerry}>Mulai sekarang</BText>
               </Pressable>
             </View>
           )}
@@ -813,15 +814,15 @@ export function Onboarding({
                   justifyContent: 'center',
                 }}
               >
-                <BText size={15} weight={700} color={selectedGoal ? C.onBerry : C.soft}>
+                <BText variant="subheadline" weight={700} color={selectedGoal ? C.onBerry : C.soft}>
                   {selectedGoal ? 'Lanjut ke profil' : 'Pilih tujuan dulu'}
                 </BText>
               </Pressable>
               {onSignIn && (
                 <Pressable onPress={onSignIn} style={{ alignItems: 'center', paddingTop: 12 }}>
-                  <BText size={13} color={C.soft}>
+                  <BText variant="caption1" color={C.soft}>
                     Sudah punya akun?{' '}
-                    <BText size={13} weight={700} color={C.ink}>Masuk</BText>
+                    <BText variant="caption1" weight={700} color={C.ink}>Masuk</BText>
                   </BText>
                 </Pressable>
               )}
@@ -841,10 +842,10 @@ export function Onboarding({
                   justifyContent: 'center',
                 }}
               >
-                <BText size={15} weight={700} color={C.onBerry}>Simpan dan mulai</BText>
+                <BText variant="subheadline" weight={700} color={C.onBerry}>Simpan dan mulai</BText>
               </Pressable>
-              <Pressable onPress={onDone} style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 4 }}>
-                <BText size={13} weight={600} color={C.soft}>Lewati dulu</BText>
+              <Pressable onPress={onDone} style={{ alignItems: 'center', paddingTop: 12, paddingBottom: 4 }}>
+                <BText variant="caption1" weight={600} color={C.soft}>Lewati dulu</BText>
               </Pressable>
             </View>
           )}

@@ -100,7 +100,7 @@ export function usePWAInstall() {
 
 function SectionHeading({children}: {children: React.ReactNode}) {
   return (
-    <BText title size={15.5} weight={700} color={C.ink} style={{display: 'block', marginTop: 14, marginBottom: 4}}>
+    <BText title variant="subheadline" weight={700} color={C.ink} style={{display: 'block', marginTop: 12, marginBottom: 4}}>
       {children}
     </BText>
   );
@@ -108,7 +108,7 @@ function SectionHeading({children}: {children: React.ReactNode}) {
 
 function BodyText({children}: {children: React.ReactNode}) {
   return (
-    <BText size={14} color={C.soft} style={{display: 'block', lineHeight: 1.6}}>
+    <BText variant="footnote" color={C.soft} style={{display: 'block', lineHeight: 1.6}}>
       {children}
     </BText>
   );
@@ -141,7 +141,7 @@ export function InfoPageModal({
           <div
             role="tablist"
             aria-label="Pilih dokumen informasi"
-            className="bk-scroll -mx-5 -mt-4 flex gap-1.5 overflow-x-auto px-5 py-2.5"
+            className="bk-scroll -mx-5 -mt-4 flex gap-1.5 overflow-x-auto px-5 py-3"
             style={{borderBottom: `1px solid ${C.line}`, backgroundColor: C.paper}}
           >
             {PAGE_ORDER.map((id) => {
@@ -228,7 +228,7 @@ export function InfoPageModal({
                   className="mb-3 rounded-2xl p-4"
                   style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
                 >
-                  <BText size={14} weight={700} color={C.ink} style={{display: 'block', lineHeight: 1.5}}>
+                  <BText variant="footnote" weight={700} color={C.ink} style={{display: 'block', lineHeight: 1.5}}>
                     Tide bukan alat medis, bukan alat kontrasepsi, dan bukan pengganti pemeriksaan atau diagnosis dokter.
                   </BText>
                 </div>
@@ -267,7 +267,7 @@ export function InfoPageModal({
                           onClick={() => setOpenFaq(expanded ? null : idx)}
                           className="bk-press flex w-full items-center justify-between gap-3 border-none bg-transparent px-4 py-3 text-left"
                         >
-                          <BText size={13.5} weight={700} color={C.ink}>
+                          <BText variant="footnote" weight={700} color={C.ink}>
                             {item.q}
                           </BText>
                           <ChevronDown
@@ -281,8 +281,8 @@ export function InfoPageModal({
                           />
                         </button>
                         {expanded && (
-                          <div className="px-4 pb-3.5">
-                            <BText size={13.5} color={C.soft} style={{lineHeight: 1.55}}>
+                          <div className="px-4 pb-3">
+                            <BText variant="footnote" color={C.soft} style={{lineHeight: 1.55}}>
                               {item.a}
                             </BText>
                           </div>
@@ -297,10 +297,10 @@ export function InfoPageModal({
                 >
                   <Mail size={18} color={C.soft} className="shrink-0" />
                   <div className="min-w-0">
-                    <BText size={13.5} weight={700} color={C.ink} style={{display: 'block'}}>
+                    <BText variant="footnote" weight={700} color={C.ink} style={{display: 'block'}}>
                       Masih butuh bantuan?
                     </BText>
-                    <BText size={13} color={C.soft}>
+                    <BText variant="caption1" color={C.soft}>
                       Kirim email ke{' '}
                       <a href="mailto:halo@tideapp.id" style={{color: C.ink, fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3}}>
                         halo@tideapp.id
@@ -315,17 +315,17 @@ export function InfoPageModal({
               <div className="flex flex-col items-center gap-4 text-center">
                 <span
                   aria-label="tide"
-                  className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] select-none"
+                  className="font-display text-display font-extrabold leading-none tracking-[-0.03em] select-none"
                   style={{color: C.berry}}
                 >
                   tide
                 </span>
                 <div>
-                  <BText size={13} weight={600} color={C.soft} style={{display: 'block', marginTop: 2}}>
+                  <BText variant="caption1" weight={600} color={C.soft} style={{display: 'block', marginTop: 2}}>
                     Versi 1.0.0 · Teman siklus & hidrasi harian
                   </BText>
                 </div>
-                <BText size={14} color={C.soft} style={{maxWidth: 400, lineHeight: 1.6}}>
+                <BText variant="footnote" color={C.soft} style={{maxWidth: 400, lineHeight: 1.6}}>
                   Dirancang dengan tenang dan lembut agar kamu dapat memahami ritme tubuhmu sendiri tanpa terasa rumit atau mengganggu.
                 </BText>
 
@@ -339,10 +339,10 @@ export function InfoPageModal({
                     {title: 'Privasi utama', desc: 'Kendali penuh di tanganmu'},
                   ].map((item) => (
                     <div key={item.title} className="px-1">
-                      <BText size={13} weight={700} color={C.ink} style={{display: 'block'}}>
+                      <BText variant="caption1" weight={700} color={C.ink} style={{display: 'block'}}>
                         {item.title}
                       </BText>
-                      <BText size={11.5} color={C.soft} style={{display: 'block', marginTop: 2}}>
+                      <BText variant="caption2" color={C.soft} style={{display: 'block', marginTop: 2}}>
                         {item.desc}
                       </BText>
                     </div>
@@ -360,22 +360,22 @@ export function InfoPageModal({
                 )}
                 {!pwa.isInstallable && !pwa.installed && pwa.isIOS && (
                   <div
-                    className="flex w-full items-center gap-2.5 rounded-2xl px-4 py-3 text-left"
+                    className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left"
                     style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
                   >
                     <Download size={17} color={C.soft} className="shrink-0" />
-                    <BText size={12.5} color={C.soft} style={{lineHeight: 1.45}}>
+                    <BText variant="caption1" color={C.soft} style={{lineHeight: 1.45}}>
                       Di Safari iOS, ketuk tombol Bagikan lalu pilih <strong>Tambahkan ke Layar Utama</strong>.
                     </BText>
                   </div>
                 )}
                 {pwa.installed && (
-                  <BText size={12.5} weight={600} color={C.leaf}>
+                  <BText variant="caption1" weight={600} color={C.leaf}>
                     Tide sudah terpasang di perangkat ini.
                   </BText>
                 )}
 
-                <BText size={12} color={C.soft} style={{marginTop: 6}}>
+                <BText variant="caption1" color={C.soft} style={{marginTop: 6}}>
                   © 2026 Tide · halo@tideapp.id
                 </BText>
               </div>

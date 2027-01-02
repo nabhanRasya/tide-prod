@@ -200,12 +200,12 @@ const DayLog = React.memo(function DayLog({
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <h2
-            className="font-display m-0 truncate text-[19px] font-bold tracking-[-0.02em] sm:text-[20px]"
+            className="font-display m-0 truncate text-title3 font-bold tracking-[-0.02em] sm:text-title3"
             style={{color: C.ink}}
           >
             Catatan {fmt(date)}
           </h2>
-          <p className="mt-0.5 mb-0 text-[12.5px] font-medium" style={{color: C.soft}}>
+          <p className="mt-0.5 mb-0 text-caption1 font-medium" style={{color: C.soft}}>
             {filledTabs > 0
               ? `${filledTabs} dari 5 bagian sudah tercatat`
               : 'Ketuk salah satu bagian untuk mulai mencatat'}
@@ -216,7 +216,7 @@ const DayLog = React.memo(function DayLog({
           <button
             type="button"
             onClick={() => setPart('mood')}
-            className="bk-press inline-flex shrink-0 items-center gap-1.5 rounded-full border-none px-3 py-1.5 text-[12.5px] font-bold"
+            className="bk-press inline-flex shrink-0 items-center gap-1.5 rounded-full border-none px-3 py-1.5 text-caption1 font-bold"
             style={{
               backgroundColor: `${moodMeta.colors[0]}26`,
               color: C.ink,
@@ -242,7 +242,7 @@ const DayLog = React.memo(function DayLog({
                 key={item.key}
                 type="button"
                 onClick={() => setPart(item.tab)}
-                className="bk-press inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-colors"
+                className="bk-press inline-flex items-center gap-1 rounded-full px-3 py-1 text-caption2 font-semibold transition-colors"
                 style={{
                   backgroundColor: activeTab ? C.muted : C.paper,
                   color: activeTab ? C.ink : C.soft,
@@ -260,7 +260,7 @@ const DayLog = React.memo(function DayLog({
       <div
         role="tablist"
         aria-label="Jenis catatan"
-        className="bk-scroll-x-clean mt-3.5 flex items-stretch gap-1 overflow-x-auto rounded-2xl p-1"
+        className="bk-scroll-x-clean mt-3 flex items-stretch gap-1 overflow-x-auto rounded-2xl p-1"
         style={{backgroundColor: C.muted}}
       >
         {tabItems.map(({id, label, filled}) => {
@@ -272,7 +272,7 @@ const DayLog = React.memo(function DayLog({
               role="tab"
               aria-selected={on}
               onClick={() => setPart(id)}
-              className="bk-press flex min-h-[38px] flex-1 shrink-0 items-center justify-center gap-1.5 rounded-xl border-none px-2.5 text-[12.5px] whitespace-nowrap transition-all sm:text-[13px]"
+              className="bk-press flex min-h-[38px] flex-1 shrink-0 items-center justify-center gap-1.5 rounded-xl border-none px-3 text-caption1 whitespace-nowrap transition-all sm:text-footnote"
               style={{
                 backgroundColor: on ? C.card : 'transparent',
                 color: on ? C.ink : C.soft,
@@ -294,9 +294,9 @@ const DayLog = React.memo(function DayLog({
       </div>
 
       {/* Tab Body */}
-      <div role="tabpanel" className="pt-3.5">
+      <div role="tabpanel" className="pt-3">
         {part === 'mood' && (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             <div className="grid grid-cols-4 gap-2">
               {MOODS.map((m) => {
                 const active = log.mood === m.id;
@@ -330,10 +330,10 @@ const DayLog = React.memo(function DayLog({
                       </span>
                     </Pop>
                     <BText
-                      size={12}
+                      variant="caption1"
                       weight={active ? 700 : 600}
                       color={active ? C.ink : C.soft}
-                      className="text-[11.5px] lg:text-[12.5px]"
+                      className="text-caption2 lg:text-caption1"
                     >
                       {m.label}
                     </BText>
@@ -348,11 +348,11 @@ const DayLog = React.memo(function DayLog({
                 style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <BText size={12.5} weight={700} color={C.ink}>
+                  <BText variant="caption1" weight={700} color={C.ink}>
                     Stiker hari ini
                   </BText>
                   {log.sticker && (
-                    <span className="text-[11.5px] font-semibold" style={{color: C.soft}}>
+                    <span className="text-caption2 font-semibold" style={{color: C.soft}}>
                       Terpasang
                     </span>
                   )}
@@ -372,18 +372,18 @@ const DayLog = React.memo(function DayLog({
         )}
 
         {part === 'body' && (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             {/* Sleep & BBT quick cards */}
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {/* Sleep Hours */}
               <div
-                className="rounded-2xl p-3.5"
+                className="rounded-2xl p-3"
                 style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <Moon size={15} style={{color: C.soft}} />
-                    <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                    <span className="text-footnote font-bold" style={{color: C.ink}}>
                       Durasi tidur
                     </span>
                   </div>
@@ -406,7 +406,7 @@ const DayLog = React.memo(function DayLog({
                       <Minus size={14} />
                     </button>
                     <span
-                      className="min-w-[54px] text-center text-[14px] font-extrabold tabular-nums"
+                      className="min-w-[54px] text-center text-footnote font-extrabold tabular-nums"
                       style={{color: C.ink}}
                     >
                       {log.sleepHours !== undefined ? `${log.sleepHours} jam` : '—'}
@@ -427,7 +427,7 @@ const DayLog = React.memo(function DayLog({
                     </button>
                   </div>
                 </div>
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   {SLEEP_PRESETS.map((hrs) => {
                     const on = log.sleepHours === hrs;
                     return (
@@ -442,7 +442,7 @@ const DayLog = React.memo(function DayLog({
                           else draft.sleepHours = hrs;
                           onLog(date, draft);
                         }}
-                        className="bk-press rounded-full px-2.5 py-1 text-[12px] font-bold transition-colors"
+                        className="bk-press rounded-full px-3 py-1 text-caption1 font-bold transition-colors"
                         style={{
                           backgroundColor: on ? C.berry : C.card,
                           color: on ? C.onBerry : C.soft,
@@ -458,13 +458,13 @@ const DayLog = React.memo(function DayLog({
 
               {/* Suhu Basal Tubuh (BBT) */}
               <div
-                className="flex flex-col justify-between rounded-2xl p-3.5"
+                className="flex flex-col justify-between rounded-2xl p-3"
                 style={{backgroundColor: C.paper, border: `1px solid ${C.line}`}}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <Thermometer size={15} style={{color: C.soft}} />
-                    <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                    <span className="text-footnote font-bold" style={{color: C.ink}}>
                       Suhu basal (BBT)
                     </span>
                   </div>
@@ -477,14 +477,14 @@ const DayLog = React.memo(function DayLog({
                         delete draft.bbtTemp;
                         onLog(date, draft);
                       }}
-                      className="border-none bg-transparent p-0 text-[11.5px] font-semibold"
+                      className="border-none bg-transparent p-0 text-caption2 font-semibold"
                       style={{color: C.soft}}
                     >
                       Hapus
                     </button>
                   )}
                 </div>
-                <div className="mt-2.5 flex items-center justify-between gap-2">
+                <div className="mt-3 flex items-center justify-between gap-2">
                   <button
                     type="button"
                     aria-label="Kurangi suhu basal"
@@ -503,7 +503,7 @@ const DayLog = React.memo(function DayLog({
                     <Minus size={15} />
                   </button>
                   <span
-                    className="text-center text-[15px] font-extrabold tabular-nums"
+                    className="text-center text-subheadline font-extrabold tabular-nums"
                     style={{color: C.ink}}
                   >
                     {bbtVal !== null ? `${bbtVal.toFixed(1)} °C` : '— °C'}
@@ -530,7 +530,7 @@ const DayLog = React.memo(function DayLog({
             <div className="pt-1">
               <div className="mb-2 flex items-center gap-1.5">
                 <Zap size={15} style={{color: C.soft}} />
-                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                <span className="text-footnote font-bold" style={{color: C.ink}}>
                   Energi hari ini
                 </span>
               </div>
@@ -556,8 +556,8 @@ const DayLog = React.memo(function DayLog({
                         color: on ? C.ink : C.soft,
                       }}
                     >
-                      <span className="text-[13.5px] font-extrabold tabular-nums">{opt.value}</span>
-                      <span className="text-[10.5px] font-semibold leading-tight">{opt.label}</span>
+                      <span className="text-footnote font-extrabold tabular-nums">{opt.value}</span>
+                      <span className="text-caption2 font-semibold leading-tight">{opt.label}</span>
                     </button>
                   );
                 })}
@@ -568,7 +568,7 @@ const DayLog = React.memo(function DayLog({
             <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
               <div className="mb-2 flex items-center gap-1.5">
                 <Activity size={15} style={{color: C.soft}} />
-                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                <span className="text-footnote font-bold" style={{color: C.ink}}>
                   Tingkat nyeri / kram (0–5)
                 </span>
               </div>
@@ -594,8 +594,8 @@ const DayLog = React.memo(function DayLog({
                         color: on ? C.ink : C.soft,
                       }}
                     >
-                      <span className="text-[13px] font-extrabold tabular-nums">{opt.value}</span>
-                      <span className="text-[10.5px] font-semibold leading-tight">{opt.label}</span>
+                      <span className="text-footnote font-extrabold tabular-nums">{opt.value}</span>
+                      <span className="text-caption2 font-semibold leading-tight">{opt.label}</span>
                     </button>
                   );
                 })}
@@ -606,7 +606,7 @@ const DayLog = React.memo(function DayLog({
             <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
               <div className="mb-2 flex items-center gap-1.5">
                 <Droplets size={15} style={{color: C.soft}} />
-                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                <span className="text-footnote font-bold" style={{color: C.ink}}>
                   Cairan serviks
                 </span>
               </div>
@@ -635,7 +635,7 @@ const DayLog = React.memo(function DayLog({
             <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
               <div className="mb-2 flex items-center gap-1.5">
                 <Pill size={15} style={{color: C.soft}} />
-                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                <span className="text-footnote font-bold" style={{color: C.ink}}>
                   Obat &amp; suplemen
                 </span>
               </div>
@@ -669,7 +669,7 @@ const DayLog = React.memo(function DayLog({
             <div style={{borderTop: `1px solid ${C.line}`, paddingTop: 12}}>
               <div className="mb-2 flex items-center gap-1.5">
                 <Dumbbell size={15} style={{color: C.soft}} />
-                <span className="text-[13px] font-bold" style={{color: C.ink}}>
+                <span className="text-footnote font-bold" style={{color: C.ink}}>
                   Olahraga
                 </span>
               </div>
@@ -698,7 +698,7 @@ const DayLog = React.memo(function DayLog({
         )}
 
         {part === 'flow' && (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {FLOW_LEVELS.map(({id, desc, drops}) => {
               const on = log.flow === id;
               return (
@@ -731,10 +731,10 @@ const DayLog = React.memo(function DayLog({
                     ))}
                   </div>
                   <div>
-                    <div className="text-[14px] font-bold" style={{color: C.ink}}>
+                    <div className="text-footnote font-bold" style={{color: C.ink}}>
                       {id}
                     </div>
-                    <div className="text-[11.5px]" style={{color: C.soft}}>
+                    <div className="text-caption2" style={{color: C.soft}}>
                       {desc}
                     </div>
                   </div>
@@ -745,9 +745,9 @@ const DayLog = React.memo(function DayLog({
         )}
 
         {part === 'symptom' && (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12.5px] font-medium" style={{color: C.soft}}>
+              <span className="text-caption1 font-medium" style={{color: C.soft}}>
                 {sym.length > 0 ? `${sym.length} keluhan dipilih` : 'Pilih gejala yang kamu rasakan'}
               </span>
               {sym.length > 0 && (
@@ -757,7 +757,7 @@ const DayLog = React.memo(function DayLog({
                     flushNote();
                     onLog(date, {...latestLog, symptoms: []});
                   }}
-                  className="border-none bg-transparent p-0 text-[12px] font-semibold"
+                  className="border-none bg-transparent p-0 text-caption1 font-semibold"
                   style={{color: C.soft}}
                 >
                   Bersihkan
@@ -788,7 +788,7 @@ const DayLog = React.memo(function DayLog({
         )}
 
         {part === 'note' && (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <div className="flex flex-wrap gap-1.5">
               {JOURNAL_PROMPTS.map((prompt) => {
                 const included = noteDraft.toLowerCase().includes(prompt.toLowerCase());
@@ -803,7 +803,7 @@ const DayLog = React.memo(function DayLog({
                         : prompt;
                       handleNoteChange(nextVal);
                     }}
-                    className="bk-press rounded-full px-2.5 py-1 text-[11.5px] font-semibold transition-colors"
+                    className="bk-press rounded-full px-3 py-1 text-caption2 font-semibold transition-colors"
                     style={{
                       backgroundColor: included ? C.muted : C.paper,
                       color: included ? C.ink : C.soft,
@@ -828,11 +828,11 @@ const DayLog = React.memo(function DayLog({
                 maxLength={500}
                 rows={4}
                 placeholder="Tulis catatan kecil untuk hari ini..."
-                className="w-full resize-y border-none bg-transparent px-3.5 pt-3 pb-2 text-[14.5px] leading-relaxed focus:outline-none"
+                className="w-full resize-y border-none bg-transparent px-3 pt-3 pb-2 text-subheadline leading-relaxed focus:outline-none"
                 style={{color: C.ink, minHeight: 104}}
               />
               <div
-                className="flex items-center justify-between gap-2 px-3.5 py-2 text-[11.5px] font-medium"
+                className="flex items-center justify-between gap-2 px-3 py-2 text-caption2 font-medium"
                 style={{borderTop: `1px solid ${C.line}`, color: C.soft}}
               >
                 <span>
@@ -851,7 +851,7 @@ const DayLog = React.memo(function DayLog({
                         pendingNoteRef.current = {date, log, value: ''};
                         flushNote();
                       }}
-                      className="border-none bg-transparent p-0 text-[11.5px] font-semibold"
+                      className="border-none bg-transparent p-0 text-caption2 font-semibold"
                       style={{color: C.soft}}
                     >
                       Hapus
@@ -958,24 +958,24 @@ export const Home = React.memo(function Home({
       <div className="hidden items-baseline justify-between gap-4 md:flex">
         <div className="min-w-0">
           <h1
-            className="font-display text-[24px] font-bold leading-tight tracking-[-0.025em] lg:text-[28px]"
+            className="font-display text-title2 font-bold leading-tight tracking-[-0.025em] lg:text-title1"
             style={{color: C.ink}}
           >
             {greeting}
           </h1>
-          <p className="mt-0.5 text-[13.5px] lg:text-[14.5px]" style={{color: C.soft}}>
+          <p className="mt-0.5 text-footnote lg:text-subheadline" style={{color: C.soft}}>
             {tipText}
           </p>
         </div>
 
-        <BText size={13} weight={600} color={C.soft} tabular className="shrink-0 text-[12.5px] lg:text-[13.5px]">
+        <BText variant="caption1" weight={600} color={C.soft} tabular className="shrink-0 text-caption1 lg:text-footnote">
           {Number(today.slice(8))} {BULAN[Number(today.slice(5, 7)) - 1]} {today.slice(0, 4)}
         </BText>
       </div>
 
       {/* 2-page notebook spread on tablet & desktop, single cozy column on mobile */}
       <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12 lg:gap-5">
-        <div className="flex flex-col gap-3 md:col-span-5 lg:gap-3.5">
+        <div className="flex flex-col gap-3 md:col-span-5 lg:gap-3">
           <div style={{position: 'relative'}}>
             <div
               aria-hidden="true"
@@ -983,7 +983,7 @@ export const Home = React.memo(function Home({
             />
             <div
               style={{
-                borderRadius: 28,
+                borderRadius: 24,
                 position: 'relative',
                 zIndex: 1,
                 overflow: 'hidden',
@@ -1004,7 +1004,7 @@ export const Home = React.memo(function Home({
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
-                  padding: '22px 20px 20px',
+                  padding: '24px 20px 20px',
                 }}
               >
                 {/* Top phase kicker */}
@@ -1014,7 +1014,7 @@ export const Home = React.memo(function Home({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: sticker ? 'space-between' : 'center',
-                    marginBottom: 10,
+                    marginBottom: 12,
                     minHeight: sticker ? 40 : 26,
                   }}
                 >
@@ -1027,7 +1027,7 @@ export const Home = React.memo(function Home({
                       {`${PHASE_LABEL[s.phase] || 'Siklus'} · Hari ke-${s.cycleDay}/${s.cycle}`}
                     </AnimatedShinyText>
                   ) : (
-                    <span className="text-[12px] font-semibold tracking-[0.02em]" style={{color: C.soft}}>
+                    <span className="text-caption1 font-semibold tracking-[0.02em]" style={{color: C.soft}}>
                       Pelacak siklus pribadi
                     </span>
                   )}
@@ -1063,7 +1063,7 @@ export const Home = React.memo(function Home({
                 {!s.empty && (
                   <div
                     aria-hidden="true"
-                    className="mt-2.5 flex items-center justify-center gap-3.5 text-[11.5px] font-medium"
+                    className="mt-3 flex items-center justify-center gap-3 text-caption2 font-medium"
                     style={{color: C.soft}}
                   >
                     <span className="inline-flex items-center gap-1.5">
@@ -1082,13 +1082,13 @@ export const Home = React.memo(function Home({
                 )}
 
                 <h2
-                  className="font-display mt-3.5 text-center text-[28px] font-extrabold leading-[1.12] tracking-[-0.025em] sm:text-[31px]"
+                  className="font-display mt-3 text-center text-title1 font-extrabold leading-[1.12] tracking-[-0.025em] sm:text-large-title"
                   style={{color: C.ink}}
                 >
                   {title}
                 </h2>
                 <p
-                  className="mt-1.5 mb-0 text-center text-[14px] leading-relaxed"
+                  className="mt-1.5 mb-0 text-center text-footnote leading-relaxed"
                   style={{color: C.soft, maxWidth: 280}}
                 >
                   {tip}
@@ -1101,16 +1101,16 @@ export const Home = React.memo(function Home({
                       width: '100%',
                       display: 'grid',
                       gridTemplateColumns: '1fr 1fr 1fr',
-                      marginTop: 18,
-                      paddingTop: 14,
+                      marginTop: 16,
+                      paddingTop: 12,
                       borderTop: `1px solid ${C.line}`,
                     }}
                   >
                     <div style={statTile}>
-                      <BText size={12} weight={500} color={C.soft} style={{display: 'block', marginBottom: 2}}>
+                      <BText variant="caption1" weight={500} color={C.soft} style={{display: 'block', marginBottom: 2}}>
                         {ttc && daysToOv !== null && daysToOv >= 0 ? 'Ovulasi lagi' : s.daysLeft < 0 ? 'Telat' : 'Haid lagi'}
                       </BText>
-                      <BText size={16} weight={700} color={C.ink} tabular style={{display: 'block'}}>
+                      <BText variant="callout" weight={700} color={C.ink} tabular style={{display: 'block'}}>
                         {ttc && daysToOv !== null && daysToOv >= 0 ? (
                           daysToOv === 0 ? 'Hari ini' : <><NumberTicker value={daysToOv} /> hr</>
                         ) : s.daysLeft > 0 ? (
@@ -1123,20 +1123,20 @@ export const Home = React.memo(function Home({
                       </BText>
                     </div>
                     <div style={{...statTile, borderLeft: `1px solid ${C.line}`}}>
-                      <BText size={12} weight={500} color={C.soft} style={{display: 'block', marginBottom: 2}}>
+                      <BText variant="caption1" weight={500} color={C.soft} style={{display: 'block', marginBottom: 2}}>
                         {ttc ? 'Masa subur' : 'Perkiraan'}
                       </BText>
-                      <BText size={16} weight={700} color={C.ink} tabular style={{display: 'block'}}>
+                      <BText variant="callout" weight={700} color={C.ink} tabular style={{display: 'block'}}>
                         {ttc && s.fertile
                           ? `${fmt(s.fertile[0])}–${fmt(s.fertile[1]).split(' ')[0]}`
                           : fmt(s.next)}
                       </BText>
                     </div>
                     <div style={{...statTile, borderLeft: `1px solid ${C.line}`}}>
-                      <BText size={12} weight={500} color={C.soft} style={{display: 'block', marginBottom: 2}}>
+                      <BText variant="caption1" weight={500} color={C.soft} style={{display: 'block', marginBottom: 2}}>
                         Ovulasi
                       </BText>
-                      <BText size={16} weight={700} color={C.ink} tabular style={{display: 'block'}}>
+                      <BText variant="callout" weight={700} color={C.ink} tabular style={{display: 'block'}}>
                         {fmt(s.ovulation)}
                       </BText>
                     </div>
@@ -1148,7 +1148,7 @@ export const Home = React.memo(function Home({
 
           {!!remind && (
             <Sketch fill={C.sun} pad={14}>
-              <BText size={14} weight={600} color={C.amberInk}>
+              <BText variant="footnote" weight={600} color={C.amberInk}>
                 Pengingat:{' '}
                 {s.daysLeft === 0
                   ? 'haid diperkirakan hari ini.'
@@ -1230,52 +1230,52 @@ export const Home = React.memo(function Home({
           {/* Grounded real-data snapshot card balancing the left desktop column */}
           {!s.empty && (
             <div
-              className="hidden rounded-[22px] p-4 md:block"
+              className="hidden rounded-[24px] p-4 md:block"
               style={{
                 backgroundColor: C.card,
                 border: `1px solid ${C.line}`,
                 boxShadow: '0 8px 24px -20px var(--c-drop-shadow)',
               }}
             >
-              <div className="flex items-baseline justify-between gap-2 pb-2.5" style={{borderBottom: `1px solid ${C.line}`}}>
-                <span className="text-[13.5px] font-bold" style={{color: C.ink}}>
+              <div className="flex items-baseline justify-between gap-2 pb-3" style={{borderBottom: `1px solid ${C.line}`}}>
+                <span className="text-footnote font-bold" style={{color: C.ink}}>
                   Ringkasan hari ini
                 </span>
-                <span className="text-[12px] font-medium tabular-nums" style={{color: C.soft}}>
+                <span className="text-caption1 font-medium tabular-nums" style={{color: C.soft}}>
                   {fmt(today)}
                 </span>
               </div>
               {hasTodaySnapshot ? (
                 <>
-                  <div className="mt-2.5 grid grid-cols-2">
-                    <div className="pb-2.5 pr-3">
-                      <div className="text-[11.5px]" style={{color: C.soft}}>Mood</div>
-                      <div className="mt-0.5 text-[14px] font-bold" style={{color: C.ink}}>
+                  <div className="mt-3 grid grid-cols-2">
+                    <div className="pb-3 pr-3">
+                      <div className="text-caption2" style={{color: C.soft}}>Mood</div>
+                      <div className="mt-0.5 text-footnote font-bold" style={{color: C.ink}}>
                         {todayMoodLabel || '—'}
                       </div>
                     </div>
-                    <div className="pb-2.5 pl-3" style={{borderLeft: `1px solid ${C.line}`}}>
-                      <div className="text-[11.5px]" style={{color: C.soft}}>Tidur</div>
-                      <div className="mt-0.5 text-[14px] font-bold tabular-nums" style={{color: C.ink}}>
+                    <div className="pb-3 pl-3" style={{borderLeft: `1px solid ${C.line}`}}>
+                      <div className="text-caption2" style={{color: C.soft}}>Tidur</div>
+                      <div className="mt-0.5 text-footnote font-bold tabular-nums" style={{color: C.ink}}>
                         {todayLog.sleepHours > 0 ? `${todayLog.sleepHours} jam` : '—'}
                       </div>
                     </div>
-                    <div className="pt-2.5 pr-3" style={{borderTop: `1px solid ${C.line}`}}>
-                      <div className="text-[11.5px]" style={{color: C.soft}}>Energi</div>
-                      <div className="mt-0.5 text-[14px] font-bold tabular-nums" style={{color: C.ink}}>
+                    <div className="pt-3 pr-3" style={{borderTop: `1px solid ${C.line}`}}>
+                      <div className="text-caption2" style={{color: C.soft}}>Energi</div>
+                      <div className="mt-0.5 text-footnote font-bold tabular-nums" style={{color: C.ink}}>
                         {todayLog.energy >= 1 ? `${todayLog.energy}/5` : '—'}
                       </div>
                     </div>
-                    <div className="pt-2.5 pl-3" style={{borderTop: `1px solid ${C.line}`, borderLeft: `1px solid ${C.line}`}}>
-                      <div className="text-[11.5px]" style={{color: C.soft}}>Air minum</div>
-                      <div className="mt-0.5 text-[14px] font-bold tabular-nums" style={{color: C.ink}}>
+                    <div className="pt-3 pl-3" style={{borderTop: `1px solid ${C.line}`, borderLeft: `1px solid ${C.line}`}}>
+                      <div className="text-caption2" style={{color: C.soft}}>Air minum</div>
+                      <div className="mt-0.5 text-footnote font-bold tabular-nums" style={{color: C.ink}}>
                         {todayWaterMl > 0 ? `${formatWaterMl(todayWaterMl)} ml` : '—'}
                       </div>
                     </div>
                   </div>
                   {(todaySymptoms.length > 0 || todayLog.painLevel !== undefined) && (
                     <p
-                      className="mt-2.5 border-t pt-2.5 text-[12px]"
+                      className="mt-3 border-t pt-3 text-caption1"
                       style={{borderColor: C.line, color: C.soft}}
                     >
                       {todaySymptoms.length > 0 && (
@@ -1299,7 +1299,7 @@ export const Home = React.memo(function Home({
                   )}
                 </>
               ) : (
-                <p className="mt-2.5 text-[12.5px] leading-relaxed" style={{color: C.soft}}>
+                <p className="mt-3 text-caption1 leading-relaxed" style={{color: C.soft}}>
                   Belum ada catatan hari ini. Isi mood, durasi tidur, atau target air minum di panel sebelah.
                 </p>
               )}
@@ -1307,7 +1307,7 @@ export const Home = React.memo(function Home({
           )}
         </div>
 
-        <div className="flex flex-col gap-3.5 md:col-span-7 lg:gap-4">
+        <div className="flex flex-col gap-3 md:col-span-7 lg:gap-4">
           <div className="hidden md:block">
             <Sketch pad={10} lift={1}>
               <WeekStrip compact data={data} today={today} onPress={onPickDate} />
@@ -1427,10 +1427,10 @@ export const Calendar = React.memo(function Calendar({
 
   return (
     <FadeIn className="grid grid-cols-1 items-start gap-4 md:grid-cols-12 lg:gap-6">
-      <div className="flex flex-col gap-3.5 md:col-span-6 lg:gap-4">
+      <div className="flex flex-col gap-3 md:col-span-6 lg:gap-4">
         <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 2px'}}>
           <IconButton name="back" label="Bulan sebelumnya" onPress={() => move(-1)} />
-          <BText title size={24} weight={700}>
+          <BText title variant="title3" weight={700}>
             {BULAN[m - 1]} {y}
           </BText>
           <IconButton name="next" label="Bulan berikutnya" onPress={() => move(1)} />
@@ -1444,7 +1444,7 @@ export const Calendar = React.memo(function Calendar({
             gridTemplateColumns: '1fr 1fr',
             gap: 4,
             padding: 4,
-            borderRadius: 14,
+            borderRadius: 16,
             backgroundColor: C.card,
             border: `1px solid ${C.line}`,
           }}
@@ -1466,7 +1466,7 @@ export const Calendar = React.memo(function Calendar({
                 className="bk-press"
                 style={{
                   minHeight: 34,
-                  borderRadius: 10,
+                  borderRadius: 12,
                   border: 'none',
                   backgroundColor: active ? C.card : 'transparent',
                   boxShadow: active ? '0 1px 4px rgba(31, 29, 26, 0.08)' : 'none',
@@ -1487,7 +1487,7 @@ export const Calendar = React.memo(function Calendar({
                     }}
                   />
                 )}
-                <BText size={13.5} weight={active ? 700 : 600} color={active ? C.ink : C.soft}>
+                <BText variant="footnote" weight={active ? 700 : 600} color={active ? C.ink : C.soft}>
                   {opt.label}
                 </BText>
               </button>
@@ -1498,13 +1498,13 @@ export const Calendar = React.memo(function Calendar({
         {filterMode === 'fertile' && (
           <div
             style={{
-              padding: '10px 14px',
-              borderRadius: 14,
+              padding: '12px 12px',
+              borderRadius: 16,
               backgroundColor: C.muted,
               border: `1px solid ${C.line}`,
             }}
           >
-            <BText size={13.5} weight={700} color={C.ink} style={{display: 'block'}}>
+            <BText variant="footnote" weight={700} color={C.ink} style={{display: 'block'}}>
               {fertileInfo.summaryLabel}
             </BText>
           </div>
@@ -1513,7 +1513,7 @@ export const Calendar = React.memo(function Calendar({
         <Sketch pad={20}>
           <div style={{display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 8}}>
             {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map((d) => (
-              <BText key={d} size={13} weight={600} color={C.soft} style={{textAlign: 'center'}}>
+              <BText key={d} variant="caption1" weight={600} color={C.soft} style={{textAlign: 'center'}}>
                 {d}
               </BText>
             ))}
@@ -1570,7 +1570,7 @@ export const Calendar = React.memo(function Calendar({
                     )}
                     {d === picked && <Ring color={C.berry} />}
                     <BText
-                      size={15}
+                      variant="subheadline"
                       weight={d === picked || d === today || (filterMode === 'fertile' && isFertileKind) ? 700 : 500}
                       color={fg}
                       tabular
@@ -1594,7 +1594,7 @@ export const Calendar = React.memo(function Calendar({
                           bottom: 4,
                           width: 5,
                           height: 5,
-                          borderRadius: 3,
+                          borderRadius: 4,
                           backgroundColor: C.stroke,
                         }}
                       />
@@ -1620,19 +1620,19 @@ export const Calendar = React.memo(function Calendar({
                   ['Ovulasi', C.sun, false],
                 ]) as Array<readonly [string, string, boolean]>
           ).map(([t, c, dashed]) => (
-            <div key={t} style={{display: 'flex', alignItems: 'center', gap: 7}}>
+            <div key={t} style={{display: 'flex', alignItems: 'center', gap: 8}}>
               <span
                 aria-hidden="true"
                 style={{
                   width: 12,
                   height: 12,
-                  borderRadius: 6,
+                  borderRadius: 8,
                   backgroundColor: c,
                   border: `1.5px ${dashed ? 'dashed' : 'solid'} ${dashed ? C.berry : C.stroke}`,
                   display: 'inline-block',
                 }}
               />
-              <BText size={13.5} weight={500} color={C.soft}>
+              <BText variant="footnote" weight={500} color={C.soft}>
                 {t}
               </BText>
             </div>
@@ -1643,10 +1643,10 @@ export const Calendar = React.memo(function Calendar({
       <div className="flex flex-col gap-4 md:col-span-6 lg:gap-5">
         {future ? (
           <Sketch pad={28} style={{textAlign: 'center'}}>
-            <BText title size={22} weight={700} style={{display: 'block'}}>
+            <BText title variant="title3" weight={700} style={{display: 'block'}}>
               {fmt(picked)} belum tiba
             </BText>
-            <BText size={14.5} color={C.soft} style={{display: 'block', marginTop: 8}}>
+            <BText variant="footnote" color={C.soft} style={{display: 'block', marginTop: 8}}>
               Tanggal ini belum bisa dicatat. Pilih hari ini atau sebelumnya.
             </BText>
           </Sketch>
@@ -1654,7 +1654,7 @@ export const Calendar = React.memo(function Calendar({
           <>
             <Sketch pad={18}>
               <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12}}>
-                <BText title size={22} weight={700} tabular>
+                <BText title variant="title3" weight={700} tabular>
                   {fmt(picked)} {picked.slice(0, 4)}
                 </BText>
                 <div style={rowStyle}>
@@ -1712,24 +1712,24 @@ export const History = React.memo(function History({data}: {data: any}) {
     <div style={{display: 'flex', flexDirection: 'column', gap: GAP}}>
       <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16}}>
         <Sketch fill={C.card} pad={20}>
-          <BText title size={34} weight={700} tabular style={{display: 'block'}}>
+          <BText title variant="title1" weight={700} tabular style={{display: 'block'}}>
             <NumberTicker value={s.cycle} />
           </BText>
-          <BText size={14} weight={500} color={C.soft} style={{display: 'block', marginTop: 2}}>
+          <BText variant="footnote" weight={500} color={C.soft} style={{display: 'block', marginTop: 2}}>
             hari per siklus
           </BText>
         </Sketch>
         <Sketch fill={C.card} pad={20}>
-          <BText title size={34} weight={700} tabular style={{display: 'block'}}>
+          <BText title variant="title1" weight={700} tabular style={{display: 'block'}}>
             <NumberTicker value={s.period} />
           </BText>
-          <BText size={14} weight={500} color={C.soft} style={{display: 'block', marginTop: 2}}>
+          <BText variant="footnote" weight={500} color={C.soft} style={{display: 'block', marginTop: 2}}>
             hari lama haid
           </BText>
         </Sketch>
       </div>
 
-      <BText size={14} color={C.soft}>
+      <BText variant="footnote" color={C.soft}>
         {data.settings.manual
           ? 'Memakai angka yang kamu atur.'
           : s.samples
@@ -1739,16 +1739,16 @@ export const History = React.memo(function History({data}: {data: any}) {
 
       {top.length > 0 && (
         <Sketch pad={20}>
-          <BText title size={20} weight={700} style={{display: 'block', marginBottom: 6}}>
+          <BText title variant="body" weight={700} style={{display: 'block', marginBottom: 6}}>
             Keluhan tersering
           </BText>
           {top.map(([name, n]) => (
             <div key={name} style={{marginTop: 12}}>
-              <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 5}}>
-                <BText size={14.5} weight={600}>
+              <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: 6}}>
+                <BText variant="footnote" weight={600}>
                   {name}
                 </BText>
-                <BText size={14} color={C.soft} tabular>
+                <BText variant="footnote" color={C.soft} tabular>
                   {n} hari
                 </BText>
               </div>
@@ -1760,25 +1760,25 @@ export const History = React.memo(function History({data}: {data: any}) {
 
       {items.length === 0 ? (
         <Sketch pad={26} style={{textAlign: 'center'}}>
-          <BText title size={20} weight={700} style={{display: 'block'}}>
+          <BText title variant="body" weight={700} style={{display: 'block'}}>
             Belum ada catatan haid
           </BText>
-          <BText size={14.5} color={C.soft} style={{display: 'block', marginTop: 6}}>
+          <BText variant="footnote" color={C.soft} style={{display: 'block', marginTop: 6}}>
             Tandai hari pertama haid di Beranda atau Kalender agar riwayat muncul di sini.
           </BText>
         </Sketch>
       ) : (
-        <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
+        <div style={{display: 'flex', flexDirection: 'column', gap: 12}}>
           {items.map((p: any, i: number) => {
             const newer: any = items[i - 1];
             const gap = newer ? toDay(newer.start) - toDay(p.start) : null;
             return (
               <div key={p.start} className="bk-cv-auto">
                 <Sketch pad={16} lift={1}>
-                  <BText size={17} weight={700} tabular style={{display: 'block'}}>
+                  <BText variant="callout" weight={700} tabular style={{display: 'block'}}>
                     {fmt(p.start)} {p.start.slice(0, 4)} – {p.end ? fmt(p.end) : 'berlangsung'}
                   </BText>
-                  <BText size={13.5} color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
+                  <BText variant="footnote" color={C.soft} tabular style={{display: 'block', marginTop: 2}}>
                     {gap !== null ? `Siklus ${gap} hari` : 'Siklus saat ini'}
                   </BText>
                 </Sketch>
@@ -1788,7 +1788,7 @@ export const History = React.memo(function History({data}: {data: any}) {
         </div>
       )}
 
-      <BText size={13} color={C.soft}>
+      <BText variant="caption1" color={C.soft}>
         Prediksi hanya perkiraan. Jangan dipakai sebagai kontrasepsi atau diagnosis.
       </BText>
     </div>

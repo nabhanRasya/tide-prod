@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { font } from './font';
 import { ActivityIndicator, Image, Platform, Pressable, TextInput, View } from 'react-native';
 import { BG_EFFECTS, profileBgMissions, unlocked } from './achievements';
 import { formatRelativeTime, TOPIC_MAP } from './communityLib';
@@ -33,11 +34,11 @@ const inputStyle = () => ({
   borderWidth: 1,
   borderColor: C.line,
   borderRadius: 12,
-  paddingHorizontal: 13,
-  paddingVertical: 9,
+  paddingHorizontal: 12,
+  paddingVertical: 8,
   minHeight: 44,
   fontSize: 14.5,
-  fontFamily: 'Manrope_600SemiBold',
+  ...font(600),
   color: C.ink,
 });
 
@@ -64,7 +65,7 @@ export function HeroPill({ icon, label, onPress, active, strong, disabled, acces
       }}
     >
       {!!icon && <Glyph name={icon} size={13} color={color} />}
-      <BText size={12.5} weight={700} color={color}>{label}</BText>
+      <BText variant="caption1" weight={700} color={color}>{label}</BText>
     </Pressable>
   );
 }
@@ -94,14 +95,14 @@ function MiniButton({ icon, label, onPress, bg = C.muted, color = C.soft, border
       }}
     >
       {!!icon && <Glyph name={icon} size={13} color={color} />}
-      {!!label && <BText size={12.5} weight={700} color={color}>{label}</BText>}
+      {!!label && <BText variant="caption1" weight={700} color={color}>{label}</BText>}
     </Pressable>
   );
 }
 
-function SectionTitle({ color = C.ink, size = 18, children }) {
+function SectionTitle({ color = C.ink, children }) {
   return (
-    <BText title size={size} weight={700} color={color} style={{ flexShrink: 1 }}>{children}</BText>
+    <BText title variant="body" weight={700} color={color} style={{ flexShrink: 1 }}>{children}</BText>
   );
 }
 
@@ -110,12 +111,12 @@ function ThemeAndEffects({ theme, themeMood, onTheme, bgOptions, unlockedCount, 
     <Sketch pad={20} lift={1}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
         <SectionTitle icon="palette" tint={C.berry}>Tampilan & efek latar</SectionTitle>
-        <BText size={12.5} color={C.soft} tabular>{unlockedCount}/{bgOptions.length} terbuka</BText>
+        <BText variant="caption1" color={C.soft} tabular>{unlockedCount}/{bgOptions.length} terbuka</BText>
       </View>
 
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 10 }}>
-        <BText size={13.5} weight={700} color={C.soft}>Efek latar spesial</BText>
-        <BText size={13} weight={800} color={C.berry}>{activeLabel}</BText>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 12 }}>
+        <BText variant="footnote" weight={700} color={C.soft}>Efek latar spesial</BText>
+        <BText variant="caption1" weight={800} color={C.berry}>{activeLabel}</BText>
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -132,17 +133,17 @@ function ThemeAndEffects({ theme, themeMood, onTheme, bgOptions, unlockedCount, 
               <Gradient stops={[[0, theme.bgTop], [0.62, theme.bgMid], [1, theme.bgBottom]]} />
               <ProfileBgEffectLayer effect={item.id} compact />
               <Gradient vertical stops={[[0, '#190C23', 0.12], [1, '#190C23', 0.48]]} />
-              <View style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 6 }}>
+              <View style={{ flex: 1, justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 6 }}>
                 <View style={{ alignSelf: 'flex-end', height: 14 }}>
                   {!item.got ? <Glyph name="lock" size={12} color={WHITE} /> : active ? <Glyph name="check" size={13} color={WHITE} /> : null}
                 </View>
-                <BText size={12} weight={800} color={WHITE} numberOfLines={1}>{item.name}</BText>
+                <BText variant="caption1" weight={800} color={WHITE} numberOfLines={1}>{item.name}</BText>
               </View>
             </Pressable>
           );
         })}
       </View>
-      <BText size={12.5} color={C.soft} style={{ marginTop: 10 }}>Ketuk efek terkunci untuk langsung menuju misinya.</BText>
+      <BText variant="caption1" color={C.soft} style={{ marginTop: 12 }}>Ketuk efek terkunci untuk langsung menuju misinya.</BText>
     </Sketch>
   );
 }
@@ -408,7 +409,7 @@ export const ProfileView = React.memo(function ProfileView({
         {photo ? (
           <Image source={{ uri: photo }} style={{ width: '100%', height: '100%' }} />
         ) : (
-          <BText title size={40} color={theme.inkDark}>{initial}</BText>
+          <BText title variant="largeTitle" color={theme.inkDark}>{initial}</BText>
         )}
       </View>
     </View>
@@ -417,7 +418,7 @@ export const ProfileView = React.memo(function ProfileView({
   return (
     <View style={{ gap: 16 }}>
       {/* Hero Banner */}
-      <View style={{ borderRadius: 24, overflow: 'hidden', backgroundColor: theme.bgMid, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 22 }}>
+      <View style={{ borderRadius: 24, overflow: 'hidden', backgroundColor: theme.bgMid, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 }}>
         <Gradient stops={[[0, theme.bgTop], [0.62, theme.bgMid], [1, theme.bgBottom]]} />
         <ProfileBgEffectLayer effect={effectiveBgEffect} />
         <Gradient vertical stops={[[0, '#190C23', 0.16], [0.52, '#190C23', 0.06], [1, '#190C23', 0.22]]} />
@@ -440,7 +441,7 @@ export const ProfileView = React.memo(function ProfileView({
             {editMode ? (
               <Pressable onPress={() => toggleEditor('avatar')} accessibilityRole="button" accessibilityLabel="Ubah foto profil">
                 {avatar}
-                <View style={{ position: 'absolute', right: 0, bottom: 0, width: 30, height: 30, borderRadius: 15, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ position: 'absolute', right: 0, bottom: 0, width: 30, height: 30, borderRadius: 16, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
                   <Glyph name="camera" size={15} color="#1C182B" />
                 </View>
               </Pressable>
@@ -468,7 +469,7 @@ export const ProfileView = React.memo(function ProfileView({
                 placeholder="Nama panggilan..."
                 placeholderTextColor="#5F5A6F"
                 accessibilityLabel="Edit nama panggilan"
-                style={{ flex: 1, minWidth: 0, minHeight: 40, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: glass(0.95), color: '#1C182B', fontSize: 16, fontFamily: 'Manrope_600SemiBold', textAlign: 'center' }}
+                style={{ flex: 1, minWidth: 0, minHeight: 40, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: glass(0.95), color: '#1C182B', fontSize: 16, ...font(600), textAlign: 'center' }}
               />
               <Pressable disabled={inlineBusy} onPress={saveInlineName} accessibilityLabel="Simpan nama" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
                 <Glyph name="check" size={16} color="#255D4B" width={3} />
@@ -479,7 +480,7 @@ export const ProfileView = React.memo(function ProfileView({
             </View>
           ) : (
             <Pressable disabled={!editMode} onPress={openNameEditor} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 12 }}>
-              <BText title size={28} weight={700} color={WHITE} style={{ textAlign: 'center', flexShrink: 1 }}>
+              <BText title variant="title2" weight={700} color={WHITE} style={{ textAlign: 'center', flexShrink: 1 }}>
                 {displayName || 'Sahabat Tide'}
               </BText>
               {editMode && <Glyph name="edit" size={14} color={glass(0.9)} />}
@@ -487,7 +488,7 @@ export const ProfileView = React.memo(function ProfileView({
           )}
 
           {editMode && activeEditor === 'bio' ? (
-            <View style={{ alignSelf: 'stretch', marginTop: 10, gap: 8 }}>
+            <View style={{ alignSelf: 'stretch', marginTop: 12, gap: 8 }}>
               <TextInput
                 autoFocus
                 multiline
@@ -497,17 +498,17 @@ export const ProfileView = React.memo(function ProfileView({
                 placeholder="Tulis kalimat pendek yang bikin tenang bulan ini..."
                 placeholderTextColor="#5F5A6F"
                 accessibilityLabel="Edit bio atau afirmasi"
-                style={{ minHeight: 64, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: glass(0.95), color: '#1C182B', fontSize: 14.5, fontFamily: 'Manrope_600SemiBold', textAlign: 'center', textAlignVertical: 'top' }}
+                style={{ minHeight: 64, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: glass(0.95), color: '#1C182B', fontSize: 14.5, ...font(600), textAlign: 'center', textAlignVertical: 'top' }}
               />
               <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
                 <HeroPill icon="check" label="Simpan bio" active strong disabled={inlineBusy} onPress={saveInlineBio} />
                 <HeroPill label="Batal" onPress={() => setActiveEditor(null)} />
-                <BText size={12} color={glass(0.85)} tabular>{inlineBio.length}/160</BText>
+                <BText variant="caption1" color={glass(0.85)} tabular>{inlineBio.length}/160</BText>
               </View>
             </View>
           ) : (
             <Pressable disabled={!editMode} onPress={openBioEditor} style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center', gap: 6, marginTop: 4 }}>
-              <BText size={14.5} color={glass(0.95)} style={{ textAlign: 'center', flexShrink: 1 }}>
+              <BText variant="footnote" color={glass(0.95)} style={{ textAlign: 'center', flexShrink: 1 }}>
                 {bio.trim() || DEFAULT_BIO}
               </BText>
               {editMode && <Glyph name="edit" size={13} color={glass(0.86)} />}
@@ -515,16 +516,16 @@ export const ProfileView = React.memo(function ProfileView({
           )}
 
           {!!user?.email && (
-            <BText size={12.5} color={glass(0.82)} style={{ marginTop: 4 }}>{user.email}</BText>
+            <BText variant="caption1" color={glass(0.82)} style={{ marginTop: 4 }}>{user.email}</BText>
           )}
 
           {!editMode ? (
-            <BText size={13} weight={700} color="#FFF7E8" style={{ marginTop: 12, textAlign: 'center' }}>
+            <BText variant="caption1" weight={700} color="#FFF7E8" style={{ marginTop: 12, textAlign: 'center' }}>
               {currentGoalLabel}
               {birthYear ? `  ·  Lahir ${birthYear}` : ''}
             </BText>
           ) : (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 12 }}>
               <HeroPill icon="camera" label="Foto" active={activeEditor === 'avatar'} onPress={() => toggleEditor('avatar')} />
               <HeroPill icon="target" label={currentGoalLabel} active={activeEditor === 'goal'} onPress={() => toggleEditor('goal')} />
               <HeroPill label={birthYear ? `Lahir ${birthYear}` : '+ Tahun lahir'} active={activeEditor === 'year'} onPress={openYearEditor} />
@@ -536,7 +537,7 @@ export const ProfileView = React.memo(function ProfileView({
           )}
         </View>
 
-        <View style={{ flexDirection: 'row', marginTop: 18 }}>
+        <View style={{ flexDirection: 'row', marginTop: 16 }}>
           <HeroPill
             icon={user ? 'cloud' : 'info'}
             label={user ? `${providerLabel}${syncState === 'saving' ? ' · Menyimpan…' : ' · Tersinkron'}` : 'Mode perangkat ini'}
@@ -546,16 +547,16 @@ export const ProfileView = React.memo(function ProfileView({
         </View>
 
         {showDrawer && (
-          <View style={{ marginTop: 14, borderRadius: 16, padding: 14, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-              <BText size={14.5} weight={800} style={{ flex: 1 }}>{drawerTitle}</BText>
+          <View style={{ marginTop: 12, borderRadius: 16, padding: 12, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+              <BText variant="footnote" weight={800} style={{ flex: 1 }}>{drawerTitle}</BText>
               <Pressable onPress={() => setActiveEditor(null)} hitSlop={10} accessibilityLabel="Tutup editor">
                 <Glyph name="close" size={16} color={C.soft} />
               </Pressable>
             </View>
 
             {activeEditor === 'avatar' && (
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: 12 }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
                   <Button size="sm" label={inlineBusy ? 'Memproses…' : photo ? 'Ganti foto' : 'Unggah foto'} fill={C.berry} color={C.onBerry} disabled={inlineBusy} onPress={() => void handlePickPhoto()} />
                   {hasCustomDataPhoto && (
@@ -572,7 +573,7 @@ export const ProfileView = React.memo(function ProfileView({
                     <MiniButton icon="palette" label="Atur stiker avatar" bg={C.sun} color={C.amberInk} onPress={() => setActiveEditor('sticker')} />
                   )}
                 </View>
-                <BText size={13} color={C.soft}>Foto otomatis dipotong kotak agar ringan.</BText>
+                <BText variant="caption1" color={C.soft}>Foto otomatis dipotong kotak agar ringan.</BText>
               </View>
             )}
 
@@ -585,7 +586,7 @@ export const ProfileView = React.memo(function ProfileView({
             )}
 
             {activeEditor === 'year' && (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
                 <TextInput
                   autoFocus
                   value={inlineYear}
@@ -598,7 +599,7 @@ export const ProfileView = React.memo(function ProfileView({
                   style={[inputStyle(), { width: 140 }]}
                 />
                 <Button size="sm" label={inlineBusy ? 'Menyimpan…' : 'Simpan'} fill={C.berry} color={C.onBerry} disabled={inlineBusy} onPress={saveInlineYear} />
-                <BText size={13} color={C.soft}>Rentang 1950–2020</BText>
+                <BText variant="caption1" color={C.soft}>Rentang 1950–2020</BText>
               </View>
             )}
 
@@ -607,22 +608,22 @@ export const ProfileView = React.memo(function ProfileView({
             )}
 
             {activeEditor === 'bg' && (
-              <View style={{ gap: 10 }}>
+              <View style={{ gap: 12 }}>
                 {bgOptions.map((item) => {
                   const active = effectiveBgEffect === item.id;
                   return (
-                    <View key={item.id} style={{ borderRadius: 14, borderWidth: active ? 2 : 1, borderColor: active ? C.berry : C.line, backgroundColor: item.got ? C.card : C.muted, padding: 10, gap: 8 }}>
-                      <Pressable disabled={!item.got} onPress={() => void handleQuickBgEffect(item.id)} style={{ height: 56, borderRadius: 10, overflow: 'hidden', opacity: item.got ? 1 : 0.72 }}>
+                    <View key={item.id} style={{ borderRadius: 16, borderWidth: active ? 2 : 1, borderColor: active ? C.berry : C.line, backgroundColor: item.got ? C.card : C.muted, padding: 12, gap: 8 }}>
+                      <Pressable disabled={!item.got} onPress={() => void handleQuickBgEffect(item.id)} style={{ height: 56, borderRadius: 12, overflow: 'hidden', opacity: item.got ? 1 : 0.72 }}>
                         <Gradient stops={[[0, theme.bgTop], [0.62, theme.bgMid], [1, theme.bgBottom]]} />
                         <ProfileBgEffectLayer effect={item.id} compact />
                         <Gradient vertical stops={[[0.2, '#190C23', 0], [1, '#190C23', 0.42]]} />
-                        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 10, paddingVertical: 6 }}>
-                          <BText size={13} weight={800} color={WHITE}>{item.name}</BText>
+                        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: 12, paddingVertical: 6 }}>
+                          <BText variant="caption1" weight={800} color={WHITE}>{item.name}</BText>
                           {!item.got ? <Glyph name="lock" size={13} color={WHITE} /> : active ? <Glyph name="check" size={14} color={WHITE} /> : null}
                         </View>
                       </Pressable>
                       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                        <BText size={12.5} color={item.got ? C.soft : C.ink} style={{ flex: 1 }}>{item.got ? item.desc : item.how}</BText>
+                        <BText variant="caption1" color={item.got ? C.soft : C.ink} style={{ flex: 1 }}>{item.got ? item.desc : item.how}</BText>
                         {!item.got && item.actionTab && (
                           <MiniButton label={MISSION_LABEL[item.actionTab] || 'Catat'} bg={C.muted} color={C.ink} onPress={() => handleMissionShortcut(item.actionTab)} />
                         )}
@@ -634,12 +635,12 @@ export const ProfileView = React.memo(function ProfileView({
             )}
 
             {activeEditor === 'mode' && (user ? (
-              <BText size={14} color={C.soft}>
+              <BText variant="footnote" color={C.soft}>
                 Profil dan catatan siklusmu sudah terhubung ke akun {providerLabel}{user.email ? ` (${user.email})` : ''}. Perubahan disimpan otomatis ke cloud agar tetap aman saat membuka Tide di perangkat lain.
               </BText>
             ) : (
-              <View style={{ gap: 10 }}>
-                <BText size={14} color={C.soft}>
+              <View style={{ gap: 12 }}>
+                <BText variant="footnote" color={C.soft}>
                   Data siklus, catatan harian, dan profilmu saat ini hanya disimpan di perangkat ini (belum masuk akun). Jika berpindah perangkat atau menghapus aplikasi, catatan tidak otomatis terbawa.
                 </BText>
                 <Button size="sm" label="Masuk & sinkronkan akun" fill={C.berry} color={C.onBerry} style={{ alignSelf: 'flex-start' }} onPress={() => { setActiveEditor(null); onTab('akun'); }} />
@@ -650,7 +651,7 @@ export const ProfileView = React.memo(function ProfileView({
 
         {!!heroMsg && (
           <View style={{ marginTop: 12, alignSelf: 'center', backgroundColor: WHITE, borderRadius: 12, borderWidth: 1, borderColor: heroMsg.ok ? '#255D4B' : '#B3261E', paddingHorizontal: 16, paddingVertical: 6 }}>
-            <BText size={13} weight={800} color={heroMsg.ok ? '#255D4B' : '#B3261E'} style={{ textAlign: 'center' }}>{heroMsg.text}</BText>
+            <BText variant="caption1" weight={800} color={heroMsg.ok ? '#255D4B' : '#B3261E'} style={{ textAlign: 'center' }}>{heroMsg.text}</BText>
           </View>
         )}
       </View>
@@ -665,10 +666,10 @@ export const ProfileView = React.memo(function ProfileView({
         ].map(([value, unit, label]) => (
           <Sketch key={label} fill={C.card} pad={16} lift={1} style={{ width: '48.2%' }}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-              <BText title size={28} weight={700} color={C.ink} tabular>{value}</BText>
-              <BText size={13} color={C.soft}>{unit}</BText>
+              <BText title variant="title2" weight={700} color={C.ink} tabular>{value}</BText>
+              <BText variant="caption1" color={C.soft}>{unit}</BText>
             </View>
-            <BText size={13.5} color={C.soft}>{label}</BText>
+            <BText variant="footnote" color={C.soft}>{label}</BText>
           </Sketch>
         ))}
       </View>
@@ -688,30 +689,30 @@ export const ProfileView = React.memo(function ProfileView({
       {tab === 'profil' && (
         <View style={{ gap: 16 }}>
           <Sketch pad={20} lift={1}>
-            <View style={{ gap: 14 }}>
+            <View style={{ gap: 12 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <BText title size={20} weight={700}>Detail profil</BText>
-                <BText size={13} color={C.soft}>{editMode ? 'Edit cepat aktif' : 'Profil pribadi'}</BText>
+                <BText title variant="body" weight={700}>Detail profil</BText>
+                <BText variant="caption1" color={C.soft}>{editMode ? 'Edit cepat aktif' : 'Profil pribadi'}</BText>
               </View>
-              <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 12 }}>
                 <View style={{ flex: 2 }}>
-                  <BText size={14} weight={700} color={C.soft} style={{ marginBottom: 6 }}>Nama panggilan</BText>
+                  <BText variant="footnote" weight={700} color={C.soft} style={{ marginBottom: 6 }}>Nama panggilan</BText>
                   <TextInput value={displayName} onChangeText={(v) => { setDisplayName(v); setSaveMsg(''); }} maxLength={60} placeholder="Contoh: Nisa" placeholderTextColor={C.soft} style={inputStyle()} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <BText size={14} weight={700} color={C.soft} style={{ marginBottom: 6 }}>Tahun lahir</BText>
+                  <BText variant="footnote" weight={700} color={C.soft} style={{ marginBottom: 6 }}>Tahun lahir</BText>
                   <TextInput value={birthYear} onChangeText={(v) => { setBirthYear(v.replace(/\D/g, '').slice(0, 4)); setSaveMsg(''); }} keyboardType="number-pad" placeholder="2000" placeholderTextColor={C.soft} style={[inputStyle(), { width: '100%' }]} />
                 </View>
               </View>
               <View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
-                  <BText size={14} weight={700} color={C.soft}>Bio / afirmasi singkat</BText>
-                  <BText size={12.5} color={C.soft} tabular>{bio.length}/160</BText>
+                  <BText variant="footnote" weight={700} color={C.soft}>Bio / afirmasi singkat</BText>
+                  <BText variant="caption1" color={C.soft} tabular>{bio.length}/160</BText>
                 </View>
                 <TextInput value={bio} onChangeText={(v) => { setBio(v); setSaveMsg(''); }} multiline maxLength={160} placeholder="Tulis kalimat pendek yang bikin tenang bulan ini..." placeholderTextColor={C.soft} style={[inputStyle(), { minHeight: 84, textAlignVertical: 'top' }]} />
               </View>
               <View>
-                <BText size={14} weight={700} color={C.soft} style={{ marginBottom: 8 }}>Fokus utama</BText>
+                <BText variant="footnote" weight={700} color={C.soft} style={{ marginBottom: 8 }}>Fokus utama</BText>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {CYCLE_GOALS.map((g) => (
                     <Chip key={g.id} label={g.label} on={cycleGoal === g.id} onPress={() => { setCycleGoal(g.id); setSaveMsg(''); }} />
@@ -721,13 +722,13 @@ export const ProfileView = React.memo(function ProfileView({
               {stickerOptions.length > 0 && (
                 <View>
                   <RoughLine style={{ marginBottom: 12 }} />
-                  <BText size={14} weight={700} color={C.soft} style={{ marginBottom: 8 }}>Stiker favorit di profil</BText>
+                  <BText variant="footnote" weight={700} color={C.soft} style={{ marginBottom: 8 }}>Stiker favorit di profil</BText>
                   <StickerPicker ids={stickerOptions} value={favoriteSticker} onPick={(id) => { setFavoriteSticker(id); setSaveMsg(''); }} />
                 </View>
               )}
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
                 <Button label={saving ? 'Menyimpan...' : 'Simpan profil'} fill={C.berry} color={C.onBerry} disabled={saving} onPress={() => void handleSave()} />
-                {!!saveMsg && <BText size={14.5} weight={700} color={saveMsg.includes('berhasil') ? C.leaf : C.berry}>{saveMsg}</BText>}
+                {!!saveMsg && <BText variant="footnote" weight={700} color={saveMsg.includes('berhasil') ? C.leaf : C.berry}>{saveMsg}</BText>}
               </View>
             </View>
           </Sketch>
@@ -748,7 +749,7 @@ export const ProfileView = React.memo(function ProfileView({
               <SectionTitle icon="award" tint={C.ink} color={C.ink}>Koleksi & berbagi</SectionTitle>
               {onOpenMissions && <MiniButton label="Lihat semua misi" bg={C.muted} color={C.ink} onPress={onOpenMissions} />}
             </View>
-            <BText size={14} color={C.soft} style={{ marginTop: 8 }}>
+            <BText variant="footnote" color={C.soft} style={{ marginTop: 8 }}>
               Kamu sudah membuka {summaryStats.stickers} dari {STICKER_IDS.length} stiker dan {unlockedBgSet.size} dari {bgOptions.length} efek latar spesial.
             </BText>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
@@ -762,10 +763,10 @@ export const ProfileView = React.memo(function ProfileView({
       {tab === 'aktivitas' && (
         !user ? (
           <Sketch pad={24} lift={1}>
-            <View style={{ alignItems: 'center', gap: 10 }}>
+            <View style={{ alignItems: 'center', gap: 12 }}>
               <Glyph name="chat" size={26} color={C.violet} />
-              <BText title size={22} weight={700} style={{ textAlign: 'center' }}>Masuk untuk melihat riwayat utas & komentarmu</BText>
-              <BText size={14.5} color={C.soft} style={{ textAlign: 'center' }}>Semua utas dan komentar yang kamu kirim di Komunitas Tide akan tersusun rapi di sini.</BText>
+              <BText title variant="title3" weight={700} style={{ textAlign: 'center' }}>Masuk untuk melihat riwayat utas & komentarmu</BText>
+              <BText variant="footnote" color={C.soft} style={{ textAlign: 'center' }}>Semua utas dan komentar yang kamu kirim di Komunitas Tide akan tersusun rapi di sini.</BText>
               <Button label="Masuk di tab Akun" size="sm" fill={C.berry} color={C.onBerry} onPress={() => onTab('akun')} />
             </View>
           </Sketch>
@@ -788,17 +789,17 @@ export const ProfileView = React.memo(function ProfileView({
             {activityLoading && activityLoadedFor !== user.uid ? (
               <View style={{ alignItems: 'center', gap: 8, paddingVertical: 20 }}>
                 <ActivityIndicator color={C.berry} />
-                <BText size={13.5} color={C.soft}>Mengumpulkan riwayat utas dan komentarmu</BText>
+                <BText variant="footnote" color={C.soft}>Mengumpulkan riwayat utas dan komentarmu</BText>
               </View>
             ) : (
               <>
                 {activityFilter !== 'komentar' && (
-                  <View style={{ gap: 10 }}>
+                  <View style={{ gap: 12 }}>
                     <SectionTitle icon="chat" tint={C.ink}>Utas yang kamu buat ({activity.posts.length})</SectionTitle>
                     {activity.posts.length === 0 && (
                       <Sketch pad={20}>
                         <View style={{ alignItems: 'center', gap: 12 }}>
-                          <BText size={14.5} color={C.soft} style={{ textAlign: 'center' }}>Kamu belum pernah membuat utas di komunitas.</BText>
+                          <BText variant="footnote" color={C.soft} style={{ textAlign: 'center' }}>Kamu belum pernah membuat utas di komunitas.</BText>
                           {onGoTab && <Button size="sm" label="Tulis utas pertama" fill={C.card} color={C.ink} onPress={() => onGoTab('Komunitas')} />}
                         </View>
                       </Sketch>
@@ -809,16 +810,16 @@ export const ProfileView = React.memo(function ProfileView({
                         <Sketch key={post.id} pad={16} lift={1}>
                           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                              <BText size={12.5} weight={800} color={topic.ink}>#{topic.label}</BText>
-                              {post.anonymous && <BText size={12} weight={700} color={C.violet}>· Anonim (hanya terlihat olehmu)</BText>}
+                              <BText variant="caption1" weight={800} color={topic.ink}>#{topic.label}</BText>
+                              {post.anonymous && <BText variant="caption1" weight={700} color={C.violet}>· Anonim (hanya terlihat olehmu)</BText>}
                             </View>
-                            <BText size={12} color={C.soft}>{formatRelativeTime(post.createdAtMs)}</BText>
+                            <BText variant="caption1" color={C.soft}>{formatRelativeTime(post.createdAtMs)}</BText>
                           </View>
-                          <BText size={14.5} color={C.ink}>{post.content}</BText>
+                          <BText variant="footnote" color={C.ink}>{post.content}</BText>
                           {!!post.imageData && (
                             <Image source={{ uri: post.imageData }} accessibilityLabel="Lampiran utas" resizeMode="cover" style={{ marginTop: 8, width: '100%', height: 170, borderRadius: 12, borderWidth: 1, borderColor: C.line }} />
                           )}
-                          <BText size={12.5} color={C.soft} style={{ marginTop: 10 }} tabular>
+                          <BText variant="caption1" color={C.soft} style={{ marginTop: 12 }} tabular>
                             +{post.upCount - post.downCount} dukungan   {post.replyCount} balasan
                           </BText>
                         </Sketch>
@@ -828,26 +829,26 @@ export const ProfileView = React.memo(function ProfileView({
                 )}
 
                 {activityFilter !== 'utas' && (
-                  <View style={{ gap: 10 }}>
+                  <View style={{ gap: 12 }}>
                     <SectionTitle icon="chat" tint={C.violet}>Komentarmu di utas ({activity.replies.length})</SectionTitle>
                     {activity.replies.length === 0 && (
                       <Sketch pad={20}>
-                        <BText size={14.5} color={C.soft} style={{ textAlign: 'center' }}>Belum ada komentar di utas komunitas.</BText>
+                        <BText variant="footnote" color={C.soft} style={{ textAlign: 'center' }}>Belum ada komentar di utas komunitas.</BText>
                       </Sketch>
                     )}
                     {activity.replies.map((reply) => {
                       const topic = TOPIC_MAP[reply.postTopic] || TOPIC_MAP.umum;
                       return (
                         <Sketch key={`${reply.postId}_${reply.id}`} pad={16} lift={1}>
-                          <View style={{ backgroundColor: C.muted, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 10, gap: 4 }}>
+                          <View style={{ backgroundColor: C.muted, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 12, gap: 4 }}>
                             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6 }}>
-                              <BText size={12.5} color={C.soft}>Membalas <BText size={12.5} weight={800}>{reply.postAuthorName}</BText></BText>
-                              <BText size={12} weight={800} color={topic.ink}>#{topic.label}</BText>
+                              <BText variant="caption1" color={C.soft}>Membalas <BText variant="caption1" weight={800}>{reply.postAuthorName}</BText></BText>
+                              <BText variant="caption1" weight={800} color={topic.ink}>#{topic.label}</BText>
                             </View>
-                            <BText size={13} color={C.soft} numberOfLines={2}>“{reply.postContent}”</BText>
+                            <BText variant="caption1" color={C.soft} numberOfLines={2}>“{reply.postContent}”</BText>
                           </View>
-                          <BText size={14.5} color={C.ink}>{reply.content}</BText>
-                          <BText size={12} color={C.soft} style={{ marginTop: 8 }}>
+                          <BText variant="footnote" color={C.ink}>{reply.content}</BText>
+                          <BText variant="caption1" color={C.soft} style={{ marginTop: 8 }}>
                             {formatRelativeTime(reply.createdAtMs)}{reply.anonymous ? '  · Anonim (hanya terlihat olehmu)' : ''}
                           </BText>
                         </Sketch>
@@ -865,20 +866,20 @@ export const ProfileView = React.memo(function ProfileView({
       {tab === 'akun' && (
         <View style={{ gap: 16 }}>
         <Sketch pad={20} lift={1}>
-          <View style={{ marginBottom: 10 }}>
-            <SectionTitle icon={user ? 'cloud' : 'phone'} tint={user ? C.leaf : C.violet} size={20}>Akun & sinkronisasi</SectionTitle>
+          <View style={{ marginBottom: 12 }}>
+            <SectionTitle icon={user ? 'cloud' : 'phone'} tint={user ? C.leaf : C.violet}>Akun & sinkronisasi</SectionTitle>
           </View>
           {user ? (
-            <View style={{ gap: 10 }}>
-              <View style={{ backgroundColor: C.muted, borderWidth: 1, borderColor: C.line, borderRadius: 14, padding: 12 }}>
-                <BText size={15} weight={800} color={C.ink}>Terhubung sebagai {user.displayName || displayName || user.email}</BText>
-                <BText size={13} color={C.soft}>{user.email || `Provider: ${providerLabel}`}</BText>
+            <View style={{ gap: 12 }}>
+              <View style={{ backgroundColor: C.muted, borderWidth: 1, borderColor: C.line, borderRadius: 16, padding: 12 }}>
+                <BText variant="subheadline" weight={800} color={C.ink}>Terhubung sebagai {user.displayName || displayName || user.email}</BText>
+                <BText variant="caption1" color={C.soft}>{user.email || `Provider: ${providerLabel}`}</BText>
               </View>
               <Button label="Keluar akun" fill={C.card} color={C.berry} onPress={() => void onSignOut()} />
             </View>
           ) : (
-            <View style={{ gap: 10 }}>
-              <BText size={14.5} color={C.soft}>
+            <View style={{ gap: 12 }}>
+              <BText variant="footnote" color={C.soft}>
                 Hubungkan akun agar catatan siklus, stiker, efek latar, dan pengaturan pribadimu aman tersinkron antara Web dan HP.
               </BText>
               {Platform.OS === 'web' && (
@@ -925,22 +926,22 @@ export const ProfileView = React.memo(function ProfileView({
                   }}
                 />
                 <Pressable onPress={() => setAuthReg((v) => !v)}>
-                  <BText size={13} weight={700} color={C.violet} style={{ textAlign: 'center' }}>
+                  <BText variant="caption1" weight={700} color={C.violet} style={{ textAlign: 'center' }}>
                     {authReg ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar baru'}
                   </BText>
                 </Pressable>
               </View>
-              {!!authMsg && <BText size={14} color={C.berry}>{authMsg}</BText>}
+              {!!authMsg && <BText variant="footnote" color={C.berry}>{authMsg}</BText>}
             </View>
           )}
         </Sketch>
 
         <Sketch fill={C.card} pad={20} lift={1}>
-          <SectionTitle icon="share" tint={C.ink} color={C.ink} size={20}>Ajak teman pakai Tide</SectionTitle>
-          <BText size={14.5} color={C.soft} style={{ marginTop: 8 }}>
-            Bagikan Tide ke sahabatmu untuk langsung membuka efek latar profil <BText size={14.5} weight={800} color={C.ink}>Kelopak Sakura</BText>.
+          <SectionTitle icon="share" tint={C.ink} color={C.ink}>Ajak teman pakai Tide</SectionTitle>
+          <BText variant="footnote" color={C.soft} style={{ marginTop: 8 }}>
+            Bagikan Tide ke sahabatmu untuk langsung membuka efek latar profil <BText variant="footnote" weight={800} color={C.ink}>Kelopak Sakura</BText>.
           </BText>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
             {onShareApp && <Button size="sm" label="Bagikan Tide sekarang" fill={C.muted} color={C.ink} onPress={() => void onShareApp()} />}
           </View>
         </Sketch>

@@ -120,7 +120,7 @@ export function PageLoaderOverlay({
         color: isLanding ? '#1C182B' : 'var(--c-ink)',
       }}
     >
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-3">
         <img
           src="/tide-mark.webp"
           alt=""
@@ -132,8 +132,8 @@ export function PageLoaderOverlay({
           style={{animation: 'loader-float 2.4s ease-in-out infinite'}}
         />
         <span
-          className="text-[2.25rem] font-extrabold leading-none tracking-[-0.025em]"
-          style={{fontFamily: '"Urbanist Variable", ui-sans-serif, system-ui, sans-serif'}}
+          className="text-large-title font-extrabold leading-none tracking-[-0.025em]"
+          style={{fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", system-ui, sans-serif'}}
         >
           tide
         </span>
@@ -159,7 +159,7 @@ export function PageLoaderOverlay({
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-1 rounded-full border-0 px-5 py-2.5 text-sm font-semibold shadow-sm"
+          className="mt-1 rounded-full border-0 px-5 py-3 text-footnote font-semibold shadow-sm"
           style={{
             backgroundColor: isLanding ? '#5B3FC4' : 'var(--c-berry)',
             color: isLanding ? '#FFFFFF' : 'var(--c-on-berry)',

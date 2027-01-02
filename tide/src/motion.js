@@ -105,7 +105,7 @@ export function TypingDots({ color }) {
     return () => loop.stop();
   }, [dots]);
   return (
-    <View accessibilityLabel="Sedang mengetik" style={{ flexDirection: 'row', gap: 5, paddingVertical: 4 }}>
+    <View accessibilityLabel="Sedang mengetik" style={{ flexDirection: 'row', gap: 6, paddingVertical: 4 }}>
       {dots.map((d, i) => (
         <Animated.View
           key={i}
