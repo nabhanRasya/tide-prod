@@ -16,5 +16,8 @@ test('file token sesuai design/tokens.json', () => {
 
 test('tidak ada ukuran teks atau font di luar design system', () => {
   const banned = /text-\[[0-9.]+(px|rem)\]|Manrope|Urbanist/;
-  assert.deepEqual(sources.filter((f) => banned.test(read(f))), []);
+  // Tulisan logo dikecualikan: tetap memakai font dan ukuran aslinya.
+  const logo = /font-logo|Urbanist_800ExtraBold|hanya untuk tulisan logo/;
+  const bad = sources.filter((f) => read(f).split('\n').some((line) => banned.test(line) && !logo.test(line)));
+  assert.deepEqual(bad, []);
 });

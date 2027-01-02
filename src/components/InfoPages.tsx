@@ -315,7 +315,7 @@ export function InfoPageModal({
               <div className="flex flex-col items-center gap-4 text-center">
                 <span
                   aria-label="tide"
-                  className="font-display text-display font-extrabold leading-none tracking-[-0.03em] select-none"
+                  className="font-logo text-[44px] font-extrabold leading-none tracking-[-0.03em] select-none"
                   style={{color: C.berry}}
                 >
                   tide

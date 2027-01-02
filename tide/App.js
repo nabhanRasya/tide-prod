@@ -8,6 +8,8 @@ import {
   Inter_800ExtraBold,
   useFonts,
 } from '@expo-google-fonts/inter';
+// Urbanist hanya untuk tulisan logo.
+import { Urbanist_800ExtraBold } from '@expo-google-fonts/urbanist';
 import { ActivityIndicator, AppState, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, View } from 'react-native';
 import { BG_EFFECTS, unlocked, unlockedBgEffects } from './src/achievements';
 import { askBinarChat } from './src/ai';
@@ -85,6 +87,7 @@ export default function App() {
     Inter_600SemiBold,
     Inter_700Bold,
     Inter_800ExtraBold,
+    Urbanist_800ExtraBold,
   });
 
   const [data, setData] = useState(null);

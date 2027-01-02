@@ -305,7 +305,7 @@ export function AppBar({
           className="bk-press flex shrink-0 items-center border-none bg-transparent p-0"
         >
           <span
-            className="font-display text-title2 font-extrabold leading-none tracking-[-0.03em] lg:text-title2"
+            className="font-logo text-[21px] font-extrabold leading-none tracking-[-0.03em] lg:text-[23px]"
             style={{color: C.berry}}
           >
             tide

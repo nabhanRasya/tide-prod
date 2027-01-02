@@ -1,5 +1,6 @@
 /* Dibuat otomatis dari design/tokens.json. Jangan diedit langsung. */
 @theme {
+  --font-logo: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
   --text-caption2: 0.6875rem;
   --text-caption2--line-height: 0.8125rem;
   --text-caption1: 0.75rem;

@@ -9,6 +9,7 @@ const head = '/* Dibuat otomatis dari design/tokens.json. Jangan diedit langsung
 
 const css = [
   head + '@theme {',
+  `  --font-logo: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;`,
   ...Object.entries(t.type).flatMap(([k, [s, l]]) => [
     `  --text-${kebab(k)}: ${rem(s)};`,
     `  --text-${kebab(k)}--line-height: ${rem(l)};`,

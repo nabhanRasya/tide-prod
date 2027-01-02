@@ -132,8 +132,7 @@ export function PageLoaderOverlay({
           style={{animation: 'loader-float 2.4s ease-in-out infinite'}}
         />
         <span
-          className="text-large-title font-extrabold leading-none tracking-[-0.025em]"
-          style={{fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", system-ui, sans-serif'}}
+          className="font-logo text-[2.25rem] font-extrabold leading-none tracking-[-0.025em]"
         >
           tide
         </span>

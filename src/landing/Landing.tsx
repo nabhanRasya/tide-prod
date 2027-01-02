@@ -607,7 +607,7 @@ function Nav({
     <header className="absolute inset-x-0 top-0 z-30 px-4 pt-4 sm:px-10">
       <nav ref={navRef} aria-label={t.navAria} className="mx-auto max-w-6xl text-white">
         <div className="flex items-center justify-between gap-3">
-          <a href="#atas" aria-label={t.brandAria} className="flex items-center gap-2 font-display text-title2 font-extrabold">
+          <a href="#atas" aria-label={t.brandAria} className="flex items-center gap-2 font-logo text-[1.5rem] font-extrabold">
             <img src={mascotMark} alt="" decoding="async" fetchPriority="high" className="h-9 w-9 object-contain drop-shadow-[0_3px_8px_rgba(40,20,80,0.16)]" />
             <span>tide</span>
           </a>
@@ -1362,7 +1362,7 @@ function Closing({
             </Hidup>
             <div className="kaki-atas">
               <div>
-                <p className="flex items-center gap-3 font-display text-title1 font-bold text-[#2a1c66]">tide</p>
+                <p className="flex items-center gap-3 font-logo text-[1.875rem] font-bold text-[#2a1c66]">tide</p>
                 <p className="mt-3 max-w-xs text-footnote leading-relaxed text-soft">{t.footer.tagline}</p>
               </div>
               <Langganan t={t} locale={locale} subscribeUrl={config.subscribeUrl} />

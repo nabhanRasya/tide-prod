@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, View, Text } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { onGaze } from './gaze';
 import { BText, C } from './theme';
@@ -315,9 +315,9 @@ export const Logo = ({ size = 44 }) => (
 export const TideLogo = ({ size = 22 }) => (
   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
     <Mascot phase="empty" size={Math.round(size * 1.25)} animate={false} />
-    <BText title size={size} weight={800} color={C.ink} style={{ letterSpacing: -0.6 }}>
+    <Text style={{ fontFamily: 'Urbanist_800ExtraBold', fontSize: size, lineHeight: Math.round(size * 1.24), letterSpacing: -0.6, color: C.ink }}>
       tide
-    </BText>
+    </Text>
   </View>
 );
 

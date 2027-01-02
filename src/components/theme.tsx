@@ -622,7 +622,7 @@ export function TideLogo({size = 22}: {size?: number}) {
         className="shrink-0 object-contain"
       />
       <span
-        className="font-display font-extrabold leading-none tracking-[-0.03em]"
+        className="font-logo font-extrabold leading-none tracking-[-0.03em]"
         style={{color: C.ink, fontSize: size}}
       >
         tide

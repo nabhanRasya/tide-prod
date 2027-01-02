@@ -8,6 +8,9 @@ Satu sumber: `design/tokens.json`. Setelah mengubahnya, jalankan `npm run design
 - Web: `font-sans`. App: `font(weight)` dari `tide/src/font.js`.
 - Ketebalan: 500 teks, 600 penekanan, 700 judul, 800 angka besar.
 
+## Logo
+Tulisan "tide" tetap memakai Urbanist ExtraBold (`font-logo` di web, `TideLogo` di app). Urbanist tidak dipakai untuk teks lain.
+
 ## Tipografi (skala iOS, ukuran/tinggi baris)
 | Token | px | Dipakai untuk |
 |---|---|---|

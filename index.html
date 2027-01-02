@@ -51,6 +51,7 @@
     <meta name="twitter:image:alt" content="Tide — Pendamping siklus haid, suasana hati, dan hidrasi harian bersama Binar" />
 
     <!-- Icons, Manifest & Preloads -->
+    <link rel="preload" as="font" href="/fonts/urbanist-latin-wght-normal.woff2" type="font/woff2" crossorigin />
     <link rel="icon" type="image/webp" href="/tide-mark.webp" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -150,6 +151,14 @@
     </script>
     <style>
       @font-face {
+        font-family: 'Urbanist Variable';
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        src: url(/fonts/urbanist-latin-wght-normal.woff2) format('woff2-variations');
+        unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1DE-1DF, U+22A-22B, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+323, U+1E2E-1E2F, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+      @font-face {
         font-family: 'Inter Variable';
         font-style: normal;
         font-display: swap;
@@ -191,8 +200,8 @@
         animation: loader-float 2.4s ease-in-out infinite;
       }
       .loader-word {
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", system-ui, sans-serif;
-        font-size: 2.125rem;
+        font-family: "Urbanist Variable", ui-sans-serif, system-ui, sans-serif;
+        font-size: 2.25rem;
         font-weight: 800;
         line-height: 1;
         letter-spacing: -0.025em;

@@ -181,7 +181,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
         >
           <div>
             <span
-              className="font-display text-title2 font-extrabold leading-none tracking-[-0.03em]"
+              className="font-logo text-[22px] font-extrabold leading-none tracking-[-0.03em]"
               style={{color: C.berry}}
             >
               tide
@@ -585,7 +585,7 @@ export function DoctorReport({data, today}: {data: any; today: string}) {
           <span>
             Ringkasan ini berasal dari catatan pribadi di Tide. Bukan pengganti diagnosis atau saran medis profesional.
           </span>
-          <span className="font-display font-bold" style={{color: C.berry}}>
+          <span className="font-logo font-bold" style={{color: C.berry}}>
             tide
           </span>
         </footer>
