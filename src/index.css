@@ -284,29 +284,6 @@
     radial-gradient(52% 46% at 50% 42%, var(--c-ambient-e), transparent 70%),
     radial-gradient(58% 52% at 16% 92%, var(--c-ambient-c), transparent 68%),
     radial-gradient(56% 50% at 88% 88%, var(--c-ambient-d), transparent 70%);
-<<<<<<< HEAD
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .bk-paper-dots::before,
-  [data-app]::before {
-    animation: bk-dream-drift 28s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes bk-dream-drift {
-  0% {
-    transform: translate3d(0%, 0%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(1.5%, -1.2%, 0) scale(1.03);
-  }
-  100% {
-    transform: translate3d(-1.2%, 1.4%, 0) scale(1.015);
-  }
-=======
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
 }
 
 [data-app] {

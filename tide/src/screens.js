@@ -708,11 +708,7 @@ const DayLog = React.memo(function DayLog({ date, log = {}, data, gotIds, onLog,
                   paddingTop: 11,
                   paddingBottom: 8,
                   fontSize: 14.5,
-<<<<<<< HEAD
-                  fontFamily: 'Figtree_600SemiBold',
-=======
                   fontFamily: 'Manrope_600SemiBold',
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                   color: C.ink,
                   textAlignVertical: 'top',
                 }}

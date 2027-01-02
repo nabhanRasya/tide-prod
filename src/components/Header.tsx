@@ -327,23 +327,13 @@ export function AppBar({
                 onClick={() => onSelectTab(t)}
                 className="bk-press relative inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border-none px-2 whitespace-nowrap lg:gap-1.5 lg:px-3"
                 style={{
-<<<<<<< HEAD
-                  minHeight: 32,
-=======
                   minHeight: 34,
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                   background: active ? C.muted : 'transparent',
                 }}
               >
                 <span className="hidden lg:flex">
                   <Pop on={active}>
-<<<<<<< HEAD
-                    <span style={{transform: 'scale(0.84)', display: 'flex'}}>
-                      <TabIcon name={t} on={active} />
-                    </span>
-=======
                     <TabIcon name={t} on={active} />
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                   </Pop>
                 </span>
                 <BText

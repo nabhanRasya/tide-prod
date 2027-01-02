@@ -64,12 +64,6 @@ export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
       >
         <View style={{ width: '100%', maxWidth: 380 }}>
             <View style={{ gap: 10 }}>
-<<<<<<< HEAD
-              <View style={{ alignItems: 'center', gap: 8, marginBottom: 4 }}>
-                <TideLogo size={26} />
-                <BText size={15.5} color={C.soft} style={{ textAlign: 'center' }}>
-                  Kenali siklusmu, satu bulan demi satu bulan.
-=======
               <View style={{ alignItems: 'flex-start', gap: 8, marginBottom: 12 }}>
                 <TideLogo size={26} />
                 <BText title size={26} weight={800} style={{ marginTop: 14 }}>
@@ -77,7 +71,6 @@ export function SignIn({ onStart, onReplayOnboarding, onOpenInfo }) {
                 </BText>
                 <BText size={15.5} color={C.soft}>
                   Masuk untuk sinkronisasi, atau mulai tanpa akun.
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                 </BText>
               </View>
 

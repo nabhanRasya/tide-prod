@@ -9,19 +9,11 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-<<<<<<< HEAD
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { fromDay, todayStr, toDay } from './cycle';
-import { Mascot, TideLogo } from './doodles';
-import { AppIcon } from './icons';
-import { BText, Box, C, Chip, RoughLine } from './theme';
-=======
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { fromDay, todayStr, toDay } from './cycle';
 import { Mascot, MascotArt, TideLogo } from './doodles';
 import { AppIcon } from './icons';
 import { Ambient, BText, Box, C, Chip, RoughLine } from './theme';
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
 
 const INTRO_SLIDES = [
   {
@@ -161,225 +153,6 @@ function GoalEmblem({ card, active, isDark }) {
   );
 }
 
-<<<<<<< HEAD
-function OnboardingStageArtwork({ step }) {
-  const isPrivacySlide = step >= 2;
-  return (
-    <View style={{ width: '100%', height: 196, alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-      <Svg
-        viewBox="0 0 360 220"
-        width="100%"
-        height="100%"
-        style={{ position: 'absolute', left: 0, top: 0 }}
-      >
-        <Defs>
-          <RadialGradient id={`ob-coral-${step}`} cx="35%" cy="28%" r="72%">
-            <Stop offset="0.08" stopColor="#FF6B7A" />
-            <Stop offset="1" stopColor="#FFB3A8" />
-          </RadialGradient>
-          <RadialGradient id={`ob-amber-${step}`} cx="35%" cy="28%" r="72%">
-            <Stop offset="0.08" stopColor="#FFAE1F" />
-            <Stop offset="1" stopColor="#FFDF7E" />
-          </RadialGradient>
-          <RadialGradient id={`ob-mint-${step}`} cx="35%" cy="28%" r="72%">
-            <Stop offset="0.08" stopColor="#32C48F" />
-            <Stop offset="1" stopColor="#A8EBC9" />
-          </RadialGradient>
-          <RadialGradient id={`ob-rose-${step}`} cx="35%" cy="28%" r="72%">
-            <Stop offset="0.08" stopColor="#F76FC0" />
-            <Stop offset="1" stopColor="#FFB8CF" />
-          </RadialGradient>
-          <RadialGradient id={`ob-indigo-${step}`} cx="35%" cy="28%" r="72%">
-            <Stop offset="0.08" stopColor="#6674D6" />
-            <Stop offset="1" stopColor="#C2CAF8" />
-          </RadialGradient>
-          <RadialGradient id={`ob-indigo-deep-${step}`} cx="32%" cy="22%" r="78%">
-            <Stop offset="0.06" stopColor="#5D6AD2" />
-            <Stop offset="1" stopColor="#9DA8F0" />
-          </RadialGradient>
-          <RadialGradient id={`ob-sky-${step}`} cx="35%" cy="28%" r="72%">
-            <Stop offset="0.08" stopColor="#3EA6F4" />
-            <Stop offset="1" stopColor="#AEDCF9" />
-          </RadialGradient>
-          <LinearGradient id={`ob-wave-back-${step}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.24" />
-            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.04" />
-          </LinearGradient>
-          <LinearGradient id={`ob-wave-${step}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.46" />
-            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.08" />
-          </LinearGradient>
-          <LinearGradient id={`ob-glass-${step}`} x1="0%" y1="0%" x2="0%" y2="100%">
-            <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.46" />
-            <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.16" />
-          </LinearGradient>
-        </Defs>
-
-        {step === 0 && (
-          <G>
-            <Path d="M0 166 Q110 136 215 162 T360 148 L360 220 L0 220 Z" fill={`url(#ob-wave-back-${step})`} />
-            <Path d="M0 178 Q95 150 182 172 T360 160 L360 220 L0 220 Z" fill={`url(#ob-wave-${step})`} />
-            <Ellipse
-              cx={180}
-              cy={112}
-              rx={106}
-              ry={74}
-              fill="none"
-              stroke={`url(#ob-mint-${step})`}
-              strokeWidth={4.5}
-              strokeDasharray="10 12"
-              strokeLinecap="round"
-              opacity={0.45}
-            />
-            <G transform="translate(52 46) rotate(-10)">
-              <Path
-                d="M0 -24 C10 -24 24 0 24 14 C24 28 13 36 0 36 C-13 36 -24 28 -24 14 C-24 0 -10 -24 0 -24 Z"
-                fill={`url(#ob-coral-${step})`}
-              />
-              <Ellipse cx={-7} cy={12} rx={3.5} ry={7} fill="#FFFFFF" fillOpacity={0.42} transform="rotate(-14 -7 12)" />
-            </G>
-            <G transform="translate(306 54)">
-              <Path
-                d="M0 -24 C9 -24 14 -14 10 -6 C18 -10 26 -2 22 7 C26 16 18 24 9 20 C12 29 -12 29 -9 20 C-18 24 -26 16 -22 7 C-26 -2 -18 -10 -10 -6 C-14 -14 -9 -24 0 -24 Z"
-                fill={`url(#ob-amber-${step})`}
-              />
-              <Circle cx={0} cy={3} r={6.8} fill="#FFF7D1" fillOpacity={0.9} />
-            </G>
-            <G transform="translate(46 146) rotate(-7)">
-              <Rect x={-26} y={-20} width={52} height={44} rx={15} fill={`url(#ob-indigo-${step})`} />
-              <Path d="M-26 -6 C-26 -14 -20 -20 -11 -20 H11 C20 -20 26 -14 26 -6 V-5 H-26 Z" fill={`url(#ob-coral-${step})`} />
-              <Circle cx={-12} cy={7} r={3.5} fill="#FFFFFF" fillOpacity={0.78} />
-              <Circle cx={0} cy={7} r={3.5} fill="#FFFFFF" fillOpacity={0.78} />
-              <Circle cx={12} cy={7} r={3.5} fill="#FFFFFF" fillOpacity={0.48} />
-              <Rect x={-3} y={13.5} width={18} height={7} rx={3.5} fill="#FFFFFF" fillOpacity={0.85} />
-            </G>
-            <G transform="translate(302 154) rotate(12)">
-              <Path d="M-18 14 C-18 -6 -2 -22 22 -20 C22 4 4 20 -18 14 Z" fill={`url(#ob-mint-${step})`} />
-              <Circle cx={-22} cy={-16} r={7.5} fill={`url(#ob-sky-${step})`} />
-            </G>
-          </G>
-        )}
-
-        {step === 1 && (
-          <G>
-            <Path d="M0 164 Q100 138 195 162 T360 148 L360 220 L0 220 Z" fill={`url(#ob-wave-back-${step})`} />
-            <Path d="M0 176 Q120 146 210 170 T360 156 L360 220 L0 220 Z" fill={`url(#ob-wave-${step})`} />
-            <G transform="translate(66 56)">
-              <Path
-                d="M-34 -10 C-34 -22 -24 -30 -10 -30 H12 C26 -30 36 -22 36 -10 C36 2 26 10 12 10 H-2 L-16 20 L-13 9 C-26 7 -34 0 -34 -10 Z"
-                fill={`url(#ob-rose-${step})`}
-              />
-              <Circle cx={-12} cy={-10} r={3.6} fill="#FFFFFF" fillOpacity={0.88} />
-              <Circle cx={1} cy={-10} r={3.6} fill="#FFFFFF" fillOpacity={0.88} />
-              <Circle cx={14} cy={-10} r={3.6} fill="#FFFFFF" fillOpacity={0.62} />
-            </G>
-            <G transform="translate(296 54) rotate(8)">
-              <Rect x={-26} y={-20} width={52} height={40} rx={15} fill={`url(#ob-sky-${step})`} />
-              <Circle cx={0} cy={0} r={12} fill="#FFFFFF" fillOpacity={0.34} />
-              <Circle cx={0} cy={0} r={6.8} fill="#FFFFFF" fillOpacity={0.82} />
-            </G>
-            <G transform="translate(64 156) rotate(-5)">
-              <Path
-                d="M-32 -8 C-32 -19 -23 -26 -10 -26 H14 C27 -26 36 -19 36 -8 C36 3 27 10 14 10 H8 L18 19 L-4 10 H-10 C-23 10 -32 3 -32 -8 Z"
-                fill={`url(#ob-indigo-${step})`}
-              />
-              <Rect x={-18} y={-13} width={28} height={5} rx={2.5} fill="#FFFFFF" fillOpacity={0.76} />
-              <Rect x={-18} y={-4} width={18} height={5} rx={2.5} fill="#FFFFFF" fillOpacity={0.5} />
-            </G>
-            <G transform="translate(298 150)">
-              <Path d="M0 -24 Q4 -5 24 0 Q4 5 0 24 Q-4 5 -24 0 Q-4 -5 0 -24 Z" fill={`url(#ob-amber-${step})`} />
-              <Circle cx={-26} cy={-22} r={6} fill={`url(#ob-coral-${step})`} />
-            </G>
-          </G>
-        )}
-
-        {isPrivacySlide && (
-          <G>
-            <Path d="M0 164 Q105 138 205 162 T360 148 L360 220 L0 220 Z" fill={`url(#ob-wave-back-${step})`} />
-            <Path d="M0 176 Q92 152 186 172 T360 160 L360 220 L0 220 Z" fill={`url(#ob-wave-${step})`} />
-            <Circle
-              cx={180}
-              cy={108}
-              r={88}
-              fill="none"
-              stroke={`url(#ob-indigo-${step})`}
-              strokeWidth={3.5}
-              strokeDasharray="12 10"
-              strokeLinecap="round"
-              opacity={0.36}
-            />
-            <Circle cx={180} cy={108} r={68} fill="#FFFFFF" fillOpacity={0.22} />
-            <Ellipse cx={180} cy={182} rx={48} ry={7.5} fill="#1C182B" fillOpacity={0.1} />
-
-            {/* Local Device Vault Centerpiece (no mascot) */}
-            <G transform="translate(180 108)">
-              <Rect x={-48} y={-70} width={96} height={138} rx={26} fill={`url(#ob-indigo-${step})`} />
-              <Rect x={-37} y={-52} width={74} height={108} rx={18} fill={`url(#ob-glass-${step})`} />
-              <Rect x={-12} y={-62} width={24} height={4.2} rx={2.1} fill="#FFFFFF" fillOpacity={0.62} />
-              <G transform="translate(0 -4)">
-                <Path
-                  d="M-12 -10 V-18 C-12 -25.5 -6.5 -30.5 0 -30.5 C6.5 -30.5 12 -25.5 12 -18 V-10"
-                  fill="none"
-                  stroke={`url(#ob-indigo-deep-${step})`}
-                  strokeWidth={7}
-                  strokeLinecap="round"
-                />
-                <Rect x={-22} y={-11} width={44} height={34} rx={13} fill={`url(#ob-indigo-deep-${step})`} />
-                <Circle cx={0} cy={3.5} r={4.2} fill="#FFFFFF" fillOpacity={0.92} />
-                <Path d="M-2 5.5 L2 5.5 L3 13.5 L-3 13.5 Z" fill="#FFFFFF" fillOpacity={0.92} />
-              </G>
-              <Rect x={-24} y={30} width={48} height={14} rx={7} fill="#FFFFFF" fillOpacity={0.55} />
-              <Circle cx={-13.5} cy={37} r={3} fill={`url(#ob-indigo-deep-${step})`} />
-              <Circle cx={-4.5} cy={37} r={3} fill={`url(#ob-indigo-deep-${step})`} />
-              <Circle cx={4.5} cy={37} r={3} fill={`url(#ob-indigo-deep-${step})`} />
-              <Circle cx={13.5} cy={37} r={3} fill={`url(#ob-indigo-deep-${step})`} />
-            </G>
-
-            {/* Mint shield */}
-            <G transform="translate(232 60) rotate(8)">
-              <Path
-                d="M0 -22 C13 -22 23 -15.5 23 -3.5 C23 11 13 22 0 27 C-13 22 -23 11 -23 -3.5 C-23 -15.5 -13 -22 0 -22 Z"
-                fill={`url(#ob-mint-${step})`}
-              />
-              <Path
-                d="M-8 1.5 L-1.5 8 L9.5 -5"
-                fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity={0.92}
-                strokeWidth={4.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </G>
-            {/* Sky cloud */}
-            <G transform="translate(64 62)">
-              <Path
-                d="M-20 12 C-30 12 -36 5 -33 -3 C-36 -11 -28 -19 -18 -18 C-12 -26 3 -26 9 -17 C20 -18 28 -9 25 0 C27 8 21 12 11 12 Z"
-                fill={`url(#ob-sky-${step})`}
-              />
-            </G>
-            {/* Rose heart */}
-            <G transform="translate(66 154) rotate(-10)">
-              <Path
-                d="M0 17 C-13 9 -20 1 -17 -7 C-14 -16 -4 -16 0 -8 C4 -16 14 -16 17 -7 C20 1 13 9 0 17 Z"
-                fill={`url(#ob-rose-${step})`}
-              />
-            </G>
-            {/* Amber sparkle */}
-            <G transform="translate(298 152) rotate(8)">
-              <Path d="M0 -20 Q4.5 -4.5 20 0 Q4.5 4.5 0 20 Q-4.5 4.5 -20 0 Q-4.5 -4.5 0 -20 Z" fill={`url(#ob-amber-${step})`} />
-            </G>
-          </G>
-        )}
-      </Svg>
-
-      {!isPrivacySlide && (
-        <View style={{ alignItems: 'center' }}>
-          <Mascot phase={step === 0 ? 'folikular' : 'empty'} size={98} animate={false} />
-        </View>
-      )}
-    </View>
-=======
 const ART_INK = '#2D243B';
 
 const star = (r) =>
@@ -551,7 +324,6 @@ function OnboardingStageArtwork({ step }) {
         </G>
       )}
     </Svg>
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
   );
 }
 
@@ -621,10 +393,7 @@ export function Onboarding({
   onSignIn,
   onDone,
 }) {
-<<<<<<< HEAD
-=======
   const { height: screenHeight } = useWindowDimensions();
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
   const [step, setStep] = useState(0);
   const [selectedGoal, setSelectedGoal] = useState(initialGoal || null);
   const [name, setName] = useState(initialName || '');
@@ -714,10 +483,7 @@ export function Onboarding({
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.paper }}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={C.paper} />
-<<<<<<< HEAD
-=======
       <Ambient dark={isDark} />
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
 
       <ScrollView
         contentContainerStyle={{
@@ -781,21 +547,13 @@ export function Onboarding({
               <View
                 style={{
                   width: '100%',
-<<<<<<< HEAD
-                  height: 242,
-=======
                   height: Math.max(232, Math.min(340, Math.round(screenHeight * 0.37))),
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                   borderRadius: 28,
                   backgroundColor: isDark ? activeIntro.darkStageBg : activeIntro.stageBg,
                   alignItems: 'center',
                   justifyContent: 'center',
                   overflow: 'hidden',
-<<<<<<< HEAD
-                  padding: 16,
-=======
                   padding: 0,
->>>>>>> a4b0baf (feat: implement markdown parsing and sanitization functions)
                 }}
               >
                 <OnboardingStageArtwork step={step} />
